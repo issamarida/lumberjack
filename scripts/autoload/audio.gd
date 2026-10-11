@@ -121,6 +121,10 @@ func _build_sfx() -> void:
 	var rain := _noise(1.0, 0.16, 1, false)
 	_flatten(rain)
 	_sfx["rain"] = rain
+	_sfx["purr"] = _purr()
+	var crackle := _noise(1.0, 0.1, 1, false)
+	_crackle(crackle)
+	_sfx["crackle"] = crackle
 	_sfx["home"] = _arp("triangle", [698.0, 880.0, 1047.0, 1319.0, 1397.0, 1760.0], 0.11, 0.45)
 
 
@@ -194,6 +198,42 @@ func _join(parts: Array) -> AudioStreamWAV:
 		for i in pcm.size():
 			out[i] += pcm[i]
 	return _to_wav(out)
+
+
+## A low, rolling rumble, pulsing about 25 times a second.
+func _purr() -> AudioStreamWAV:
+	var n := int(1.4 * SR)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / SR
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.04
+		var pulse := 0.5 + 0.5 * sin(TAU * 24.0 * t)
+		var env := sin(PI * t / 1.4)
+		out[i] = lp * 2.2 * pulse * env
+	return _to_wav(out)
+
+
+## A fire's pops and snaps, looping seamlessly under the ending.
+func _crackle(wav: AudioStreamWAV) -> void:
+	var n := SR
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.08
+		out[i] = lp * 0.05
+	for k in 14:
+		var at := randi_range(0, n - 200)
+		var amp := randf_range(0.15, 0.5)
+		for j in randi_range(20, 120):
+			out[at + j] += randf_range(-amp, amp) * (1.0 - j / 120.0)
+	var fresh := _to_wav(out)
+	wav.data = fresh.data
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = n
 
 
 func _delay(part: AudioStreamWAV, seconds: float) -> AudioStreamWAV:

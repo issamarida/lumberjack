@@ -209,7 +209,52 @@ const CAT_BLINK := [
 	"KKKKKKKKKK..",
 ]
 
+## Moss curled up in a lap: eyes shut, a tail flick, and the occasional peek.
+const CAT_CURL := [
+	"........K..K",
+	"..KKKKKKTKKT",
+	".KTTtTTTTTTK",
+	"KTtTTTtTTKTK",
+	"KTTTTTTTTTvK",
+	".KKKKKKKKKK.",
+]
+
+const CAT_CURL_FLICK := [
+	"........K..K",
+	"K.KKKKKKTKKT",
+	"KKTTtTTTTTTK",
+	"KTtTTTtTTKTK",
+	"KTTTTTTTTTvK",
+	".KKKKKKKKKK.",
+]
+
+const CAT_CURL_PEEK := [
+	"........K..K",
+	"..KKKKKKTKKT",
+	".KTTtTTTTTTK",
+	"KTtTTTtTTETK",
+	"KTTTTTTTTTvK",
+	".KKKKKKKKKK.",
+]
+
 const HEART_SMALL := [".#.#.", "#####", ".###.", "..#.."]
+
+## Barnaby sitting down at last, facing right: his usual top half, thighs
+## out along the seat and boots planted on the floor.
+const SEATED_LEGS := [
+	"...KJJJJJJJJJK......",
+	"...KJJJJJjjJJJK.....",
+	"....KKKKKKKKKJJK....",
+	"............KJjK....",
+	"............KJjK....",
+	"............KJjK....",
+	"............KJjK....",
+	"............KJjK....",
+	"............KJjK....",
+	"............KJjK....",
+	"...........KOOOOOK..",
+	"...........KKKKKKK..",
+]
 
 const LEAF := [".##", "##."]
 const PUFF := [".#.", "###", ".#."]
@@ -238,6 +283,16 @@ static func make(rows: Array, pal := PAL) -> ImageTexture:
 			if ch != ".":
 				img.set_pixel(x, y, pal[ch])
 	return ImageTexture.create_from_image(img)
+
+
+static func seated() -> Texture2D:
+	if not _cache.has("seated"):
+		var rows: Array = []
+		for row: String in UPPER:
+			rows.append(row + "......")
+		rows.append_array(SEATED_LEGS)
+		_cache["seated"] = make(rows)
+	return _cache["seated"]
 
 
 static func lumberjack_frames() -> Dictionary:
@@ -332,4 +387,7 @@ static func _rows(sprite_name: String) -> Array:
 		"cat_b": return CAT_B
 		"cat_blink": return CAT_BLINK
 		"heart_small": return HEART_SMALL
+		"cat_curl": return CAT_CURL
+		"cat_curl_flick": return CAT_CURL_FLICK
+		"cat_curl_peek": return CAT_CURL_PEEK
 	return DOT

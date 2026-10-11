@@ -1,8 +1,10 @@
 class_name Cutscene
 extends CanvasLayer
-## The opening story, in four little scenes. Each is painted with the same
-## backdrop shader as the game (so the last shot dissolves straight into
-## play), with sprites on top and typewriter text in a cinema letterbox.
+## The game's two little films, with typewriter text in a cinema letterbox.
+##
+## INTRO: four scenes painted with the game's own backdrop shader (so the
+## last shot dissolves straight into play). ENDING: one scene by the fire,
+## which holds on its last frame while the end card is shown.
 ##
 ## Enter: finish the line / next line.  Hold Enter (or Esc): skip.
 
@@ -17,7 +19,7 @@ const INK := Color("120c0b")
 const TEXT := Color("fff1cf")
 const MUTED := Color("a8876a")
 
-const SCENES := [
+const INTRO := [
 	{
 		"name": "lake", "tod": 0.1, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "pan": [0.0, 40.0],
 		"lines": ["BARNABY HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS.", "MOSS THE CAT MINDED THE KETTLE."],
@@ -40,6 +42,23 @@ const SCENES := [
 	},
 ]
 
+const ENDING := [
+	{
+		"name": "hearth", "tod": 1.0, "canopy": 0.0, "lake": 0.0, "storm": 0.0, "pan": [0.0, 0.0],
+		"lines": [
+			"HOME AT LAST.",
+			"THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.",
+			"THE HOT CHOCOLATE WAS JUST RIGHT.",
+		],
+	},
+]
+
+var SCENES: Array = INTRO
+var _backdrop_rect: CanvasItem
+var _rays_rect: CanvasItem
+## The ending holds on its final frame instead of fading out.
+var _hold_last := false
+var _done := false
 var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
 var _stage: Node2D
@@ -59,15 +78,22 @@ var _skip_hold := 0.0
 var _dither: Array[Texture2D] = []
 
 
+func _init(story := "intro") -> void:
+	if story == "ending":
+		SCENES = ENDING
+		_hold_last = true
+
+
 func _ready() -> void:
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_dither = Sprites.dither_set()
 	_backdrop = _fullscreen(BACKDROP, false)
+	_backdrop_rect = get_child(get_child_count() - 1)
 	_stage = Node2D.new()
 	add_child(_stage)
 	_rays = _fullscreen(GOD_RAYS, true)
-	(get_child(get_child_count() - 1) as CanvasItem).visible = Settings.sun_rays
+	_rays_rect = get_child(get_child_count() - 1)
 	_ui = Node2D.new()
 	_ui.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_ui.draw.connect(_draw_ui)
@@ -92,7 +118,7 @@ func _fullscreen(shader: Shader, additive: bool) -> ShaderMaterial:
 
 func _process(delta: float) -> void:
 	_st += delta
-	if Input.is_action_pressed("confirm") and not _skipping:
+	if Input.is_action_pressed("confirm") and not _skipping and not _done:
 		_skip_hold += delta
 		if _skip_hold >= SKIP_HOLD:
 			_skip()
@@ -102,9 +128,10 @@ func _process(delta: float) -> void:
 	var cam_x := lerpf(pan[0], pan[1], clampf(_st / 9.0, 0.0, 1.0))
 	_backdrop.set_shader_parameter("cam", Vector2(cam_x, 0))
 	_rays.set_shader_parameter("cam_x", cam_x)
-	_stage.position.x = -roundf((cam_x - float(pan[0])) * (1.0 if sc["name"] in ["lake", "canopy"] else 0.0))
+	if sc["name"] != "hearth":
+		_stage.position.x = -roundf((cam_x - float(pan[0])) * (1.0 if sc["name"] in ["lake", "canopy"] else 0.0))
 
-	if not _leaving and _fade <= 0.0:
+	if not _leaving and _fade <= 0.0 and not _done:
 		var line: String = lines[_line]
 		if _chars < line.length():
 			var before := int(_chars)
@@ -135,13 +162,24 @@ func _process(delta: float) -> void:
 
 
 func _advance() -> void:
-	var lines: Array = SCENES[_scene]["lines"]
+	var lines: Array = (SCENES[_scene]["lines"] as Array)
 	_hold = 0.0
 	if _line + 1 < lines.size():
 		_line += 1
 		_chars = 0.0
+	elif _hold_last:
+		_finish_holding()
 	else:
 		_leaving = true
+
+
+func _finish_holding() -> void:
+	var lines: Array = (SCENES[_scene]["lines"] as Array)
+	_line = lines.size() - 1
+	_chars = (lines[_line] as String).length()
+	if not _done:
+		_done = true
+		finished.emit()
 
 
 const SKIP_HOLD := 0.9
@@ -151,10 +189,12 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		_skip()
 		get_viewport().set_input_as_handled()
+	elif _done:
+		return
 	elif event.is_action_released("confirm"):
 		# A tap continues; a long hold is handled in _process as a skip.
 		if _skip_hold < 0.35 and not _leaving:
-			var line: String = SCENES[_scene]["lines"][_line]
+			var line: String = (SCENES[_scene]["lines"] as Array)[_line]
 			if _chars < line.length():
 				_chars = line.length()
 			else:
@@ -164,6 +204,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _skip() -> void:
+	if _hold_last:
+		_finish_holding()
+		return
 	_skipping = true
 	_leaving = true
 
@@ -177,8 +220,13 @@ func _next_scene() -> void:
 	_fade = 1.0
 	for child in _stage.get_children():
 		child.queue_free()
+	_stage.scale = Vector2.ONE
+	_stage.position = Vector2.ZERO
 	_actors.clear()
 	var sc: Dictionary = SCENES[_scene]
+	var outdoors: bool = sc["name"] != "hearth"
+	_backdrop_rect.visible = outdoors
+	_rays_rect.visible = outdoors and Settings.sun_rays
 	Daylight.apply(_backdrop, _rays, sc["tod"], sc["canopy"], sc["lake"])
 	_backdrop.set_shader_parameter("storm", sc["storm"])
 	_backdrop.set_shader_parameter("flash", 0.0)
@@ -188,6 +236,7 @@ func _next_scene() -> void:
 		"raft": _build_raft(false)
 		"storm": _build_raft(true)
 		"canopy": _build_canopy()
+		"hearth": _build_hearth()
 
 
 # --- scenes -------------------------------------------------------------------
@@ -320,6 +369,8 @@ func _animate(delta: float) -> void:
 				_backdrop.set_shader_parameter("flash", roundf(_flash * 3.0) / 3.0)
 				if fmod(_st, 1.3) < delta:
 					Fx.puff(_stage, raft.position + Vector2(randf_range(-26, 26), 0), 6)
+		"hearth":
+			_animate_hearth(delta)
 		"canopy":
 			var jack: Node2D = _actors["jack"]
 			if _line >= 1 and jack.rotation != 0.0:
@@ -370,13 +421,13 @@ func _lumberjack(feet: Vector2, facing: int) -> Node2D:
 func _draw_ui() -> void:
 	_ui.draw_rect(Rect2(0, 0, 320, BAR), INK)
 	_ui.draw_rect(Rect2(0, 180 - BAR, 320, BAR), INK)
-	var hint := "HOLD ENTER TO SKIP"
+	var hint := "" if _done else "HOLD ENTER TO SKIP"
 	var hx := 320 - 6 - PixelFont.width(hint)
 	PixelFont.draw(_ui, hint, Vector2(hx, 8), MUTED)
 	if _skip_hold > 0.1:
 		_ui.draw_rect(Rect2(hx, 15, PixelFont.width(hint) * clampf(_skip_hold / SKIP_HOLD, 0.0, 1.0), 1), TEXT)
 	if _scene >= 0 and _fade < 1.0:
-		var line: String = SCENES[_scene]["lines"][_line]
+		var line: String = (SCENES[_scene]["lines"] as Array)[_line]
 		var shown := line.substr(0, int(_chars))
 		var x := floorf(160 - PixelFont.width(line) / 2.0)
 		PixelFont.draw(_ui, shown, Vector2(x, 180 - BAR + 10), TEXT)
@@ -476,4 +527,277 @@ func _bake_raft() -> ImageTexture:
 	img.fill_rect(Rect2i(16, 0, 4, 3), Color("74471f"))  # carved bear
 	Branch.put(img, 16, 0, Color("2b1a17"))
 	Branch.put(img, 19, 0, Color("2b1a17"))
+	return ImageTexture.create_from_image(img)
+
+
+# --- the ending: by the fire ----------------------------------------------------
+
+const FIRE := Vector2(248, 132)
+
+
+## The ending is framed as a 2x close-up of the armchair and the hearth.
+const HEARTH_VIEW := Vector2(120, 66)
+
+
+func _build_hearth() -> void:
+	Audio.start_loop("crackle", -4.0)
+	_stage.scale = Vector2(2, 2)
+	_stage.position = -HEARTH_VIEW * 2.0
+	_sprite("room", _bake_room(), Vector2.ZERO)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for g: Array in [[FIRE + Vector2(0, -6), 34, Color("ffb050")], [FIRE + Vector2(-60, -20), 70, Color("ff9a40")]]:
+		var glow := Sprite2D.new()
+		glow.texture = Sprites.glow(g[1], g[2])
+		glow.material = add
+		glow.position = g[0]
+		_stage.add_child(glow)
+		_actors["glow%d" % g[1]] = glow
+
+	var fire := CPUParticles2D.new()
+	fire.texture = Sprites.tex("puff")
+	fire.amount = 44
+	fire.lifetime = 0.7
+	fire.preprocess = 1.0
+	fire.position = FIRE
+	fire.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	fire.emission_rect_extents = Vector2(13, 1)
+	fire.direction = Vector2.UP
+	fire.spread = 14.0
+	fire.initial_velocity_min = 14.0
+	fire.initial_velocity_max = 30.0
+	fire.gravity = Vector2(0, -16)
+	fire.scale_amount_min = 1.0
+	fire.scale_amount_max = 2.5
+	var ramp := Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.55, 0.8])
+	ramp.colors = PackedColorArray([Color("fff2b0"), Color("ffc23d"), Color("ef6a2f"), Color(0.75, 0.2, 0.15, 0.6)])
+	fire.color_ramp = ramp
+	_stage.add_child(fire)
+	var sparks := CPUParticles2D.new()
+	sparks.texture = Sprites.tex("dot")
+	sparks.amount = 8
+	sparks.lifetime = 1.4
+	sparks.position = FIRE + Vector2(0, -6)
+	sparks.direction = Vector2.UP
+	sparks.spread = 30.0
+	sparks.initial_velocity_min = 25.0
+	sparks.initial_velocity_max = 55.0
+	sparks.gravity = Vector2(0, 10)
+	sparks.color_ramp = ramp
+	_stage.add_child(sparks)
+
+	var warm := Color(1.0, 0.86, 0.72)
+	_sprite("chair_back", _bake_chair(false), Vector2(150, 106)).modulate = warm
+	_sprite("barnaby", Sprites.seated(), Vector2(158, 116)).modulate = warm
+	_sprite("chair_arm", _bake_chair(true), Vector2(150, 106)).modulate = warm
+	var cat := _sprite("cat", Sprites.tex("cat_curl"), Vector2(163, 124))
+	cat.modulate = warm
+	var hand := Node2D.new()
+	hand.draw.connect(func() -> void: hand.draw_rect(Rect2(0, 0, 3, 2), Color("f4c08f").darkened(0.1)))
+	_stage.add_child(hand)
+	_actors["hand"] = hand
+	var mug := Node2D.new()
+	mug.draw.connect(func() -> void:
+		mug.draw_rect(Rect2(-1, -1, 6, 6), INK)
+		mug.draw_rect(Rect2(0, 0, 4, 4), Color("f6efdc"))
+		mug.draw_rect(Rect2(0, 0, 4, 1), Color("6b3f22"))
+		mug.draw_rect(Rect2(0, 2, 4, 1), Color("d0463b"))
+		mug.draw_rect(Rect2(4, 1, 2, 2), INK)
+		mug.draw_rect(Rect2(-2, 2, 2, 2), Color("f4c08f").darkened(0.1)))
+	_stage.add_child(mug)
+	_actors["mug"] = mug
+	var steam := CPUParticles2D.new()
+	steam.texture = Sprites.tex("dot")
+	steam.amount = 6
+	steam.lifetime = 1.4
+	steam.direction = Vector2.UP
+	steam.spread = 15.0
+	steam.initial_velocity_min = 5.0
+	steam.initial_velocity_max = 9.0
+	steam.gravity = Vector2(1, -2)
+	steam.local_coords = false
+	steam.color = Color(1, 1, 1, 0.55)
+	_stage.add_child(steam)
+	_actors["steam"] = steam
+
+
+func _animate_hearth(delta: float) -> void:
+	var flick := 0.85 + roundf(sin(_st * 9.0) + sin(_st * 23.0) * 0.6) * 0.07
+	(_actors["glow34"] as CanvasItem).modulate.a = flick
+	(_actors["glow70"] as CanvasItem).modulate.a = flick * 0.8
+	# A slow sip every few seconds; the rest of the time, the mug warms his hand.
+	var cycle := fmod(_st, 5.0)
+	var sip := clampf(minf((cycle - 3.0) / 0.4, (4.6 - cycle) / 0.4), 0.0, 1.0)
+	var mug: Node2D = _actors["mug"]
+	mug.position = Vector2(175, 125).lerp(Vector2(170, 119), sip).round()
+	(_actors["steam"] as Node2D).position = mug.position + Vector2(2, -2)
+	# The other hand strokes Moss, back and forth.
+	var hand: Node2D = _actors["hand"]
+	hand.position = Vector2(164 + roundf((sin(_st * 2.2) * 0.5 + 0.5) * 5.0), 124)
+	var cat: Sprite2D = _actors["cat"]
+	var frame := "cat_curl"
+	if fmod(_st, 2.8) < 0.5:
+		frame = "cat_curl_flick"
+	if fmod(_st, 7.0) > 6.2:
+		frame = "cat_curl_peek"
+	cat.texture = Sprites.tex(frame)
+	# Purring, with a heart floating up every so often.
+	if fmod(_st, 4.0) < delta:
+		Audio.play("purr", -6.0, 0.05)
+		var heart := Sprite2D.new()
+		heart.texture = Sprites.tex("heart_small")
+		heart.modulate = Color("ff8a80")
+		heart.position = Vector2(170, 118)
+		_stage.add_child(heart)
+		var tw := heart.create_tween()
+		tw.tween_property(heart, "position:y", 98.0, 1.8)
+		tw.parallel().tween_property(heart, "modulate:a", 0.0, 1.8).set_delay(0.8)
+		tw.tween_callback(heart.queue_free)
+
+
+func _bake_chair(arm_only: bool) -> ImageTexture:
+	# A tufted leather wingback, side-on. The near arm is a separate layer so
+	# it can sit in front of Barnaby.
+	var img := Image.create_empty(34, 37, false, Image.FORMAT_RGBA8)
+	var leather := Color("7a3b22")
+	var hi := Color("a0522d")
+	var dk := Color("4a2214")
+	if arm_only:
+		img.fill_rect(Rect2i(4, 22, 26, 6), leather)
+		img.fill_rect(Rect2i(4, 22, 26, 1), hi)
+		img.fill_rect(Rect2i(28, 21, 4, 8), hi)
+		img.fill_rect(Rect2i(29, 22, 2, 6), leather)
+		img.fill_rect(Rect2i(4, 27, 26, 1), dk)
+		for x in range(7, 28, 5):
+			Branch.put(img, x, 24, dk)
+		return ImageTexture.create_from_image(img)
+	img.fill_rect(Rect2i(0, 2, 11, 30), leather)
+	img.fill_rect(Rect2i(1, 0, 9, 2), leather)
+	img.fill_rect(Rect2i(1, 0, 9, 1), hi)
+	img.fill_rect(Rect2i(0, 2, 1, 30), dk)
+	img.fill_rect(Rect2i(2, 3, 1, 26), hi)
+	for y in range(5, 28, 5):
+		for x in range(4, 10, 4):
+			Branch.put(img, x + (y / 5) % 2 * 2, y, dk)
+	img.fill_rect(Rect2i(0, 25, 30, 6), leather)
+	img.fill_rect(Rect2i(0, 25, 30, 1), hi)
+	img.fill_rect(Rect2i(0, 30, 30, 2), dk)
+	for x: int in [2, 25]:
+		img.fill_rect(Rect2i(x, 32, 3, 5), Color("3e2618"))
+	return ImageTexture.create_from_image(img)
+
+
+func _bake_room() -> ImageTexture:
+	var img := Image.create_empty(320, 180, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2024
+	# Log walls.
+	for y in range(0, 142):
+		var row := y % 6
+		var c := Color("6b4226") if row < 4 else (Color("3e2618") if row == 5 else Color("573420"))
+		if row == 0:
+			c = Color("8a5a34")
+		img.fill_rect(Rect2i(0, y, 320, 1), c)
+	for i in 160:
+		Branch.put(img, rng.randi_range(0, 319), rng.randi_range(0, 140), Color("3e2618"))
+	img.fill_rect(Rect2i(0, 24, 320, 6), Color("3a2214"))
+	img.fill_rect(Rect2i(0, 24, 320, 1), Color("6b4226"))
+	# A window onto the night: stars, the moon, red curtains.
+	img.fill_rect(Rect2i(30, 46, 48, 52), Color("3e2618"))
+	img.fill_rect(Rect2i(34, 50, 40, 44), Color("1c2040"))
+	for i in 18:
+		Branch.put(img, rng.randi_range(35, 72), rng.randi_range(51, 92), Color("fff1cf") if rng.randf() < 0.6 else Color("9fb0e0"))
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			if Vector2(x, y).length() < 4.3:
+				Branch.put(img, 63 + x, 60 + y, Color("fff1cf") if x - y < 3 else Color("d9c3a5"))
+	img.fill_rect(Rect2i(53, 50, 2, 44), Color("3e2618"))
+	img.fill_rect(Rect2i(34, 71, 40, 2), Color("3e2618"))
+	for side: int in [26, 72]:
+		img.fill_rect(Rect2i(side, 44, 10, 56), Color("8a2f2a"))
+		for k in 3:
+			img.fill_rect(Rect2i(side + 2 + k * 3, 44, 1, 56), Color("5e1f1c"))
+	img.fill_rect(Rect2i(24, 42, 60, 3), Color("6b3f22"))
+	img.fill_rect(Rect2i(28, 98, 52, 3), Color("8a5a34"))
+	# Shelf of jars and books.
+	img.fill_rect(Rect2i(92, 74, 26, 2), Color("8a5a34"))
+	var cols := [Color("d0463b"), Color("4a6a94"), Color("4f6d3a"), Color("e8a33d"), Color("9a6234")]
+	for i in 6:
+		var bh := rng.randi_range(5, 8)
+		img.fill_rect(Rect2i(94 + i * 4, 74 - bh, 3, bh), cols[i % cols.size()])
+	# The stone chimney breast and the hearth.
+	for y in range(30, 142):
+		for x in range(196, 302):
+			var course := y / 5
+			var c := Color("8b8378") if (x / 7 + course) % 2 == 0 else Color("7d766c")
+			if y % 5 == 0 or (x + (course % 2) * 4) % 8 == 0:
+				c = Color("4a443c")
+			img.set_pixel(x, y, c)
+	for y in range(98, 142):
+		for x in range(220, 277):
+			var d := Vector2((x - 248) / 28.0, (y - 142) / 44.0).length()
+			if d < 1.0:
+				img.set_pixel(x, y, Color("120c0b") if d < 0.86 else Color("5c564e"))
+	img.fill_rect(Rect2i(228, 135, 40, 4), Color("5e3a22"))
+	img.fill_rect(Rect2i(232, 132, 32, 3), Color("8a5a34"))
+	img.fill_rect(Rect2i(214, 139, 70, 3), Color("6b645c"))
+	# The kettle hangs over the flames.
+	img.fill_rect(Rect2i(248, 98, 1, 14), Color("2b2622"))
+	img.fill_rect(Rect2i(243, 112, 11, 8), Color("2b2622"))
+	img.fill_rect(Rect2i(244, 112, 9, 1), Color("4a443c"))
+	img.fill_rect(Rect2i(254, 114, 3, 1), Color("2b2622"))
+	# Mantle with candles, a carved bear, a clock; the axe resting above.
+	img.fill_rect(Rect2i(190, 88, 116, 6), Color("6b3f22"))
+	img.fill_rect(Rect2i(190, 88, 116, 1), Color("9a6234"))
+	for cx: int in [200, 296]:
+		img.fill_rect(Rect2i(cx, 80, 3, 8), Color("f6efdc"))
+		img.fill_rect(Rect2i(cx + 1, 77, 1, 2), Color("ffd76a"))
+	img.fill_rect(Rect2i(214, 82, 7, 6), Color("74471f"))
+	img.fill_rect(Rect2i(214, 81, 2, 1), Color("74471f"))
+	img.fill_rect(Rect2i(219, 81, 2, 1), Color("74471f"))
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			if Vector2(x, y).length() < 4.3:
+				Branch.put(img, 280 + x, 83 + y, Color("2b1a17") if Vector2(x, y).length() > 3.2 else Color("f6efdc"))
+	img.fill_rect(Rect2i(280, 80, 1, 3), Color("2b1a17"))
+	img.fill_rect(Rect2i(280, 83, 2, 1), Color("2b1a17"))
+	for k in 30:  # the trusty axe, resting against the hearth at last
+		Branch.put(img, 212 - k / 4, 141 - k, Color("a8703a"))
+		Branch.put(img, 213 - k / 4, 141 - k, Color("74471f"))
+	img.fill_rect(Rect2i(205, 109, 7, 6), Color("e3e4ea"))
+	img.fill_rect(Rect2i(205, 113, 7, 2), Color("8b8fa3"))
+	img.fill_rect(Rect2i(204, 109, 1, 6), Color("2b1a17"))
+	# Floorboards, a red rug, and a side table with cookies.
+	for y in range(142, 180):
+		img.fill_rect(Rect2i(0, y, 320, 1), Color("5e3a22") if y % 4 else Color("3e2618"))
+	for y in range(-6, 7):
+		for x in range(-80, 81):
+			var e := Vector2(x / 80.0, y / 6.5).length()
+			if e < 1.0:
+				var c := Color("8a3326")
+				if e > 0.86:
+					c = Color("c8743a")
+				elif int(abs(x) / 8 + abs(y)) % 3 == 0:
+					c = Color("a8442e")
+				Branch.put(img, 168 + x, 150 + y, c)
+	img.fill_rect(Rect2i(128, 124, 18, 2), Color("8a5a34"))
+	img.fill_rect(Rect2i(128, 124, 18, 1), Color("b07a42"))
+	img.fill_rect(Rect2i(130, 126, 2, 16), Color("5e3a22"))
+	img.fill_rect(Rect2i(142, 126, 2, 16), Color("5e3a22"))
+	img.fill_rect(Rect2i(131, 122, 9, 2), Color("f6efdc"))
+	for cx: int in [132, 136]:
+		img.fill_rect(Rect2i(cx, 120, 3, 2), Color("c48a4f"))
+		Branch.put(img, cx + 1, 120, Color("4a2a16"))
+	img.fill_rect(Rect2i(141, 117, 3, 7), Color("e8a33d"))  # a candle in a jar
+	img.fill_rect(Rect2i(142, 115, 1, 2), Color("fff2b0"))
+	# Firelight: everything brightens toward the hearth, in dithered steps.
+	for y in 180:
+		for x in 320:
+			var d := Vector2(x, y).distance_to(FIRE)
+			var l := clampf(1.15 - d / 260.0, 0.45, 1.0)
+			var q := floorf(l * 6.0 + Sprites.bayer(x, y)) / 6.0
+			var c := img.get_pixel(x, y)
+			img.set_pixel(x, y, Color(c.r * q, c.g * q * 0.95, c.b * q * 0.85))
 	return ImageTexture.create_from_image(img)
