@@ -144,6 +144,7 @@ func _ready() -> void:
 				cabin = Cabin.new()
 				cabin.entered.connect(func(x: float) -> void: home_reached.emit(x))
 				_place(cabin, at)
+	decor.add_forest(WIDTH, 11)
 	decor.add_vines(WIDTH, 7)
 	_wall(-4.0)
 	_wall(WIDTH + 4.0)

@@ -36,6 +36,59 @@ func add_trunk(x: float, w: int, s: int) -> void:
 	queue_redraw()
 
 
+## Fills the gaps between the landmark trunks with more trees, each with a
+## heavy, sun-flecked crown, so the path runs through a proper forest.
+func add_forest(width: int, s: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s
+	var x := -20.0
+	while x < width:
+		var w := rng.randi_range(12, 26)
+		add_trunk(x, w, rng.randi())
+		var crown := _bake_crown(rng, w)
+		_items.append([crown, Vector2(x + w / 2.0 - crown.get_width() / 2.0, rng.randi_range(-84, -60))])
+		x += rng.randf_range(70.0, 140.0)
+	queue_redraw()
+
+
+func _bake_crown(rng: RandomNumberGenerator, trunk_w: int) -> ImageTexture:
+	var iw := 70 + trunk_w * 2
+	var ih := 96
+	var img := Image.create_empty(iw, ih, false, Image.FORMAT_RGBA8)
+	var dark := Color("2f4720")
+	var mid := Color("4a6a28")
+	var lit := Color("7d9f35")
+	var fleck := Color("c3cf5a")
+	# Overlapping leaf masses, each lit from the upper left.
+	for i in 26:
+		var r := rng.randi_range(7, 14)
+		var cx := rng.randi_range(r, iw - r)
+		var cy := rng.randi_range(r, ih - r - 18)
+		for y in range(-r, r + 1):
+			for x in range(-r, r + 1):
+				var d := Vector2(x, y).length()
+				if d > r - (1 if (x + y) % 3 == 0 else 0):
+					continue
+				var shade := (x + y) / float(r * 2)
+				var c := mid
+				if shade < -0.35:
+					c = lit
+				elif shade > 0.3:
+					c = dark
+				if d > r - 1.5 and y > 0:
+					c = dark
+				Branch.put(img, cx + x, cy + y, c)
+	for i in 70:
+		Branch.put(img, rng.randi_range(2, iw - 3), rng.randi_range(2, ih - 30), fleck)
+	# Leaves dripping from the underside.
+	for i in 22:
+		var lx := rng.randi_range(4, iw - 5)
+		var ly := ih - 30 + rng.randi_range(-4, 4)
+		for k in rng.randi_range(2, 14):
+			Branch.put(img, lx, ly + k, dark if k % 3 else mid)
+	return ImageTexture.create_from_image(img)
+
+
 func add_vines(width: int, s: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s
