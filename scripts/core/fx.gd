@@ -1,0 +1,121 @@
+class_name Fx
+## One-shot particle bursts. CPU particles on a 320x180 canvas are nearly free,
+## and because the whole frame is upscaled with nearest filtering they stay
+## perfectly chunky even while spinning.
+
+const LEAVES := ["8fae3c", "5d7f2a", "c3cf5a", "d98b2b", "e8a33d", "a7c04a"]
+const CREAM := ["fff1cf", "f2d39b", "e9c48f"]
+const MILK := ["fff8ea", "f6efdc", "ffffff"]
+const GOLD := ["fff2b0", "ffd76a", "f6c13d"]
+const BARK := ["8a5a34", "b77a43", "5e3a22"]
+
+
+## Leaves kicked up by a landing: they pop up, then flutter down past the branch.
+static func leaf_burst(parent: Node, pos: Vector2, amount := 6) -> void:
+	_burst(parent, pos, "leaf", amount, 1.6, LEAVES, {
+		"spread": 75.0, "speed": Vector2(25, 60), "gravity": Vector2(8, 70),
+		"damping": Vector2(25, 45), "spin": 220.0, "extents": Vector2(5, 1),
+	})
+
+
+## A few leaves shaken loose from underneath a branch.
+static func leaf_drop(parent: Node, pos: Vector2, amount := 3) -> void:
+	_burst(parent, pos, "leaf", amount, 2.4, LEAVES, {
+		"dir": Vector2.DOWN, "spread": 40.0, "speed": Vector2(4, 14), "gravity": Vector2(6, 26),
+		"damping": Vector2(4, 10), "spin": 140.0, "extents": Vector2(7, 1), "explosive": 0.5,
+	})
+
+
+static func puff(parent: Node, pos: Vector2, amount := 8) -> void:
+	_burst(parent, pos, "puff", amount, 0.55, CREAM, {
+		"spread": 180.0, "speed": Vector2(14, 34), "gravity": Vector2(0, -12), "damping": Vector2(40, 60),
+	})
+
+
+static func sparkle(parent: Node, pos: Vector2) -> void:
+	_burst(parent, pos, "plus", 8, 0.55, GOLD, {
+		"spread": 180.0, "speed": Vector2(24, 52), "gravity": Vector2.ZERO, "damping": Vector2(60, 90),
+	})
+
+
+## Chopped mid-air: two clean halves fly apart in a splash of coconut milk.
+static func coconut_split(parent: Node, pos: Vector2, dir: int) -> void:
+	_burst(parent, pos, "coconut_half", 2, 0.9, ["ffffff"], {
+		"dir": Vector2(dir, -1.4), "spread": 55.0, "speed": Vector2(70, 110), "gravity": Vector2(0, 520), "spin": 520.0,
+	})
+	_burst(parent, pos, "dot", 12, 0.5, MILK, {
+		"dir": Vector2(dir, -1), "spread": 80.0, "speed": Vector2(40, 95), "gravity": Vector2(0, 320),
+	})
+
+
+## Dropped onto a branch: it cracks, spills, and is gone.
+static func coconut_crack(parent: Node, pos: Vector2) -> void:
+	_burst(parent, pos, "coconut_half", 2, 0.7, ["ffffff"], {
+		"spread": 60.0, "speed": Vector2(40, 70), "gravity": Vector2(0, 480), "spin": 400.0,
+	})
+	_burst(parent, pos, "dot", 6, 0.4, MILK, {"spread": 70.0, "speed": Vector2(30, 60), "gravity": Vector2(0, 300)})
+
+
+static func chips(parent: Node, pos: Vector2, extents := Vector2(14, 2)) -> void:
+	_burst(parent, pos, "dot", 14, 0.8, BARK, {
+		"spread": 70.0, "speed": Vector2(20, 60), "gravity": Vector2(0, 360), "extents": extents,
+	})
+
+
+static func _burst(parent: Node, pos: Vector2, sprite: String, amount: int, life: float, colors: Array, cfg: Dictionary) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles2D.new()
+	p.texture = Sprites.tex(sprite)
+	p.amount = amount
+	p.lifetime = life
+	p.one_shot = true
+	p.explosiveness = cfg.get("explosive", 0.95)
+	p.local_coords = false
+	p.position = pos
+	p.z_index = 6
+	p.direction = cfg.get("dir", Vector2.UP)
+	p.spread = cfg.get("spread", 60.0)
+	var speed: Vector2 = cfg.get("speed", Vector2(20, 40))
+	p.initial_velocity_min = speed.x
+	p.initial_velocity_max = speed.y
+	p.gravity = cfg.get("gravity", Vector2(0, 60))
+	var damping: Vector2 = cfg.get("damping", Vector2.ZERO)
+	p.damping_min = damping.x
+	p.damping_max = damping.y
+	var spin: float = cfg.get("spin", 0.0)
+	p.angular_velocity_min = -spin
+	p.angular_velocity_max = spin
+	p.angle_min = 0.0
+	p.angle_max = 360.0 if spin > 0.0 else 0.0
+	var extents: Vector2 = cfg.get("extents", Vector2.ZERO)
+	if extents != Vector2.ZERO:
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.emission_rect_extents = extents
+	p.color_initial_ramp = palette_ramp(colors)
+	p.color_ramp = _fade_ramp()
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(life + 0.4, false).timeout.connect(p.queue_free)
+
+
+## A gradient that, sampled at random, picks one of a few flat palette colours.
+static func palette_ramp(colors: Array) -> Gradient:
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	var offsets := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for i in colors.size():
+		offsets.append(float(i) / colors.size())
+		cols.append(Color(colors[i]))
+	g.offsets = offsets
+	g.colors = cols
+	return g
+
+
+static func _fade_ramp() -> Gradient:
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.offsets = PackedFloat32Array([0.0, 0.75, 0.9])
+	g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.6), Color(1, 1, 1, 0.25)])
+	return g

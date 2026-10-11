@@ -1,0 +1,189 @@
+extends Node
+## Music + sound effects.
+##
+## The soundtrack is a pre-rendered loop (see tools/compose_music.py). Sound
+## effects are tiny chiptune blips synthesised once at boot, so there are no
+## sample files to ship and every sound shares the music's 8-bit voice.
+
+const MUSIC := preload("res://assets/music/canopy_lofi.ogg")
+const SR := 22050
+const VOICES := 10
+
+var _music: AudioStreamPlayer
+var _pool: Array[AudioStreamPlayer] = []
+var _next := 0
+var _sfx := {}
+var _music_bus := 0
+var _sfx_bus := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_music_bus = _make_bus("Music")
+	_sfx_bus = _make_bus("SFX")
+	var muffle := AudioEffectLowPassFilter.new()
+	muffle.cutoff_hz = 700.0
+	AudioServer.add_bus_effect(_music_bus, muffle)
+	AudioServer.set_bus_effect_enabled(_music_bus, 0, false)
+
+	var song: AudioStreamOggVorbis = MUSIC
+	song.loop = true
+	_music = AudioStreamPlayer.new()
+	_music.stream = song
+	_music.bus = "Music"
+	add_child(_music)
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_pool.append(p)
+
+	_build_sfx()
+	Settings.changed.connect(_apply_volume)
+	_apply_volume()
+	_music.play()
+
+
+## Plays a named effect. A pinch of random pitch keeps repeats from feeling robotic.
+func play(sfx_name: String, volume_db := 0.0, pitch_jitter := 0.04) -> void:
+	var stream: AudioStream = _sfx.get(sfx_name)
+	if stream == null or Settings.sounds == 0:
+		return
+	var p := _pool[_next]
+	_next = (_next + 1) % VOICES
+	p.stream = stream
+	p.volume_db = volume_db
+	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.play()
+
+
+## Pausing tucks the music behind a warm low-pass, like hearing it from inside.
+func muffle(on: bool) -> void:
+	AudioServer.set_bus_effect_enabled(_music_bus, 0, on)
+
+
+func _make_bus(bus_name: String) -> int:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, "Master")
+	return idx
+
+
+func _apply_volume() -> void:
+	_set_bus_level(_music_bus, Settings.music)
+	_set_bus_level(_sfx_bus, Settings.sounds)
+
+
+func _set_bus_level(bus: int, level: int) -> void:
+	AudioServer.set_bus_mute(bus, level <= 0)
+	# Perceptual curve: each step of the 0..10 slider feels like an even step.
+	AudioServer.set_bus_volume_db(bus, linear_to_db(pow(level / 10.0, 1.6)))
+
+
+# --- tiny synth ---------------------------------------------------------------
+
+func _build_sfx() -> void:
+	_sfx["jump"] = _sweep("square", 0.12, 280.0, 560.0, 0.32)
+	_sfx["land"] = _thump(0.09, 0.55)
+	_sfx["swish"] = _noise(0.07, 0.22, 2, true)
+	_sfx["tok"] = _join([_sweep("square", 0.035, 900.0, 700.0, 0.35), _noise(0.06, 0.25, 3, false)])
+	_sfx["bonk"] = _sweep("triangle", 0.08, 330.0, 180.0, 0.55)
+	_sfx["crack"] = _join([_noise(0.12, 0.45, 4, false), _thump(0.06, 0.4)])
+	_sfx["hurt"] = _sweep("square", 0.26, 480.0, 150.0, 0.32, 18.0)
+	_sfx["mango"] = _arp("triangle", [988.0, 1319.0], 0.06, 0.5)
+	_sfx["lantern"] = _arp("triangle", [523.0, 659.0, 784.0, 1047.0], 0.07, 0.5)
+	_sfx["boing"] = _sweep("triangle", 0.3, 170.0, 720.0, 0.55, 9.0)
+	_sfx["creak"] = _sweep("square", 0.22, 140.0, 95.0, 0.18, 30.0)
+	_sfx["rustle"] = _noise(0.16, 0.12, 1, true)
+	_sfx["tick"] = _sweep("square", 0.025, 880.0, 880.0, 0.18)
+	_sfx["ok"] = _arp("square", [660.0, 990.0], 0.045, 0.22)
+	_sfx["home"] = _arp("triangle", [698.0, 880.0, 1047.0, 1319.0, 1397.0, 1760.0], 0.11, 0.45)
+
+
+func _wave(kind: String, phase: float) -> float:
+	var p := fmod(phase, 1.0)
+	if kind == "square":
+		return 1.0 if p < 0.5 else -1.0
+	return 4.0 * absf(p - 0.5) - 1.0  # triangle
+
+
+func _sweep(kind: String, dur: float, f0: float, f1: float, vol: float, vibrato := 0.0) -> AudioStreamWAV:
+	var n := int(dur * SR)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / n
+		var f := f0 * pow(f1 / f0, t)
+		if vibrato > 0.0:
+			f *= 1.0 + 0.04 * sin(TAU * vibrato * i / SR)
+		phase += f / SR
+		out[i] = _wave(kind, phase) * vol * pow(1.0 - t, 1.5) * minf(1.0, i / 60.0)
+	return _to_wav(out)
+
+
+func _arp(kind: String, freqs: Array, step: float, vol: float) -> AudioStreamWAV:
+	var notes: Array[PackedFloat32Array] = []
+	for k in freqs.size():
+		var tail := 3.0 if k == freqs.size() - 1 else 1.0
+		notes.append(_sweep(kind, step * tail, freqs[k], freqs[k], vol).get_meta("pcm"))
+	var out := PackedFloat32Array()
+	for k in notes.size():
+		out.append_array(notes[k])
+	return _to_wav(out)
+
+
+func _noise(dur: float, vol: float, hold: int, swell: bool) -> AudioStreamWAV:
+	var n := int(dur * SR)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var v := 0.0
+	var lp := 0.0
+	for i in n:
+		if i % hold == 0:
+			v = randf_range(-1.0, 1.0)
+		lp += (v - lp) * 0.5
+		var t := float(i) / n
+		var env := sin(PI * t) if swell else pow(1.0 - t, 2.0)
+		out[i] = lp * vol * env
+	return _to_wav(out)
+
+
+func _thump(dur: float, vol: float) -> AudioStreamWAV:
+	var n := int(dur * SR)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / n
+		phase += (60.0 + 140.0 * (1.0 - t) * (1.0 - t)) / SR
+		out[i] = (sin(TAU * phase) * 0.8 + randf_range(-0.2, 0.2) * (1.0 - t)) * vol * (1.0 - t)
+	return _to_wav(out)
+
+
+func _join(parts: Array) -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	for part: AudioStreamWAV in parts:
+		var pcm: PackedFloat32Array = part.get_meta("pcm")
+		if out.size() < pcm.size():
+			out.resize(pcm.size())
+		for i in pcm.size():
+			out[i] += pcm[i]
+	return _to_wav(out)
+
+
+func _to_wav(pcm: PackedFloat32Array) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(pcm.size() * 2)
+	for i in pcm.size():
+		bytes.encode_s16(i * 2, int(clampf(pcm[i], -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = SR
+	wav.stereo = false
+	wav.data = bytes
+	wav.set_meta("pcm", pcm)
+	return wav
