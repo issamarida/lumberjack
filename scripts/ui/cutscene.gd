@@ -234,7 +234,7 @@ func _next_scene() -> void:
 	Daylight.apply(_backdrop, _rays, sc["tod"], sc["canopy"], sc["lake"])
 	_backdrop.set_shader_parameter("storm", sc["storm"])
 	_backdrop.set_shader_parameter("flash", 0.0)
-	_rays.set_shader_parameter("strength", 0.0 if sc["storm"] > 0.0 else 0.38)
+	_rays.set_shader_parameter("strength", 0.0 if sc["storm"] > 0.0 else 0.24)
 	match sc["name"]:
 		"lake": _build_lake()
 		"raft": _build_raft(false)

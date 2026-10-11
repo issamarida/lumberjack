@@ -3,16 +3,17 @@
 *A lumberjack's long way home.*
 
 A cozy, chunky-pixel 2D platformer made in **Godot 4.7**. Barnaby, a lumberjack swept
-south by a storm, hops branch to branch across a sun-shafted jungle canopy, dodging
-coconuts, racing the sunset back to his log cabin by the lake, where Moss the cat
-has the kettle on.
+south by a storm, hops from one earth-and-stone pillar to the next along an old ridge
+path through a dense, sun-shafted jungle, dodging coconuts and racing the sunset
+back to his lodge by the lake, where Moss the cat is waiting by the fire.
 
 ![Title screen](docs/title.png)
 ![Intro: the cabin by the lake](docs/intro_lake.png)
-![Intro: the storm](docs/intro_storm.png)
+![Morning on the ridge path](docs/morning_pillars.png)
 ![Sunset over the coconut grove](docs/sunset_grove.png)
+![Climbing the stone steps](docs/ridge_steps.png)
 ![Dusk at the cabin](docs/dusk_cabin.png)
-![Home at last](docs/home.png)
+![Ending: by the fire](docs/ending_fireside.png)
 
 ## Play
 
@@ -32,31 +33,36 @@ Mouse works in all menus too.
 
 ## The story so far
 
-Pressing **Play** starts a short intro, about 30 seconds and skippable by holding **Enter**:
-the cabin by the lake, the yearly raft trip south, the storm, and Barnaby waking up
-on a jungle cliff with the flood far below. The last shot dissolves straight
-into the first branch.
+Pressing **Play** starts a short intro, about 30 seconds (tap **Enter** to move
+on, hold it to skip): the cabin by the lake, the yearly raft trip south, the storm,
+and Barnaby waking on a jungle cliff with the flood far below. The last shot
+dissolves straight into the first step of the journey.
+
+Walk through the cabin door at the end and the ending plays: Barnaby in his leather
+wingback by the fire, Moss curled up in his lap, a mug of hot chocolate in his hand.
 
 ## The day passes as you travel
 
 The hour follows your journey. You set off in golden afternoon light. The sun sinks
 and blazes orange through the trunks over the coconut grove. By the time the jungle
-thins out and the lake opens up beneath the last branches, it's violet dusk: stars,
+thins out and the lake opens up beneath the last ledges, it's violet dusk: stars,
 fireflies, the sun's reflection on the water, and lamplight in the cabin windows.
 
-## What's in the canopy
+## Along the ridge path
 
-- **Branches** are one-way. You can always jump up through them.
+- **Stone pillars** rise out of the flooded chasm: grass, rooty dirt, then boulders
+  laced with coal, iron, copper, gold and the odd amethyst geode (watch them glint).
+  Fall between them and you wake up at your last lantern.
 - **Coconut palms** drop coconuts when you walk beneath them. Each one wiggles first,
-  and its shadow on the branch below shows where it will land. Swing the axe to split
+  and its shadow on the ground below shows where it will land. Swing the axe to split
   it mid-air.
-- **Giant leaves** bounce you up to the high branches.
-- **Pale, cracked wood** creaks and gives way if you dawdle. It grows back.
-- **Vine-slung logs** ferry you over the big gaps.
+- **Giant leaves** bounce you up to the high ledges.
+- **Rubble spires** grind and collapse if you dawdle. They settle back afterwards.
+- **Vine-slung logs** ferry you over the big gaps. You can drop through them.
 - **Lanterns** are checkpoints. Brush past one to light it.
-- **Mangoes** don't do anything. They're just nice. The end screen counts them.
+- **Mangoes** don't do anything. They're just nice. The end card counts them.
 
-Nothing is ever lost for good: three coconut bonks or a tumble out of the trees just
+Nothing is ever lost for good: three coconut bonks or a tumble into the chasm just
 send you back to your last lantern.
 
 ## Settings
@@ -78,10 +84,10 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
   with nearest filtering (`stretch/mode = viewport`). Everything, including rotating
   particles and shader effects, lands on the same chunky grid.
 - **No image assets.** Sprites are text art in `scripts/core/sprites.gd`, one character
-  per pixel. Branches, palms, trunks, ferns and the cabin are painted procedurally at
-  load, each into a single texture.
+  per pixel. Pillars (a shared Voronoi boulder tile plus ores), trees and crowns, palms,
+  ferns, the cabin and the fireside room are painted procedurally at load.
 - **Two shaders do the scenery.** `shaders/backdrop.gdshader` draws the whole world
-  behind the branches in one full-screen pass with ordered dithering: sky, stars, sun,
+  behind the playfield in one full-screen pass with ordered dithering: sky, stars, sun,
   clouds, birds, snowy mountains, two ranks of misty pines, the lake with reflections,
   backlit jungle trunks, drifting mist, the glinting canopy roof and the forest floor.
   `shaders/god_rays.gdshader` is screen-space volumetric light: each pixel marches
