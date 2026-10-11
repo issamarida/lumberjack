@@ -264,21 +264,21 @@ func _draw() -> void:
 			_draw_rows()
 			PixelFont.draw_centered(self, "< > ADJUST   ESC BACK", 160, 166, MUTED, 1, SHADOW)
 		Screen.HOME:
-			_panel(Rect2(0, 0, 320, 180), 0.55)
-			PixelFont.draw_wavy(self, "HOME AT LAST", 160, 36, TEXT, 2, SHADOW, _t)
-			PixelFont.draw_centered(self, "MOSS IS PURRING. THE KETTLE IS ON.", 160, 56, MUTED, 1, SHADOW)
+			# A small card on the wall, so the fireside stays in view.
+			_panel(Rect2(10, 26, 142, 50), 0.72)
+			PixelFont.draw_wavy(self, "HOME AT LAST", 81, 31, TEXT, 2, SHADOW, _t)
 			var lines := [
 				["TIME", _stats.get("time", "")],
 				["MANGOES", _stats.get("mangoes", "")],
 				["COCONUTS CHOPPED", _stats.get("chopped", "")],
 			]
 			for i in lines.size():
-				var y := 80 + i * ROW_H
-				PixelFont.draw(self, lines[i][0], Vector2(96, y), MUTED, 1, SHADOW)
+				var y := 48 + i * 9
+				PixelFont.draw(self, lines[i][0], Vector2(18, y), MUTED, 1, SHADOW)
 				var value: String = lines[i][1]
-				PixelFont.draw(self, value, Vector2(224 - PixelFont.width(value), y), TEXT, 1, SHADOW)
+				PixelFont.draw(self, value, Vector2(144 - PixelFont.width(value), y), TEXT, 1, SHADOW)
 			if fmod(_t, 1.2) < 0.8:
-				PixelFont.draw_centered(self, "PRESS ENTER", 160, 140, SELECT, 1, SHADOW)
+				PixelFont.draw(self, "PRESS ENTER", Vector2(314 - PixelFont.width("PRESS ENTER"), 9), SELECT)
 	if _fade > 0.0:
 		_dim(clampi(roundi(_fade * 4.0), 0, 4), 1.0)
 

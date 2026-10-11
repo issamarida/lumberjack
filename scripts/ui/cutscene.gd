@@ -78,6 +78,10 @@ var _skip_hold := 0.0
 var _dither: Array[Texture2D] = []
 
 
+func _exit_tree() -> void:
+	Audio.stop_loop()
+
+
 func _init(story := "intro") -> void:
 	if story == "ending":
 		SCENES = ENDING

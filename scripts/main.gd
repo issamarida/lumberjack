@@ -220,14 +220,18 @@ func _on_home(door_x: float) -> void:
 		player.go_inside()
 		level.cabin.welcome()
 		Audio.play("home"))
-	tw.tween_interval(1.8)
+	tw.tween_interval(1.6)
 	tw.tween_callback(func() -> void:
-		hud.visible = false
-		overlay.show_home({
-			"time": "%d:%02d" % [int(_time) / 60, int(_time) % 60],
-			"mangoes": "%d/%d" % [_mangoes, level.mango_total],
-			"chopped": str(_chopped),
-		}))
+		overlay.curtain(func() -> void:
+			hud.visible = false
+			var ending := Cutscene.new("ending")
+			add_child(ending)
+			ending.finished.connect(func() -> void:
+				overlay.show_home({
+					"time": "%d:%02d" % [int(_time) / 60, int(_time) % 60],
+					"mangoes": "%d/%d" % [_mangoes, level.mango_total],
+					"chopped": str(_chopped),
+				}))))
 
 
 # --- helpers ------------------------------------------------------------------
