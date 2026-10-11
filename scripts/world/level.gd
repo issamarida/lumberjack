@@ -95,7 +95,8 @@ const LAYOUT := [
 	["spring", 3108, 150, 30],
 	["mango", 3132, 104],
 	["ledge", 3156, 74, 280],
-	["sign", 3190, 74, "HOME"],
+	["sign", 3168, 74, "HOME"],
+	["homestead", 3158, 74],
 	["cabin", 3330, 74],
 	["butterfly", 3260, 40],
 ]
@@ -140,6 +141,8 @@ func _ready() -> void:
 				_place(Signpost.new(e[3]), at)
 			"butterfly":
 				_place(Butterfly.new(n), at)
+			"homestead":
+				_place(Homestead.new(), at)
 			"cabin":
 				cabin = Cabin.new()
 				cabin.entered.connect(func(x: float) -> void: home_reached.emit(x))
