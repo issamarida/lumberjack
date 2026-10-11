@@ -84,7 +84,9 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
   behind the branches in one full-screen pass with ordered dithering: sky, stars, sun,
   clouds, birds, snowy mountains, two ranks of misty pines, the lake with reflections,
   backlit jungle trunks, drifting mist, the glinting canopy roof and the forest floor.
-  `shaders/god_rays.gdshader` fans light shafts and dust motes out from the sun.
+  `shaders/god_rays.gdshader` is screen-space volumetric light: each pixel marches
+  toward the sun across the rendered frame, so trunks, leaves, rock pillars and the
+  lumberjack himself block the light and cast shafts of shadow through it.
   `scripts/core/daylight.gd` drives both, plus the world tint, from the journey.
 - **The intro reuses the game's backdrop** with different parameters (storm, lake,
   canopy), so the cutscene and gameplay share one look.
