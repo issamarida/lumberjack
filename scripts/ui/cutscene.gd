@@ -193,15 +193,17 @@ func _next_scene() -> void:
 # --- scenes -------------------------------------------------------------------
 
 func _build_lake() -> void:
-	_sprite("pine", _bake_pine(), Vector2(282, -14))
-	_sprite("shore", _bake_shore(), Vector2(120, 112))
-	_sprite("cabin", Cabin.bake(), Vector2(196, 34))
+	_sprite("shore", _bake_shore(), Vector2(40, 112))
+	var cabin_x := 120.0
+	_sprite("cabin", Cabin.bake(), Vector2(cabin_x, 120 - Cabin.H))
 	var smoke := Cabin.chimney_smoke()
-	smoke.position = Vector2(301, 38)
+	smoke.position = Vector2(cabin_x + Cabin.W / 2.0 + 77, 120 - 141)
 	_stage.add_child(smoke)
-	_sprite("cat", Sprites.tex("cat_a"), Vector2(281, 97)).flip_h = true
-	_sprite("stump", _bake_stump(), Vector2(166, 112))
-	_lumberjack(Vector2(183, 120), -1)
+	var cat_at := Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.CAT_SPOT + Vector2(-6, -10)
+	_sprite("cat", Sprites.tex("cat_a"), cat_at).flip_h = true
+	_sprite("stump", _bake_stump(), Vector2(88, 112))
+	_lumberjack(Vector2(105, 120), -1)
+	_sprite("pine", _bake_pine(), Vector2(-22, -14))
 
 
 func _build_raft(stormy: bool) -> void:
@@ -298,7 +300,7 @@ func _animate(delta: float) -> void:
 			else:
 				axe.rotation = lerpf(1.9, -0.35, minf((k - 1.1) / 0.3, 1.0))
 			if k >= 0.62 and k - delta < 0.62:
-				Fx.chips(_stage, Vector2(170, 111), Vector2(3, 1))
+				Fx.chips(_stage, Vector2(92, 111), Vector2(3, 1))
 				Audio.play("tok", -10.0)
 			var cat: Sprite2D = _actors["cat"]
 			cat.texture = Sprites.tex("cat_blink" if fmod(_st, 3.7) < 0.2 else ("cat_a" if fmod(_st, 2.4) < 1.2 else "cat_b"))
@@ -389,7 +391,7 @@ func _draw_ui() -> void:
 
 func _bake_shore() -> ImageTexture:
 	# Grassy bank from the water's edge up to the cabin, rocks, a little dock.
-	var w := 200
+	var w := 300
 	var img := Image.create_empty(w, 30, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31

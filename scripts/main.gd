@@ -38,6 +38,7 @@ var _mangoes := 0
 var _chopped := 0
 var _shake := 0.0
 var _busy := false
+var _reveal := 0.0   ## 0..1: the camera tilts up to take in the cabin at the end
 
 
 func _ready() -> void:
@@ -102,7 +103,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	camera.position = player.position + Vector2(LOOK.x * player.facing, LOOK.y)
+	camera.position = player.position + Vector2(LOOK.x * player.facing, LOOK.y - 52.0 * _reveal)
 	if _shake > 0.0:
 		_shake = maxf(_shake - delta * 6.0, 0.0)
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * ceilf(_shake)
@@ -117,6 +118,7 @@ func _process(delta: float) -> void:
 	_foreground.follow(top_left.x)
 	var day := Daylight.journey(top_left.x / (Level.WIDTH - VIEW.x))
 	Daylight.apply(_backdrop, _rays, day.x, day.y, day.z)
+	_reveal = smoothstep(0.9, 1.0, day.x)
 	_tint.color = Daylight.tint_at(day.x)
 	_fireflies.modulate.a = smoothstep(0.5, 0.8, day.x)
 	_fireflies.emitting = Settings.leaves and day.x > 0.5
