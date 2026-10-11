@@ -2,12 +2,16 @@
 
 *A lumberjack's long way home.*
 
-A cozy, chunky-pixel 2D platformer made in **Godot 4.7**. A tired lumberjack hops
-branch to branch across a warm, sun-shafted jungle canopy, dodging coconuts, on his
-way back to a little log cabin with the kettle on.
+A cozy, chunky-pixel 2D platformer made in **Godot 4.7**. Barnaby, a lumberjack swept
+south by a storm, hops branch to branch across a sun-shafted jungle canopy, dodging
+coconuts, racing the sunset back to his log cabin by the lake, where Moss the cat
+has the kettle on.
 
 ![Title screen](docs/title.png)
-![The coconut grove](docs/grove.png)
+![Intro: the cabin by the lake](docs/intro_lake.png)
+![Intro: the storm](docs/intro_storm.png)
+![Sunset over the coconut grove](docs/sunset_grove.png)
+![Dusk at the cabin](docs/dusk_cabin.png)
 ![Home at last](docs/home.png)
 
 ## Play
@@ -24,6 +28,20 @@ way back to a little log cabin with the kettle on.
 | Pause | Esc / P | Start |
 
 Mouse works in all menus too.
+
+## The story so far
+
+Pressing **Play** starts a short intro, about 30 seconds and skippable with **X**:
+the cabin by the lake, the yearly raft trip south, the storm, and Barnaby waking up
+high in a strange jungle with the flood far below. The last shot dissolves straight
+into the first branch.
+
+## The day passes as you travel
+
+The hour follows your journey. You set off in golden afternoon light. The sun sinks
+and blazes orange through the trunks over the coconut grove. By the time the jungle
+thins out and the lake opens up beneath the last branches, it's violet dusk: stars,
+fireflies, the sun's reflection on the water, and lamplight in the cabin windows.
 
 ## What's in the canopy
 
@@ -49,7 +67,7 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 | Music | 0–10 |
 | Sounds | 0–10 |
 | Sun rays | God rays and the glinting dust motes inside them |
-| Leaves | Ambient drifting leaves (landing bursts always play) |
+| Ambience | Drifting leaves and dusk fireflies (landing bursts always play) |
 | Shake | Screen shake on hits and hard landings |
 | Fullscreen | Windowed or fullscreen |
 
@@ -61,9 +79,14 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 - **No image assets.** Sprites are text art in `scripts/core/sprites.gd`, one character
   per pixel. Branches, palms, trunks, ferns and the cabin are painted procedurally at
   load, each into a single texture.
-- **Two shaders do the scenery.** `shaders/backdrop.gdshader` draws the whole parallax
-  jungle (sky, sun, three foliage layers) in one full-screen pass with ordered dithering.
-  `shaders/god_rays.gdshader` adds the light shafts and motes.
+- **Two shaders do the scenery.** `shaders/backdrop.gdshader` draws the whole world
+  behind the branches in one full-screen pass with ordered dithering: sky, stars, sun,
+  clouds, birds, snowy mountains, two ranks of misty pines, the lake with reflections,
+  backlit jungle trunks, drifting mist, the glinting canopy roof and the forest floor.
+  `shaders/god_rays.gdshader` fans light shafts and dust motes out from the sun.
+  `scripts/core/daylight.gd` drives both, plus the world tint, from the journey.
+- **The intro reuses the game's backdrop** with different parameters (storm, lake,
+  canopy), so the cutscene and gameplay share one look.
 - **Bitmap UI font.** All text uses the hand-made 3×5 font in `scripts/core/pixel_font.gd`.
 - **Audio.** The lo-fi chiptune loop (76 BPM, swung, vinyl crackle, tape wobble) is
   composed by `tools/compose_music.py` and rendered offline, so it costs nothing at
@@ -74,11 +97,12 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 scenes/main.tscn          entry scene
 scripts/main.gd           wiring: layers, camera, game flow
 scripts/autoload/         Settings (+ input map), Audio
-scripts/core/             sprites, pixel font, particle bursts
+scripts/core/             sprites, pixel font, particle bursts, daylight
 scripts/player/           the lumberjack
 scripts/world/            level layout and everything in it
-scripts/ui/               HUD and menus
+scripts/ui/               HUD, menus, intro cutscene
 shaders/                  backdrop, god rays
+docs/                     screenshots (ignored by Godot)
 tools/                    music composer, sprite previewer
 ```
 

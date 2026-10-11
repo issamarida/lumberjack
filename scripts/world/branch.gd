@@ -103,6 +103,25 @@ static func bake(w: int, s: int, dead: bool) -> ImageTexture:
 		var kx := rng.randi_range(6, maxi(7, w - 20)) + MARGIN
 		img.fill_rect(Rect2i(kx, top + 3, 2, 2), c["under"])
 		put(img, kx - 1, top + 3, c["hi"])
+	# Little lives on the branch: toadstools, glowing flowers, shelf fungus.
+	if not dead:
+		for i in w / 38:
+			var mx := rng.randi_range(8, maxi(9, w - 18)) + MARGIN
+			match rng.randi() % 3:
+				0:
+					put(img, mx, top - 1, Color("f6efdc"))
+					put(img, mx - 1, top - 2, Color("d83a2c"))
+					put(img, mx, top - 2, Color("fff1cf"))
+					put(img, mx + 1, top - 2, Color("d83a2c"))
+					put(img, mx, top - 3, Color("d83a2c"))
+				1:
+					put(img, mx, top - 1, c["moss_dk"])
+					put(img, mx, top - 2, Color("ffe36a"))
+					put(img, mx + 2, top - 1, c["moss_dk"])
+					put(img, mx + 2, top - 2, Color("fff2b0"))
+				2:
+					img.fill_rect(Rect2i(mx, top + THICK - 1, 4, 1), Color("e9c48f"))
+					img.fill_rect(Rect2i(mx + 1, top + THICK, 2, 1), Color("c98a5a"))
 	# A leafy tuft at the tip, a smaller one at the base, and hanging leaves.
 	if not dead:
 		leaf_clump(img, rng, MARGIN + w - 1, top + 2, 6, 14)

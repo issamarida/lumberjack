@@ -5,9 +5,13 @@ extends Node2D
 ##   -10  backdrop shader (sky, sun, parallax jungle)
 ##     0  world (trunks, palms, branches, lumberjack, coconuts, leaves, ferns)
 ##     5  god rays (additive)
+##     8  intro cutscene
 ##    10  HUD and menus
+##
+## The hour follows the journey (see Daylight): the further east the camera,
+## the lower the sun, until dusk falls over the lake by the cabin.
 
-enum State { TITLE, PLAYING, PAUSED, HOME }
+enum State { TITLE, CUTSCENE, PLAYING, PAUSED, HOME }
 
 const BACKDROP := preload("res://shaders/backdrop.gdshader")
 const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
@@ -25,6 +29,8 @@ var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
 var _rays_rect: ColorRect
 var _ambient: CPUParticles2D
+var _fireflies: CPUParticles2D
+var _tint: CanvasModulate
 var _foreground: Foreground
 var _checkpoint := Level.START
 var _time := 0.0
@@ -58,6 +64,10 @@ func _ready() -> void:
 	camera.reset_smoothing()
 	_ambient = _make_ambient_leaves()
 	camera.add_child(_ambient)
+	_fireflies = _make_fireflies()
+	camera.add_child(_fireflies)
+	_tint = CanvasModulate.new()
+	add_child(_tint)
 
 	_rays_rect = _fullscreen_layer(5, GOD_RAYS)
 	_rays = _rays_rect.material as ShaderMaterial
@@ -105,6 +115,11 @@ func _process(delta: float) -> void:
 	_backdrop.set_shader_parameter("cam", top_left)
 	_rays.set_shader_parameter("cam_x", top_left.x)
 	_foreground.follow(top_left.x)
+	var day := Daylight.journey(top_left.x / (Level.WIDTH - VIEW.x))
+	Daylight.apply(_backdrop, _rays, day.x, day.y, day.z)
+	_tint.color = Daylight.tint_at(day.x)
+	_fireflies.modulate.a = smoothstep(0.5, 0.8, day.x)
+	_fireflies.emitting = Settings.leaves and day.x > 0.5
 	if state == State.PLAYING:
 		_time += delta
 		if player.position.y > Level.DEATH_Y and not _busy:
@@ -125,8 +140,18 @@ func _notification(what: int) -> void:
 # --- flow ---------------------------------------------------------------------
 
 func _start() -> void:
-	state = State.PLAYING
+	state = State.CUTSCENE
 	overlay.open(Overlay.Screen.NONE)
+	var story := Cutscene.new()
+	add_child(story)
+	story.finished.connect(func() -> void:
+		story.queue_free()
+		overlay.reveal()
+		_begin_play())
+
+
+func _begin_play() -> void:
+	state = State.PLAYING
 	hud.visible = true
 	player.controllable = true
 
@@ -214,6 +239,7 @@ func _apply_settings() -> void:
 	_rays_rect.visible = Settings.sun_rays
 	_ambient.emitting = Settings.leaves
 	_ambient.visible = Settings.leaves
+	_fireflies.visible = Settings.leaves
 
 
 func _fullscreen_layer(layer: int, shader: Shader) -> ColorRect:
@@ -228,6 +254,40 @@ func _fullscreen_layer(layer: int, shader: Shader) -> ColorRect:
 	rect.material = mat
 	canvas.add_child(rect)
 	return rect
+
+
+## Fireflies wake up as the light goes: soft additive specks that pulse.
+func _make_fireflies() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.texture = Sprites.tex("dot")
+	p.amount = 34
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.local_coords = false
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(190, 80)
+	p.position = Vector2(0, 10)
+	p.direction = Vector2.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 7.0
+	p.gravity = Vector2(0, -1)
+	p.tangential_accel_min = -4.0
+	p.tangential_accel_max = 4.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	p.color_initial_ramp = Fx.palette_ramp(["fff2b0", "e4f58a", "ffd76a"])
+	var pulse := Gradient.new()
+	pulse.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	pulse.offsets = PackedFloat32Array([0.0, 0.15, 0.3, 0.55, 0.7, 0.85])
+	pulse.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.5), Color(1, 1, 1, 1), Color(1, 1, 1, 0.5), Color(1, 1, 1, 1), Color(1, 1, 1, 0.3)])
+	p.color_ramp = pulse
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = mat
+	p.z_index = 9
+	p.emitting = false
+	return p
 
 
 ## Leaves drifting down through the light, always, everywhere.

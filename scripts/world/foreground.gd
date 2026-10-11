@@ -1,7 +1,8 @@
 class_name Foreground
 extends Node2D
-## Dark fern silhouettes right up against the "lens", scrolling faster than
-## the world. Pure depth candy; they sit low enough never to hide the path.
+## Dark silhouettes right up against the "lens", scrolling faster than the
+## world: ferns along the bottom edge, leafy curtains hanging from the top.
+## Pure depth candy; they stay at the edges, clear of the path.
 
 const PARALLAX := 0.3
 
@@ -19,6 +20,10 @@ func _ready() -> void:
 	while x < Level.WIDTH * (1.0 + PARALLAX) + 200.0:
 		_items.append([_bake_fern(rng), Vector2(x, rng.randi_range(166, 178))])
 		x += rng.randf_range(170.0, 300.0)
+	x = 140.0
+	while x < Level.WIDTH * (1.0 + PARALLAX) + 200.0:
+		_items.append([_bake_curtain(rng), Vector2(x, -128 + rng.randi_range(0, 10))])
+		x += rng.randf_range(240.0, 420.0)
 	queue_redraw()
 
 
@@ -49,4 +54,26 @@ func _bake_fern(rng: RandomNumberGenerator) -> ImageTexture:
 				var q := p + Vector2(-dir.y, dir.x) * k
 				Branch.put(img, int(q.x), int(q.y), body)
 			Branch.put(img, int(p.x), int(p.y) - leaflet - 1, rim)
+	return ImageTexture.create_from_image(img)
+
+
+func _bake_curtain(rng: RandomNumberGenerator) -> ImageTexture:
+	var img := Image.create_empty(56, 150, false, Image.FORMAT_RGBA8)
+	var body := Color("1f2a14")
+	var rim := Color("4f5a22")
+	# A heavy leaf mass along the top...
+	for i in 70:
+		var p := Vector2i(rng.randi_range(2, 53), rng.randi_range(0, 34 - absi(rng.randi_range(-12, 12))))
+		img.fill_rect(Rect2i(p.x - 2, p.y - 1, 5, 3), body)
+	# ...and vines trailing down out of it, leafy all the way.
+	for v in rng.randi_range(3, 5):
+		var vx := rng.randi_range(6, 50)
+		var length := rng.randi_range(60, 146)
+		for y in range(20, length):
+			var x := vx + int(roundf(sin(y * 0.07 + v) * 2.0))
+			Branch.put(img, x, y, body)
+			if y % 5 == 0:
+				var side := 1 if (y / 5) % 2 == 0 else -2
+				img.fill_rect(Rect2i(x + side, y, 2, 2), body)
+				Branch.put(img, x + side, y + 2, rim)
 	return ImageTexture.create_from_image(img)

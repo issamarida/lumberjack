@@ -55,7 +55,7 @@ func open(s: Screen) -> void:
 			_items.append({"label": "MUSIC", "kind": "slider", "key": "music"})
 			_items.append({"label": "SOUNDS", "kind": "slider", "key": "sounds"})
 			_items.append({"label": "SUN RAYS", "kind": "toggle", "key": "sun_rays"})
-			_items.append({"label": "LEAVES", "kind": "toggle", "key": "leaves"})
+			_items.append({"label": "AMBIENCE", "kind": "toggle", "key": "leaves"})
 			_items.append({"label": "SHAKE", "kind": "toggle", "key": "shake"})
 			if not OS.has_feature("web"):
 				_items.append({"label": "FULLSCREEN", "kind": "toggle", "key": "fullscreen"})
@@ -266,7 +266,7 @@ func _draw() -> void:
 		Screen.HOME:
 			_panel(Rect2(0, 0, 320, 180), 0.55)
 			PixelFont.draw_wavy(self, "HOME AT LAST", 160, 36, TEXT, 2, SHADOW, _t)
-			PixelFont.draw_centered(self, "THE FIRE IS WARM. THE KETTLE IS ON.", 160, 56, MUTED, 1, SHADOW)
+			PixelFont.draw_centered(self, "MOSS IS PURRING. THE KETTLE IS ON.", 160, 56, MUTED, 1, SHADOW)
 			var lines := [
 				["TIME", _stats.get("time", "")],
 				["MANGOES", _stats.get("mangoes", "")],

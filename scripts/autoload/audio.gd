@@ -13,6 +13,7 @@ var _music: AudioStreamPlayer
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _sfx := {}
+var _loop: AudioStreamPlayer
 var _music_bus := 0
 var _sfx_bus := 0
 
@@ -38,6 +39,10 @@ func _ready() -> void:
 		add_child(p)
 		_pool.append(p)
 
+	_loop = AudioStreamPlayer.new()
+	_loop.bus = "SFX"
+	add_child(_loop)
+
 	_build_sfx()
 	Settings.changed.connect(_apply_volume)
 	_apply_volume()
@@ -55,6 +60,17 @@ func play(sfx_name: String, volume_db := 0.0, pitch_jitter := 0.04) -> void:
 	p.volume_db = volume_db
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
+
+
+## One looping ambience at a time (the cutscene's rain).
+func start_loop(sfx_name: String, volume_db := 0.0) -> void:
+	_loop.stream = _sfx.get(sfx_name)
+	_loop.volume_db = volume_db
+	_loop.play()
+
+
+func stop_loop() -> void:
+	_loop.stop()
 
 
 ## Pausing tucks the music behind a warm low-pass, like hearing it from inside.
@@ -100,6 +116,11 @@ func _build_sfx() -> void:
 	_sfx["rustle"] = _noise(0.16, 0.12, 1, true)
 	_sfx["tick"] = _sweep("square", 0.025, 880.0, 880.0, 0.18)
 	_sfx["ok"] = _arp("square", [660.0, 990.0], 0.045, 0.22)
+	_sfx["meow"] = _join([_sweep("triangle", 0.09, 520.0, 780.0, 0.3, 7.0), _delay(_sweep("triangle", 0.28, 780.0, 430.0, 0.3, 7.0), 0.09)])
+	_sfx["thunder"] = _join([_noise(1.6, 0.55, 18, false), _thump(0.5, 0.5)])
+	var rain := _noise(1.0, 0.16, 1, false)
+	_flatten(rain)
+	_sfx["rain"] = rain
 	_sfx["home"] = _arp("triangle", [698.0, 880.0, 1047.0, 1319.0, 1397.0, 1760.0], 0.11, 0.45)
 
 
@@ -173,6 +194,30 @@ func _join(parts: Array) -> AudioStreamWAV:
 		for i in pcm.size():
 			out[i] += pcm[i]
 	return _to_wav(out)
+
+
+func _delay(part: AudioStreamWAV, seconds: float) -> AudioStreamWAV:
+	var pcm: PackedFloat32Array = part.get_meta("pcm")
+	var out := PackedFloat32Array()
+	out.resize(int(seconds * SR))
+	out.append_array(pcm)
+	return _to_wav(out)
+
+
+## Re-synthesises a noise burst as a steady, seamlessly looping hiss.
+func _flatten(wav: AudioStreamWAV) -> void:
+	var n := SR
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.35
+		out[i] = lp * 0.22
+	var fresh := _to_wav(out)
+	wav.data = fresh.data
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = n
 
 
 func _to_wav(pcm: PackedFloat32Array) -> AudioStreamWAV:

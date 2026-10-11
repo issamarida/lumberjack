@@ -12,7 +12,7 @@ const KEYS := ["music", "sounds", "sun_rays", "leaves", "shake", "fullscreen"]
 var music := 7          ## 0..10
 var sounds := 8         ## 0..10
 var sun_rays := true    ## god rays + floating motes
-var leaves := true      ## ambient drifting leaves (landing bursts always play)
+var leaves := true      ## ambience: drifting leaves and dusk fireflies (landing bursts always play)
 var shake := true       ## camera shake on hits and hard landings
 var fullscreen := false
 

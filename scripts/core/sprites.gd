@@ -19,6 +19,7 @@ const PAL := {
 	"Y": Color("f6c13d"), "N": Color("ef7b2f"), "n": Color("c8432f"), # mango
 	"L": Color("ffd76a"), "l": Color("c98a2b"), "F": Color("fff2b0"), "x": Color("6e6a62"), # lantern
 	"P": Color("e8534a"), "p": Color("a33236"), "Q": Color("fff1cf"), "q": Color("7a5a48"), # hearts
+	"T": Color("4b4a5a"), "t": Color("6e6d80"), "E": Color("9fd36a"), "v": Color("e8919a"), # Moss the cat
 	"#": Color("ffffff"),
 }
 
@@ -169,10 +170,52 @@ const LANTERN_DARK := [
 	"..KK..",
 ]
 
+const CAT_A := [
+	".......K..K.",
+	"......KTKKTK",
+	"......KTTTTK",
+	"......KTETEK",
+	"K.KKKKKTTvTK",
+	"KKTTTTTKTTK.",
+	"KTTtTTTTKK..",
+	".KtTTTTTTK..",
+	".KTTtTTtTK..",
+	"..KKKKKKKK..",
+]
+
+const CAT_B := [
+	".......K..K.",
+	"......KTKKTK",
+	"......KTTTTK",
+	"......KTETEK",
+	"..KKKKKTTvTK",
+	".KTTTTTKTTK.",
+	"KTTtTTTTKK..",
+	"KTtTTTTTTK..",
+	"KTTTtTTtTK..",
+	"KKKKKKKKKK..",
+]
+
+const CAT_BLINK := [
+	".......K..K.",
+	"......KTKKTK",
+	"......KTTTTK",
+	"......KTKTKK",
+	"..KKKKKTTvTK",
+	".KTTTTTKTTK.",
+	"KTTtTTTTKK..",
+	"KTtTTTTTTK..",
+	"KTTTtTTtTK..",
+	"KKKKKKKKKK..",
+]
+
+const HEART_SMALL := [".#.#.", "#####", ".###.", "..#.."]
+
 const LEAF := [".##", "##."]
 const PUFF := [".#.", "###", ".#."]
 const PLUS := [".#.", "###", ".#."]
 const DOT := ["#"]
+const STREAK := ["#", "#", "#", "#"]
 const CURSOR := ["..##", ".###", "##..", "#..."]
 
 static var _cache := {}
@@ -284,4 +327,9 @@ static func _rows(sprite_name: String) -> Array:
 		"puff": return PUFF
 		"plus": return PLUS
 		"cursor": return CURSOR
+		"streak": return STREAK
+		"cat_a": return CAT_A
+		"cat_b": return CAT_B
+		"cat_blink": return CAT_BLINK
+		"heart_small": return HEART_SMALL
 	return DOT
