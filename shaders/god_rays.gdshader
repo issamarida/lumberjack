@@ -47,7 +47,7 @@ void fragment() {
 		// Sky glows brightest around the sun, so whatever stands in front of
 		// the sun slices that glow into distinct beams.
 		float near_sun = length(s * RES - sun);
-		light += sky(s) * (0.12 + 1.6 * exp(-near_sun * near_sun / 7200.0)) * weight;
+		light += sky(s) * (0.1 + 1.3 * exp(-near_sun * near_sun / 7200.0)) * weight;
 		weight *= DECAY;
 	}
 	light /= float(SAMPLES) * 0.3;

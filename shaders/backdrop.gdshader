@@ -153,17 +153,30 @@ void fragment() {
 
 	// --- far pines (0.13x), then a band of mist ------------------------------
 	vec2 fp = vec2(px.x + floor(c.x * 0.13), px.y + floor(c.y * 0.12));
-	if (pines(fp, 15.0, 126.0, 14.0, 32.0, 1.0) > 0.5) col = mix(pine_fa, haze, 0.25);
+	// A thin, hazy forest of distant trunks behind the far pines.
+	float dx_ = px.x + floor(c.x * 0.1);
+	float di = floor(dx_ / 9.0);
+	float dw = 1.0 + floor(2.0 * hash(di * 4.1));
+	if (mod(dx_, 9.0) < dw && hash(di * 2.9) > 0.25 && px.y > 20.0) col = mix(col, mix(pine_fa, haze, 0.5), 0.75);
+	if (pines(fp, 9.0, 126.0, 14.0, 34.0, 1.0) > 0.5) col = mix(pine_fa, haze, 0.25);
 	float mist1 = smoothstep(96.0, 122.0, fp.y) * smoothstep(150.0, 124.0, fp.y);
 	col = mix(col, haze, dither(mist1 * (0.55 + 0.45 * noise(fp.x * 0.02 + TIME * 0.05)), 4.0, px) * 0.6);
 
 	// --- near pines (0.22x), rim-lit on the sun side --------------------------
 	vec2 np = vec2(px.x + floor(c.x * 0.22), px.y + floor(c.y * 0.2));
-	float in_pine = pines(np, 22.0, 136.0, 26.0, 52.0, 9.0);
+	float in_pine = pines(np, 14.0, 136.0, 26.0, 56.0, 9.0);
 	if (in_pine > 0.5) {
 		col = pine_c;
 		vec2 toward = normalize(sun - px + vec2(0.001));
-		if (pines(np + floor(toward * 1.6 + 0.5), 22.0, 136.0, 26.0, 52.0, 9.0) < 0.5) col = mix(pine_c, rim, 0.55);
+		if (pines(np + floor(toward * 1.6 + 0.5), 14.0, 136.0, 26.0, 56.0, 9.0) < 0.5) col = mix(pine_c, rim, 0.55);
+	}
+
+	// --- a closer rank of tall, dark pines (0.32x) -----------------------------
+	vec2 cp3 = vec2(px.x + floor(c.x * 0.32), px.y + floor(c.y * 0.28));
+	if (pines(cp3, 19.0, 150.0, 40.0, 78.0, 23.0) > 0.5) {
+		col = mix(pine_c, trunk, 0.45);
+		vec2 toward3 = normalize(sun - px + vec2(0.001));
+		if (pines(cp3 + floor(toward3 * 1.6 + 0.5), 19.0, 150.0, 40.0, 78.0, 23.0) < 0.5) col = mix(col, rim, 0.45);
 	}
 
 	// --- the lake: rises into view as `lake` grows ---------------------------
@@ -172,7 +185,7 @@ void fragment() {
 		float depth = clamp((px.y - wy) / 46.0, 0.0, 1.0);
 		float my2 = clamp((2.0 * wy - px.y + c.y * 0.04) / 150.0, 0.0, 1.0);
 		vec3 refl = mix(sky_top, sky_hor, dither(my2, 7.0, px));
-		if (pines(vec2(np.x, 136.0 - (px.y - wy)), 22.0, 136.0, 26.0, 52.0, 9.0) > 0.5) refl = pine_c;
+		if (pines(vec2(np.x, 136.0 - (px.y - wy)), 14.0, 136.0, 26.0, 56.0, 9.0) > 0.5) refl = pine_c;
 		col = mix(refl, water_c, 0.35 + depth * 0.4);
 		float row = px.y - wy;
 		float dir = mod(row, 2.0) < 1.0 ? 1.0 : -1.0;
@@ -190,12 +203,12 @@ void fragment() {
 	// --- jungle trunks (0.3x): they thin out as the canopy opens ---------------
 	float tx = px.x + floor(c.x * 0.3);
 	float ty = px.y + floor(c.y * 0.3);
-	float ti = floor(tx / 46.0);
+	float ti = floor(tx / 26.0);
 	for (int k = -1; k <= 1; k++) {
 		float idx = ti + float(k);
 		if (hash(idx * 5.7) > canopy) continue;
-		float w = floor(5.0 + 9.0 * hash(idx * 2.3));
-		float left = floor((idx + 0.15 + 0.6 * hash(idx * 9.1)) * 46.0);
+		float w = floor(4.0 + 8.0 * hash(idx * 2.3));
+		float left = floor((idx + 0.15 + 0.5 * hash(idx * 9.1)) * 26.0);
 		if (tx >= left && tx < left + w && px.y < wy + 2.0) {
 			float sx = left - floor(c.x * 0.3) + w * 0.5;
 			col = mix(trunk, haze, 0.4 * (1.0 - g));
@@ -226,12 +239,12 @@ void fragment() {
 
 	// --- near silhouette trunks (0.6x), framing the jungle --------------------
 	float nx = px.x + floor(c.x * 0.6);
-	float ni = floor(nx / 230.0);
+	float ni = floor(nx / 120.0);
 	for (int k = -1; k <= 1; k++) {
 		float idx = ni + float(k);
 		if (hash(idx * 3.9) > canopy - 0.2) continue;
 		float w = floor(16.0 + 10.0 * hash(idx * 1.7));
-		float left = floor((idx + 0.2 + 0.5 * hash(idx * 4.4)) * 230.0);
+		float left = floor((idx + 0.2 + 0.5 * hash(idx * 4.4)) * 120.0);
 		if (nx >= left && nx < left + w) {
 			col = trunk * 0.7;
 			float sx = left - floor(c.x * 0.6) + w * 0.5;

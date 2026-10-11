@@ -33,7 +33,7 @@ static func apply(backdrop: ShaderMaterial, rays: ShaderMaterial, tod: float, ca
 		var ray := _k3(RAY_DAY, RAY_SUNSET, RAY_DUSK, tod)
 		rays.set_shader_parameter("sun", sun)
 		rays.set_shader_parameter("ray_color", Vector3(ray.r, ray.g, ray.b))
-		rays.set_shader_parameter("strength", lerpf(0.6, 0.26, smoothstep(0.6, 1.0, tod)))
+		rays.set_shader_parameter("strength", lerpf(0.42, 0.26, smoothstep(0.6, 1.0, tod)))
 
 
 ## The journey -> (tod, canopy, lake). The jungle thins and the lake opens up
