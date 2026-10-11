@@ -35,8 +35,8 @@ const INTRO := [
 	{
 		"name": "canopy", "tod": 0.0, "canopy": 1.0, "lake": 0.94, "storm": 0.0, "pan": [0.0, 24.0],
 		"lines": [
-			"HE WOKE HIGH IN A STRANGE JUNGLE, THE FLOOD FAR BELOW.",
-			"BUT THE OLD BRANCHES RUN NORTH, ALL THE WAY HOME.",
+			"HE WOKE HIGH ON A JUNGLE CLIFF, THE FLOOD FAR BELOW.",
+			"BUT THE OLD RIDGE PATH RUNS NORTH, ALL THE WAY HOME.",
 			"AND THE SUN WAS ALREADY SINKING.",
 		],
 	},
@@ -302,8 +302,7 @@ func _build_raft(stormy: bool) -> void:
 
 
 func _build_canopy() -> void:
-	var branch := Branch.bake(240, 5, false)
-	_sprite("branch", branch, Vector2(40 - Branch.MARGIN, 122 - Branch.MARGIN))
+	_sprite("cliff", Ledge.bake(240, 60, 5, false), Vector2(40 - Ledge.LIP, 122 - Ledge.TUFT))
 	var jack := _lumberjack(Vector2(150, 122), 1)
 	jack.rotation = -PI / 2.0
 	jack.position += Vector2(4, -7)

@@ -34,7 +34,7 @@ Mouse works in all menus too.
 
 Pressing **Play** starts a short intro, about 30 seconds and skippable by holding **Enter**:
 the cabin by the lake, the yearly raft trip south, the storm, and Barnaby waking up
-high in a strange jungle with the flood far below. The last shot dissolves straight
+on a jungle cliff with the flood far below. The last shot dissolves straight
 into the first branch.
 
 ## The day passes as you travel
