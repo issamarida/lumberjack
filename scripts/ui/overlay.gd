@@ -104,7 +104,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and not _stick_just_moved():
 		return
 	if screen == Screen.HOME:
-		if event.is_action_pressed("ui_accept") or event.is_action_pressed("jump"):
+		if event.is_action_pressed("confirm") or event.is_action_pressed("ui_accept"):
 			_consume()
 			Audio.play("ok")
 			title_requested.emit()
@@ -117,7 +117,7 @@ func _input(event: InputEvent) -> void:
 		_adjust(-1)
 	elif event.is_action_pressed("ui_right", true):
 		_adjust(1)
-	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("jump"):
+	elif event.is_action_pressed("confirm") or event.is_action_pressed("ui_accept"):
 		_activate()
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		_back()
@@ -253,7 +253,7 @@ func _draw() -> void:
 			PixelFont.draw_wavy(self, "HOMEWARD BOUGH", 160, 34, TEXT, 3, SHADOW, _t)
 			PixelFont.draw_centered(self, sub, 160, 58, TEXT, 1, SHADOW)
 			_draw_rows()
-			PixelFont.draw_centered(self, "ARROWS MOVE   Z JUMP   X CHOP", 160, 166, MUTED, 1, SHADOW)
+			PixelFont.draw_centered(self, "A D MOVE   W JUMP   SPACE CHOP", 160, 166, MUTED, 1, SHADOW)
 		Screen.PAUSE:
 			_panel(Rect2(0, 0, 320, 180))
 			PixelFont.draw_centered(self, "PAUSED", 160, 52, TEXT, 2, SHADOW)
@@ -262,7 +262,7 @@ func _draw() -> void:
 			_panel(Rect2(0, 0, 320, 180))
 			PixelFont.draw_centered(self, "SETTINGS", 160, 28, TEXT, 2, SHADOW)
 			_draw_rows()
-			PixelFont.draw_centered(self, "< > ADJUST   X BACK", 160, 166, MUTED, 1, SHADOW)
+			PixelFont.draw_centered(self, "< > ADJUST   ESC BACK", 160, 166, MUTED, 1, SHADOW)
 		Screen.HOME:
 			_panel(Rect2(0, 0, 320, 180), 0.55)
 			PixelFont.draw_wavy(self, "HOME AT LAST", 160, 36, TEXT, 2, SHADOW, _t)
@@ -278,7 +278,7 @@ func _draw() -> void:
 				var value: String = lines[i][1]
 				PixelFont.draw(self, value, Vector2(224 - PixelFont.width(value), y), TEXT, 1, SHADOW)
 			if fmod(_t, 1.2) < 0.8:
-				PixelFont.draw_centered(self, "PRESS Z", 160, 140, SELECT, 1, SHADOW)
+				PixelFont.draw_centered(self, "PRESS ENTER", 160, 140, SELECT, 1, SHADOW)
 	if _fade > 0.0:
 		_dim(clampi(roundi(_fade * 4.0), 0, 4), 1.0)
 

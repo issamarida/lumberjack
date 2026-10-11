@@ -23,7 +23,7 @@ const LAYOUT := [
 	# 1. Morning: a gentle start.
 	["branch", 0, 132, 200],
 	["lantern", 28, 132, true],
-	["sign", 92, 132, "Z JUMP"],
+	["sign", 92, 132, "W JUMP"],
 	["mango", 170, 112],
 	["branch", 232, 116, 92],
 	["mango", 278, 96],
@@ -32,7 +32,7 @@ const LAYOUT := [
 
 	# 2. First palm. Watch the shadow.
 	["branch", 466, 108, 130],
-	["sign", 488, 108, "X CHOP"],
+	["sign", 488, 108, "SPACE CHOP"],
 	["palm", 548, 10],
 	["mango", 590, 72],
 

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## backdrop shader as the game (so the last shot dissolves straight into
 ## play), with sprites on top and typewriter text in a cinema letterbox.
 ##
-## Z: finish the line / next line.  X or Esc: skip.
+## Enter: finish the line / next line.  Hold Enter (or Esc): skip.
 
 signal finished
 
@@ -55,6 +55,7 @@ var _flash := 0.0
 var _thunder_in := 1.2
 var _actors := {}
 var _skipping := false
+var _skip_hold := 0.0
 var _dither: Array[Texture2D] = []
 
 
@@ -91,6 +92,10 @@ func _fullscreen(shader: Shader, additive: bool) -> ShaderMaterial:
 
 func _process(delta: float) -> void:
 	_st += delta
+	if Input.is_action_pressed("confirm") and not _skipping:
+		_skip_hold += delta
+		if _skip_hold >= SKIP_HOLD:
+			_skip()
 	var sc: Dictionary = SCENES[_scene]
 	var lines: Array = sc["lines"]
 	var pan: Array = sc["pan"]
@@ -139,18 +144,28 @@ func _advance() -> void:
 		_leaving = true
 
 
+const SKIP_HOLD := 0.9
+
+
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("chop") or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
-		_skipping = true
-		_leaving = true
+	if event.is_action_pressed("pause"):
+		_skip()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("jump") or event.is_action_pressed("ui_accept"):
-		var line: String = SCENES[_scene]["lines"][_line]
-		if _chars < line.length():
-			_chars = line.length()
-		elif not _leaving:
-			_advance()
+	elif event.is_action_released("confirm"):
+		# A tap continues; a long hold is handled in _process as a skip.
+		if _skip_hold < 0.35 and not _leaving:
+			var line: String = SCENES[_scene]["lines"][_line]
+			if _chars < line.length():
+				_chars = line.length()
+			else:
+				_advance()
+		_skip_hold = 0.0
 		get_viewport().set_input_as_handled()
+
+
+func _skip() -> void:
+	_skipping = true
+	_leaving = true
 
 
 func _next_scene() -> void:
@@ -353,7 +368,11 @@ func _lumberjack(feet: Vector2, facing: int) -> Node2D:
 func _draw_ui() -> void:
 	_ui.draw_rect(Rect2(0, 0, 320, BAR), INK)
 	_ui.draw_rect(Rect2(0, 180 - BAR, 320, BAR), INK)
-	PixelFont.draw(_ui, "X SKIP", Vector2(320 - 6 - PixelFont.width("X SKIP"), 9), MUTED)
+	var hint := "HOLD ENTER TO SKIP"
+	var hx := 320 - 6 - PixelFont.width(hint)
+	PixelFont.draw(_ui, hint, Vector2(hx, 8), MUTED)
+	if _skip_hold > 0.1:
+		_ui.draw_rect(Rect2(hx, 15, PixelFont.width(hint) * clampf(_skip_hold / SKIP_HOLD, 0.0, 1.0), 1), TEXT)
 	if _scene >= 0 and _fade < 1.0:
 		var line: String = SCENES[_scene]["lines"][_line]
 		var shown := line.substr(0, int(_chars))

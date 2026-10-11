@@ -21,17 +21,18 @@ has the kettle on.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
-| Move | Arrows / A D | D-pad / left stick |
-| Jump (hold for higher) | Z / Space / Up / W | A |
-| Drop through a branch | Down + Jump | Down + A |
-| Chop | X / J / C | X / B |
+| Move | A D / Arrows | D-pad / left stick |
+| Jump (hold for higher) | W / Up | A |
+| Drop through a hanging log | S / Down + Jump | Down + A |
+| Chop | Space | X / B |
+| Continue / skip (hold) | Enter | A |
 | Pause | Esc / P | Start |
 
 Mouse works in all menus too.
 
 ## The story so far
 
-Pressing **Play** starts a short intro, about 30 seconds and skippable with **X**:
+Pressing **Play** starts a short intro, about 30 seconds and skippable by holding **Enter**:
 the cabin by the lake, the yearly raft trip south, the storm, and Barnaby waking up
 high in a strange jungle with the flood far below. The last shot dissolves straight
 into the first branch.

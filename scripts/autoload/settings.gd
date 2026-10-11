@@ -61,16 +61,15 @@ func _setup_input() -> void:
 	_bind("move_left", [KEY_LEFT, KEY_A], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
 	_bind("move_right", [KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
 	_bind("move_down", [KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
-	_bind("jump", [KEY_Z, KEY_SPACE, KEY_UP, KEY_W, KEY_K], [JOY_BUTTON_A])
-	_bind("chop", [KEY_X, KEY_J, KEY_C], [JOY_BUTTON_X, JOY_BUTTON_B])
+	_bind("jump", [KEY_W, KEY_UP], [JOY_BUTTON_A])
+	_bind("chop", [KEY_SPACE], [JOY_BUTTON_X, JOY_BUTTON_B])
+	_bind("confirm", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_A])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 	# Menus follow the same keys as the game.
 	_add_keys("ui_up", [KEY_W])
 	_add_keys("ui_down", [KEY_S])
 	_add_keys("ui_left", [KEY_A])
 	_add_keys("ui_right", [KEY_D])
-	_add_keys("ui_accept", [KEY_Z])
-	_add_keys("ui_cancel", [KEY_X])
 
 
 func _bind(action: String, keys: Array, buttons: Array, axis := -1, axis_dir := 0.0) -> void:
