@@ -20,10 +20,21 @@ const ROCK_TILE := 192
 const ROCK_CELL := 13
 const ROCK := [Color("8a7f70"), Color("7a6f62"), Color("968a78"), Color("6e665c"), Color("83796a")]
 const MORTAR := Color("3e3830")
+## Ores: [weight, min depth below the dirt, base colour, highlight]
+const ORES := [
+	[5, 0, Color("2a2622"), Color("4a443c")],    # coal
+	[4, 0, Color("b0603a"), Color("d9895a")],    # iron
+	[3, 8, Color("3f9c8a"), Color("7fd1b9")],    # copper (verdigris)
+	[2, 20, Color("e8b830"), Color("fff2a0")],   # gold
+]
+const GEM := Color("9a5fd0")
+const GEM_HI := Color("e0c2ff")
 
 var width: int
 var seed_id: int
 var _tex: Texture2D
+var _glints: Array[Vector2] = []
+var _t := 0.0
 static var _fade: Texture2D
 static var _rock: Image
 
@@ -45,12 +56,30 @@ func _ready() -> void:
 	col.shape = shape
 	col.position = Vector2(width / 2.0, h / 2.0)
 	add_child(col)
-	_tex = Ledge.bake(width, int(h), seed_id, false)
+	_tex = Ledge.bake(width, int(h), seed_id, false, _glints)
+	_t = seed_id * 0.7
+
+
+func _process(delta: float) -> void:
+	if _glints.is_empty():
+		return
+	_t += delta
+	queue_redraw()
 
 
 func _draw() -> void:
 	draw_texture(_tex, Vector2(-LIP, -TUFT))
 	draw_texture_rect(Ledge.depth_fade(), Rect2(-LIP, 0, width + LIP * 2, DEPTH - position.y), true)
+	# Gold and amethyst catch the light now and then: a tiny four-point star.
+	for i in _glints.size():
+		var phase := fmod(_t * 0.6 + i * 0.37, 1.0)
+		if phase < 0.12:
+			var g := _glints[i] + Vector2(-LIP, -TUFT)
+			var c := Color(1, 1, 0.9, 1.0 - phase / 0.12)
+			draw_rect(Rect2(g, Vector2.ONE), c)
+			if phase < 0.07:
+				for o: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+					draw_rect(Rect2(g + o, Vector2.ONE), Color(c, c.a * 0.6))
 
 
 func is_solid() -> bool:
@@ -73,7 +102,7 @@ static func depth_fade() -> Texture2D:
 	var img := Image.create_empty(4, h, false, Image.FORMAT_RGBA8)
 	var dark := Color("2b211b")
 	for y in h:
-		var v := clampf((y - 40.0) / 130.0, 0.0, 1.0)
+		var v := clampf((y - 26.0) / 110.0, 0.0, 1.0) * 0.92
 		for x in 4:
 			var level := floorf(v * 4.0 + Sprites.bayer(x, y))
 			if level > 0.0:
@@ -83,7 +112,7 @@ static func depth_fade() -> Texture2D:
 
 
 ## `rubble` paints a teetering stack of loose, pale boulders instead.
-static func bake(w: int, h: int, s: int, rubble: bool) -> ImageTexture:
+static func bake(w: int, h: int, s: int, rubble: bool, glints: Array[Vector2] = []) -> ImageTexture:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s * 6151 + w
 	var iw := w + LIP * 2
@@ -122,7 +151,7 @@ static func bake(w: int, h: int, s: int, rubble: bool) -> ImageTexture:
 		for k in rng.randi_range(6, 18):
 			Branch.put(img, cx, cy + k, STONE_DK)
 			cx += rng.randi_range(-1, 1)
-	_paint_ores(img, rng, w, h, top + dirt_depth + 3)
+	_paint_ores(img, rng, w, h, top + dirt_depth + 3, glints)
 
 	# Dirt band with a wavy lower edge, pebbles and roots.
 	for x in range(LIP, iw - LIP):
@@ -231,9 +260,47 @@ static func rock_tile() -> Image:
 	return _rock
 
 
-## Ore veins are added in a later pass; plain rock for now.
-static func _paint_ores(_img: Image, _rng: RandomNumberGenerator, _w: int, _h: int, _from_y: int) -> void:
-	pass
+## Veins of coal, iron, copper and gold wander through the rock; deeper down,
+## amethyst crystals. Gold and gems are recorded so they can glint.
+static func _paint_ores(img: Image, rng: RandomNumberGenerator, w: int, h: int, from_y: int, glints: Array[Vector2]) -> void:
+	var iw := w + LIP * 2
+	var total := 0
+	for ore: Array in ORES:
+		total += ore[0]
+	for i in maxi(2, w * h / 1000):
+		var pick := rng.randi_range(0, total - 1)
+		var ore: Array = ORES[0]
+		for o: Array in ORES:
+			if pick < o[0]:
+				ore = o
+				break
+			pick -= o[0]
+		var p := Vector2i(rng.randi_range(LIP + 4, iw - LIP - 5), from_y + ore[1] + rng.randi_range(0, maxi(1, mini(h - 30, 90))))
+		if p.y >= img.get_height() - 2:
+			continue
+		# A short, lumpy vein: a random walk of 2x1 nuggets with a lit pixel each.
+		for k in rng.randi_range(4, 9):
+			Branch.put(img, p.x, p.y, ore[2])
+			Branch.put(img, p.x + 1, p.y, ore[2])
+			Branch.put(img, p.x + 1, p.y + 1, ore[2].darkened(0.2))
+			Branch.put(img, p.x, p.y - 1, ore[3] if rng.randf() < 0.5 else ore[2])
+			p += Vector2i(rng.randi_range(-1, 2), rng.randi_range(-1, 1))
+		if ore[2] == ORES[3][2]:
+			glints.append(Vector2(p.x, p.y - 1))
+	# Amethyst geodes, rare and deep.
+	for i in w / 90 + (1 if rng.randf() < 0.5 else 0):
+		var gx := rng.randi_range(LIP + 6, iw - LIP - 8)
+		var gy := from_y + rng.randi_range(25, maxi(26, mini(h - 20, 110)))
+		if gy >= img.get_height() - 6:
+			continue
+		img.fill_rect(Rect2i(gx - 2, gy - 1, 7, 6), MORTAR)
+		for c in 3:
+			var cx := gx + c * 2
+			var ch := 3 + (c % 2) * 2
+			for k in ch:
+				Branch.put(img, cx, gy + 4 - k, GEM_HI if k == ch - 1 else GEM)
+				Branch.put(img, cx + 1, gy + 4 - k, GEM.darkened(0.25))
+		glints.append(Vector2(gx + 2, gy))
 
 
 static func _paint_rubble(img: Image, rng: RandomNumberGenerator, w: int, h: int) -> void:
