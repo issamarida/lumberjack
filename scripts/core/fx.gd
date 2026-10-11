@@ -62,6 +62,16 @@ static func chips(parent: Node, pos: Vector2, extents := Vector2(14, 2)) -> void
 	})
 
 
+## Loose stone and gravel tumbling into the chasm.
+static func rubble(parent: Node, pos: Vector2, extents := Vector2(14, 2)) -> void:
+	_burst(parent, pos, "puff", 10, 1.0, ["948c80", "7d766c", "c2b8a8"], {
+		"spread": 50.0, "speed": Vector2(10, 40), "gravity": Vector2(0, 420), "extents": extents, "spin": 200.0,
+	})
+	_burst(parent, pos, "dot", 12, 0.6, ["b5a38c", "d8c4a3"], {
+		"spread": 80.0, "speed": Vector2(15, 45), "gravity": Vector2(0, 300), "extents": extents,
+	})
+
+
 static func _burst(parent: Node, pos: Vector2, sprite: String, amount: int, life: float, colors: Array, cfg: Dictionary) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return

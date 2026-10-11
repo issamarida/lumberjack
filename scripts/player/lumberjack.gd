@@ -39,6 +39,7 @@ var _anim_t := 0.0
 var _was_floor := true
 var _air_vy := 0.0
 var _squash := Vector2.ONE
+var _on_hanging_log := false
 var _rig: Node2D
 var _body: Sprite2D
 var _axe: Sprite2D
@@ -100,8 +101,8 @@ func _physics_process(delta: float) -> void:
 	if _buffer > 0.0 and _coyote > 0.0:
 		_buffer = 0.0
 		_coyote = 0.0
-		if on_floor and Input.is_action_pressed("move_down"):
-			position.y += 3.0  # drop through the one-way branch
+		if on_floor and Input.is_action_pressed("move_down") and _on_hanging_log:
+			position.y += 3.0  # drop through the one-way log
 		else:
 			velocity.y = JUMP_VELOCITY
 			_squash = Vector2(0.8, 1.2)
@@ -192,12 +193,14 @@ func _land(impact: float) -> void:
 
 func _notify_floor(just_landed: bool) -> void:
 	var seen := {}
+	_on_hanging_log = false
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var other := c.get_collider()
 		if other == null or seen.has(other) or c.get_normal().y > -0.5:
 			continue
 		seen[other] = true
+		_on_hanging_log = _on_hanging_log or other is MovingBranch
 		if other.has_method("on_stood"):
 			other.call("on_stood", self, just_landed)
 

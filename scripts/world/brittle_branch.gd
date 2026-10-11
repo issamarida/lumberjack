@@ -1,7 +1,8 @@
 class_name BrittleBranch
 extends StaticBody2D
-## Sun-bleached dead wood. It creaks when you land, then gives way.
-## A few seconds later a fresh one has (somehow) grown back.
+## A teetering stack of loose rubble under a cracked slab. It grinds when you
+## land, then the whole spire collapses into the chasm. A few seconds later
+## the rocks have (somehow) settled back into place.
 
 enum State { SOLID, SHAKING, FALLING, GONE }
 
@@ -30,7 +31,8 @@ func _ready() -> void:
 	_home = position
 	_col = Branch.make_collider(width)
 	add_child(_col)
-	_tex = Branch.bake(width, seed_id, true)
+	_tex = Ledge.bake(width, int(Ledge.DEPTH - position.y), seed_id, true)
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
 
 func is_solid() -> bool:
@@ -58,7 +60,7 @@ func _physics_process(delta: float) -> void:
 				_vy = 0.0
 				_t = 1.0
 				_col.set_deferred("disabled", true)
-				Fx.chips(get_parent(), global_position + Vector2(width / 2.0, 4), Vector2(width / 2.0, 2))
+				Fx.rubble(get_parent(), global_position + Vector2(width / 2.0, 4), Vector2(width / 2.0, 2))
 				Audio.play("crack", -3.0)
 		State.FALLING:
 			_vy += 420.0 * delta
@@ -74,7 +76,7 @@ func _physics_process(delta: float) -> void:
 				state = State.SOLID
 				_offset = Vector2.ZERO
 				_col.set_deferred("disabled", false)
-				Fx.leaf_burst(get_parent(), _home + Vector2(width / 2.0, 0), 5)
+				Fx.puff(get_parent(), _home + Vector2(width / 2.0, 0), 6)
 	queue_redraw()
 
 
@@ -82,4 +84,6 @@ func _draw() -> void:
 	if state == State.GONE:
 		return
 	var alpha := 1.0 if state != State.FALLING else clampf(_t * 1.6, 0.0, 1.0)
-	draw_texture(_tex, Vector2(-Branch.MARGIN, -Branch.MARGIN) + _offset.round(), Color(1, 1, 1, alpha))
+	var at := _offset.round()
+	draw_texture(_tex, Vector2(-Ledge.LIP, -Ledge.TUFT) + at, Color(1, 1, 1, alpha))
+	draw_texture_rect(Ledge.depth_fade(), Rect2(Vector2(-Ledge.LIP, 0) + at, Vector2(width + Ledge.LIP * 2, Ledge.DEPTH - _home.y)), true, Color(1, 1, 1, alpha))

@@ -1,6 +1,7 @@
 class_name Level
 extends Node2D
-## The canopy, west to east. Built from the LAYOUT table below so the whole
+## The ridge path, west to east: earth-and-stone pillars rising out of a
+## flooded jungle chasm. Built from the LAYOUT table below so the whole
 ## route can be read (and tuned) at a glance.
 ##
 ## Jump physics for reference: a full jump rises ~44px and carries ~68px on
@@ -21,46 +22,46 @@ const LAYOUT := [
 	["trunk", 2656, 30], ["trunk", 2972, 34], ["trunk", 3150, 40],
 
 	# 1. Morning: a gentle start.
-	["branch", 0, 132, 200],
+	["ledge", 0, 132, 200],
 	["lantern", 28, 132, true],
 	["sign", 92, 132, "W JUMP"],
 	["mango", 170, 112],
-	["branch", 232, 116, 92],
+	["ledge", 232, 116, 92],
 	["mango", 278, 96],
-	["branch", 352, 128, 84],
+	["ledge", 352, 128, 84],
 	["butterfly", 160, 100],
 
 	# 2. First palm. Watch the shadow.
-	["branch", 466, 108, 130],
+	["ledge", 466, 108, 130],
 	["sign", 488, 108, "SPACE CHOP"],
 	["palm", 548, 10],
 	["mango", 590, 72],
 
 	# 3. The giant leaf.
 	["spring", 622, 152, 30],
-	["branch", 676, 66, 110],
+	["ledge", 676, 66, 110],
 	["mango", 730, 30],
 	["butterfly", 720, 44],
-	["branch", 816, 92, 72],
+	["ledge", 816, 92, 72],
 
 	# 4. Lantern, palm, and a swinging log.
-	["branch", 918, 102, 140],
+	["ledge", 918, 102, 140],
 	["lantern", 936, 102, false],
 	["palm", 1010, 4],
 	["mover", 1090, 100, 44, 120, 0, 4.0],
 	["mango", 1170, 76],
-	["branch", 1290, 108, 100],
+	["ledge", 1290, 108, 100],
 	["butterfly", 1320, 80],
 
 	# 5. Dry wood: keep moving.
 	["brittle", 1418, 96, 36],
 	["brittle", 1484, 84, 36],
 	["mango", 1470, 52],
-	["branch", 1550, 80, 110],
+	["ledge", 1550, 80, 110],
 	["lantern", 1566, 80, false],
 
 	# 6. Coconut grove.
-	["branch", 1690, 118, 270],
+	["ledge", 1690, 118, 270],
 	["palm", 1740, 18],
 	["palm", 1830, 20],
 	["palm", 1920, 16],
@@ -68,32 +69,32 @@ const LAYOUT := [
 	["mango", 1880, 98],
 
 	# 7. Up the ladder of branches.
-	["branch", 1990, 98, 44],
-	["branch", 2056, 74, 44],
-	["branch", 2122, 50, 44],
-	["branch", 2188, 30, 130],
+	["ledge", 1990, 98, 44],
+	["ledge", 2056, 74, 44],
+	["ledge", 2122, 50, 44],
+	["ledge", 2188, 30, 130],
 	["lantern", 2206, 30, false],
 	["mango", 2290, 6],
 	["butterfly", 2250, 10],
 
 	# 8. Down the lift, past the grove's last palm.
 	["mover", 2350, 30, 44, 0, 100, 5.0],
-	["branch", 2430, 136, 90],
+	["ledge", 2430, 136, 90],
 	["palm", 2480, 34],
 	["brittle", 2552, 124, 36],
 	["brittle", 2618, 112, 36],
-	["branch", 2684, 100, 90],
+	["ledge", 2684, 100, 90],
 	["mango", 2730, 80],
 	["mover", 2808, 100, 44, 110, 0, 4.0],
 	["butterfly", 2720, 70],
 
 	# 9. Almost home.
-	["branch", 3000, 96, 80],
+	["ledge", 3000, 96, 80],
 	["lantern", 3016, 96, false],
 	["palm", 3060, -2],
 	["spring", 3108, 150, 30],
 	["mango", 3132, 104],
-	["branch", 3156, 74, 280],
+	["ledge", 3156, 74, 280],
 	["sign", 3190, 74, "HOME"],
 	["cabin", 3330, 74],
 	["butterfly", 3260, 40],
@@ -114,8 +115,8 @@ func _ready() -> void:
 		match e[0]:
 			"trunk":
 				decor.add_trunk(e[1], e[2], n)
-			"branch":
-				_platform(Branch.new(e[3], n), at)
+			"ledge":
+				_platform(Ledge.new(e[3], n), at)
 			"brittle":
 				_platform(BrittleBranch.new(e[3], n), at)
 			"spring":
