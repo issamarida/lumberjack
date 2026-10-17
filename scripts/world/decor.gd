@@ -89,6 +89,39 @@ func _bake_crown(rng: RandomNumberGenerator, trunk_w: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## A lone round-crowned tree standing on a ledge (the open plains). `ground`
+## is the ledge top; the tree sits behind the path.
+func add_lone_tree(x: float, ground: float, s: int, size := 1.0) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s * 97 + 5
+	var h := int(34 * size) + rng.randi_range(0, 8)
+	var cw := int(30 * size) + rng.randi_range(0, 8)
+	var img := Image.create_empty(cw + 8, h + 4, false, Image.FORMAT_RGBA8)
+	var cx := (cw + 8) / 2
+	var bark := Color("6e4429")
+	for y in range(h / 2, h + 4):
+		var half := 1 + (2 if y > h else 1)
+		img.fill_rect(Rect2i(cx - half, y, half * 2 + 1, 1), bark)
+		Branch.put(img, cx - half, y, Color("94603a"))
+	var dark := Color("3f6a2a")
+	var mid := Color("5d8a30")
+	var lit := Color("8fb840")
+	for i in 14:
+		var r := rng.randi_range(5, 9) * size
+		var bx := cx + rng.randi_range(-cw / 3, cw / 3)
+		var by := rng.randi_range(int(r), int(h * 0.55))
+		for yy in range(-int(r), int(r) + 1):
+			for xx in range(-int(r), int(r) + 1):
+				if Vector2(xx, yy).length() > r:
+					continue
+				var shade := (xx + yy) / (r * 2.0)
+				Branch.put(img, bx + xx, by + yy, lit if shade < -0.3 else (dark if shade > 0.3 else mid))
+	for i in 18:
+		Branch.put(img, rng.randi_range(2, cw + 5), rng.randi_range(2, h / 2), Color("c3cf5a"))
+	_items.append([ImageTexture.create_from_image(img), Vector2(x - cx, ground - h - 4 + 3)])
+	queue_redraw()
+
+
 func add_vines(width: int, s: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s

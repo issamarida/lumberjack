@@ -8,13 +8,49 @@ const CREAM := ["fff1cf", "f2d39b", "e9c48f"]
 const MILK := ["fff8ea", "f6efdc", "ffffff"]
 const GOLD := ["fff2b0", "ffd76a", "f6c13d"]
 const BARK := ["8a5a34", "b77a43", "5e3a22"]
+const SPORES := ["fff1cf", "f6d6c8", "e8b4a0"]
+const WATER := ["d6f0ff", "a8d8f0", "ffffff"]
+## Four lumberjacks landing at once must not flood the screen with leaves.
+const MAX_LEAF_BURSTS := 4
+
+static var _leaf_bursts := 0
 
 
 ## Leaves kicked up by a landing: they pop up, then flutter down past the branch.
 static func leaf_burst(parent: Node, pos: Vector2, amount := 6) -> void:
-	_burst(parent, pos, "leaf", amount, 1.6, LEAVES, {
+	if _leaf_bursts >= MAX_LEAF_BURSTS:
+		return
+	var p := _burst(parent, pos, "leaf", amount, 1.6, LEAVES, {
 		"spread": 75.0, "speed": Vector2(25, 60), "gravity": Vector2(8, 70),
 		"damping": Vector2(25, 45), "spin": 220.0, "extents": Vector2(5, 1),
+	})
+	if p:
+		_leaf_bursts += 1
+		p.tree_exited.connect(func() -> void: _leaf_bursts -= 1)
+
+
+## A bubbled lumberjack lands: the dandelion seed bursts into fluff.
+static func seed_pop(parent: Node, pos: Vector2, tint: Color) -> void:
+	_burst(parent, pos, "dot", 16, 0.9, ["ffffff", "fff8ea", tint.to_html(false)], {
+		"spread": 180.0, "speed": Vector2(20, 60), "gravity": Vector2(0, -8), "damping": Vector2(40, 70),
+	})
+	_burst(parent, pos, "plus", 6, 0.6, GOLD, {
+		"spread": 180.0, "speed": Vector2(20, 40), "gravity": Vector2.ZERO, "damping": Vector2(50, 80),
+	})
+
+
+## A puff of spores from a bounced mushroom.
+static func spores(parent: Node, pos: Vector2, colors: Array = SPORES, amount := 10) -> void:
+	_burst(parent, pos, "dot", amount, 1.4, colors, {
+		"spread": 70.0, "speed": Vector2(12, 40), "gravity": Vector2(0, -6), "damping": Vector2(20, 40),
+		"extents": Vector2(8, 1),
+	})
+
+
+## One drop of water shaken off (or dripping from a ledge).
+static func drip(parent: Node, pos: Vector2) -> void:
+	_burst(parent, pos, "dot", 1, 0.5, WATER, {
+		"dir": Vector2(randf_range(-1, 1), -1), "spread": 30.0, "speed": Vector2(10, 30), "gravity": Vector2(0, 300),
 	})
 
 
@@ -72,9 +108,9 @@ static func rubble(parent: Node, pos: Vector2, extents := Vector2(14, 2)) -> voi
 	})
 
 
-static func _burst(parent: Node, pos: Vector2, sprite: String, amount: int, life: float, colors: Array, cfg: Dictionary) -> void:
+static func _burst(parent: Node, pos: Vector2, sprite: String, amount: int, life: float, colors: Array, cfg: Dictionary) -> CPUParticles2D:
 	if parent == null or not parent.is_inside_tree():
-		return
+		return null
 	var p := CPUParticles2D.new()
 	p.texture = Sprites.tex(sprite)
 	p.amount = amount
@@ -107,6 +143,12 @@ static func _burst(parent: Node, pos: Vector2, sprite: String, amount: int, life
 	parent.add_child(p)
 	p.emitting = true
 	parent.get_tree().create_timer(life + 0.4, false).timeout.connect(p.queue_free)
+	return p
+
+
+## Public form of the burst, for level-specific effects.
+static func burst(parent: Node, pos: Vector2, sprite: String, amount: int, life: float, colors: Array, cfg: Dictionary) -> CPUParticles2D:
+	return _burst(parent, pos, sprite, amount, life, colors, cfg)
 
 
 ## A gradient that, sampled at random, picks one of a few flat palette colours.

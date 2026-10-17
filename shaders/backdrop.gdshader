@@ -9,8 +9,10 @@ render_mode unshaded;
 // glowing forest floor far below.
 //
 // `tod` runs the day from golden afternoon (0) to sunset (0.5) to dusk (1).
-// `canopy` thins the jungle away, `lake` raises the water into view, and
-// `storm` / `flash` are for the intro cutscene. Everything snaps to the
+// `canopy` thins the jungle away, `lake` raises the water into view,
+// `hills` swaps the pine ranks for rolling green plains, `front` brings a
+// black storm wall in from the east, and `storm` / `flash` darken the sky,
+// streak it with rain and light it up. Everything snaps to the
 // 320x180 grid and blends with ordered dithering, like an 8-bit background.
 
 uniform vec2 cam = vec2(0.0);          // camera top-left, world pixels
@@ -20,6 +22,8 @@ uniform float canopy : hint_range(0.0, 1.0) = 1.0;
 uniform float lake : hint_range(0.0, 1.0) = 0.0;
 uniform float storm : hint_range(0.0, 1.0) = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
+uniform float hills : hint_range(0.0, 1.0) = 0.0;
+uniform float front : hint_range(0.0, 1.0) = 0.0;
 
 const vec2 RES = vec2(320.0, 180.0);
 
@@ -162,9 +166,38 @@ void fragment() {
 	float mist1 = smoothstep(96.0, 122.0, fp.y) * smoothstep(150.0, 124.0, fp.y);
 	col = mix(col, haze, dither(mist1 * (0.55 + 0.45 * noise(fp.x * 0.02 + TIME * 0.05)), 4.0, px) * 0.6);
 
+	// --- rolling plains (0.16x and 0.3x): fields, hedgerows and lone trees ----
+	if (hills > 0.0) {
+		vec3 hill_far = k3(vec3(0.62, 0.70, 0.40), vec3(0.62, 0.48, 0.34), vec3(0.22, 0.20, 0.30), t);
+		vec3 hill_near = k3(vec3(0.45, 0.60, 0.25), vec3(0.47, 0.38, 0.22), vec3(0.14, 0.15, 0.20), t);
+		vec3 hill_lit = k3(vec3(0.78, 0.82, 0.40), vec3(0.95, 0.66, 0.36), vec3(0.36, 0.28, 0.34), t);
+		float hx = px.x + floor(c.x * 0.16);
+		float hy = px.y + floor(c.y * 0.12);
+		float h1 = floor(112.0 - 18.0 * noise(hx * 0.011) - 7.0 * noise(hx * 0.037) + 26.0 * (1.0 - hills));
+		if (hy > h1) {
+			col = mix(hill_far, haze, 0.35);
+			if (mod(floor((hy - h1) / 5.0) + floor(hx / 40.0), 2.0) < 1.0) col = mix(col, hill_lit, 0.18); // fields
+			if (hy < h1 + 1.0) col = mix(hill_lit, haze, 0.3);
+		}
+		float tree_cell = floor(hx / 23.0);
+		float tcx = tree_cell * 23.0 + 11.0;
+		float th = h1 - 1.0;
+		if (hash(tree_cell * 3.3) > 0.6 && length(vec2(hx - tcx, (hy - th + 4.0) * 1.2)) < 3.5) col = mix(hill_near, haze, 0.45);
+		float hx2 = px.x + floor(c.x * 0.3);
+		float hy2 = px.y + floor(c.y * 0.24);
+		float h2 = floor(140.0 - 22.0 * noise(hx2 * 0.008 + 3.0) - 6.0 * noise(hx2 * 0.05) + 40.0 * (1.0 - hills));
+		if (hy2 > h2) {
+			col = hill_near;
+			if (hy2 < h2 + 2.0) col = mix(hill_near, hill_lit, 0.7);
+			if (hash2(vec2(floor(hx2 / 3.0), floor(hy2 / 2.0))) > 0.93) col = mix(col, hill_lit, 0.5); // flowers in the grass
+			float hedge = floor(hx2 / 61.0);
+			if (hash(hedge * 1.7) > 0.5 && abs(hx2 - (hedge * 61.0 + 30.0)) < 10.0 && hy2 < h2 + 5.0 + 3.0 * noise(hx2 * 0.4)) col = mix(hill_near, trunk, 0.4);
+		}
+	}
+
 	// --- near pines (0.22x), rim-lit on the sun side --------------------------
 	vec2 np = vec2(px.x + floor(c.x * 0.22), px.y + floor(c.y * 0.2));
-	float in_pine = pines(np, 14.0, 136.0, 26.0, 56.0, 9.0);
+	float in_pine = hills > 0.5 ? 0.0 : pines(np, 14.0, 136.0, 26.0, 56.0, 9.0);
 	if (in_pine > 0.5) {
 		col = pine_c;
 		vec2 toward = normalize(sun - px + vec2(0.001));
@@ -173,7 +206,7 @@ void fragment() {
 
 	// --- a closer rank of tall, dark pines (0.32x) -----------------------------
 	vec2 cp3 = vec2(px.x + floor(c.x * 0.32), px.y + floor(c.y * 0.28));
-	if (pines(cp3, 19.0, 150.0, 40.0, 78.0, 23.0) > 0.5) {
+	if (hills < 0.5 && pines(cp3, 19.0, 150.0, 40.0, 78.0, 23.0) > 0.5) {
 		col = mix(pine_c, trunk, 0.45);
 		vec2 toward3 = normalize(sun - px + vec2(0.001));
 		if (pines(cp3 + floor(toward3 * 1.6 + 0.5), 19.0, 150.0, 40.0, 78.0, 23.0) < 0.5) col = mix(col, rim, 0.45);
@@ -268,6 +301,35 @@ void fragment() {
 			col = (fy == h4 && fx == sxm) ? vec3(1.0, 0.95, 0.88) : vec3(0.85, 0.2, 0.16);
 		}
 		col = mix(col, abyss, dither(clamp((fy - h4 - 6.0) / 40.0, 0.0, 1.0), 3.0, px));
+	}
+
+	// --- the storm front: a towering wall of cloud rolling in from the east ---
+	// Billowing lumps along its face, an anvil leaning out over the top, lit
+	// rims on the billows, a darker core, and a curtain of rain beneath it.
+	if (front > 0.0) {
+		float y = px.y;
+		float lump = 24.0 * noise(y * 0.03 + TIME * 0.12) + 11.0 * noise(y * 0.09 - TIME * 0.25) + 4.0 * noise(y * 0.33);
+		float anvil = 150.0 * smoothstep(64.0, 4.0, y) * (0.6 + 0.4 * noise(px.x * 0.02 + TIME * 0.05));
+		float edge = mix(470.0, 110.0, front) + lump - anvil;
+		float d = px.x - edge;
+		if (d > 0.0 && y < 150.0 - 30.0 * noise(px.x * 0.02)) {
+			float depth = clamp(d / 70.0, 0.0, 1.0);
+			vec3 rim_c = vec3(0.50, 0.52, 0.60);
+			vec3 body = vec3(0.20, 0.20, 0.27);
+			vec3 core = vec3(0.07, 0.07, 0.10);
+			vec3 cc = mix(body, core, dither(depth, 3.0, px));
+			if (d < 2.0) cc = rim_c;
+			else if (d < 5.0) cc = mix(body, rim_c, 0.5);
+			// The tops of the billows inside catch a little light.
+			float bill = noise2(vec2(px.x * 0.045 + TIME * 0.05, px.y * 0.06));
+			float bill_up = noise2(vec2(px.x * 0.045 + TIME * 0.05, (px.y - 2.0) * 0.06));
+			if (bill > 0.6 && bill_up <= 0.6) cc = mix(cc, rim_c, 0.6);
+			col = mix(col, cc, dither(clamp(front * 1.6, 0.0, 1.0), 4.0, px));
+		} else if (d > -20.0 && y >= 120.0) {
+			// Rain falling out of the cloud base in grey sheets.
+			float sheet = step(0.5, noise(px.x * 0.15 + y * 0.05 - TIME * 3.0));
+			col = mix(col, vec3(0.30, 0.31, 0.38), front * 0.5 * sheet * clamp((d + 20.0) / 20.0, 0.0, 1.0));
+		}
 	}
 
 	// --- weather -------------------------------------------------------------

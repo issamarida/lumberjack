@@ -1,7 +1,8 @@
 class_name Lantern
 extends Area2D
 ## A little lantern on a stake. Brush past it to light it: if you tumble out
-## of the canopy, this is where you'll wake up.
+## of the canopy, this is where you'll wake up. Checkpoints are shared: one
+## lumberjack lighting it sets it for the whole crew.
 
 signal lit(lantern: Lantern)
 
@@ -39,7 +40,21 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if is_lit or not body is Lumberjack:
+	var p := body as Lumberjack
+	if is_lit or p == null or not p.is_local or p.bubbled:
+		return
+	_light()
+	if Level.current:
+		Level.current.claim(self, "light")
+
+
+func on_granted(what: String, _peer: int) -> void:
+	if what == "light":
+		_light()
+
+
+func _light() -> void:
+	if is_lit:
 		return
 	is_lit = true
 	_glow.visible = true

@@ -1,12 +1,19 @@
 class_name Cutscene
 extends CanvasLayer
-## The game's two little films, with typewriter text in a cinema letterbox.
+## The game's little films, with typewriter text in a cinema letterbox.
 ##
-## INTRO: four scenes painted with the game's own backdrop shader (so the
-## last shot dissolves straight into play). ENDING: one scene by the fire,
-## which holds on its last frame while the end card is shown.
+## INTRO: four scenes painted with the game's own backdrop shader (the last
+## shot dissolves straight into play). ENDING: one scene by the fire, which
+## holds on its last frame while the end card is shown. Other stories (a
+## level's opening) live in scripts/story/scenes/<name>.gd: a script with
+## static scenes() -> Array, build(cutscene, scene) and animate(cutscene, delta).
+##
+## Every line is a Story spec, so the text fits the crew actually in the run,
+## and only the lumberjacks present are staged.
 ##
 ## Enter: finish the line / next line.  Hold Enter (or Esc): skip.
+## In a room the host runs the film: anyone's tap moves everyone on, and only
+## the host can skip.
 
 signal finished
 
@@ -15,6 +22,8 @@ const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
 const BAR := 24
 const CPS := 32.0
 const HOLD := 1.8
+const SKIP_HOLD := 0.9
+const TEXT_W := 304
 const INK := Color("120c0b")
 const TEXT := Color("fff1cf")
 const MUTED := Color("a8876a")
@@ -22,22 +31,25 @@ const MUTED := Color("a8876a")
 const INTRO := [
 	{
 		"name": "lake", "tod": 0.1, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "pan": [0.0, 40.0],
-		"lines": ["BARNABY HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS.", "MOSS THE CAT MINDED THE KETTLE."],
+		"lines": [
+			{"solo": "BARNABY HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS.", "crew": "BARNABY AND HIS CREW HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS."},
+			{"only": "crew", "text": "{OTHERS} NEVER LET THE WOODPILE GET LOW."},
+			"MOSS THE CAT MINDED THE KETTLE.",
+		],
 	},
 	{
 		"name": "raft", "tod": 0.22, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "pan": [300.0, 900.0],
-		"lines": ["EACH AUTUMN HE RAFTED SOUTH TO TRADE HIS CARVINGS."],
+		"lines": [{"solo": "EACH AUTUMN HE RAFTED SOUTH TO TRADE HIS CARVINGS.", "crew": "EACH AUTUMN THEY RAFTED SOUTH TO TRADE THEIR CARVINGS."}],
 	},
 	{
 		"name": "storm", "tod": 0.35, "canopy": 0.5, "lake": 1.0, "storm": 1.0, "pan": [1400.0, 2600.0],
 		"lines": ["THIS YEAR, THE RIVER HAD OTHER PLANS."],
 	},
 	{
-		"name": "canopy", "tod": 0.0, "canopy": 1.0, "lake": 0.94, "storm": 0.0, "pan": [0.0, 24.0],
+		"name": "riverbank", "tod": 0.02, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "hills": 1.0, "pan": [0.0, 24.0],
 		"lines": [
-			"HE WOKE HIGH ON A JUNGLE CLIFF, THE FLOOD FAR BELOW.",
-			"BUT THE OLD RIDGE PATH RUNS NORTH, ALL THE WAY HOME.",
-			"AND THE SUN WAS ALREADY SINKING.",
+			{"solo": "HE WOKE ON THE RIVERBANK, THE RAFT IN PIECES AND HIS CARVINGS SCATTERED.", "crew": "THEY WOKE ON THE RIVERBANK, THE RAFT IN PIECES AND THEIR CARVINGS SCATTERED."},
+			"THE OLD PATH RUNS NORTH, ALL THE WAY HOME.",
 		],
 	},
 ]
@@ -47,13 +59,21 @@ const ENDING := [
 		"name": "hearth", "tod": 1.0, "canopy": 0.0, "lake": 0.0, "storm": 0.0, "pan": [0.0, 0.0],
 		"lines": [
 			"HOME AT LAST.",
-			"THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.",
-			"THE HOT CHOCOLATE WAS JUST RIGHT.",
+			{"solo": "THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.", "crew": "THE FIRE CRACKLED, AND MOSS CURLED UP IN BARNABY'S LAP."},
+			{"solo": "THE HOT CHOCOLATE WAS JUST RIGHT.", "crew": "THE HOT CHOCOLATE WAS JUST RIGHT, FOR ALL OF THEM."},
 		],
 	},
 ]
 
-var SCENES: Array = INTRO
+var story := "intro"
+## Each scene's spec, with its lines resolved for this crew.
+var scenes: Array = []
+## The stage everything is drawn on, and named things on it.
+var stage: Node2D
+var actors := {}
+## Seconds into the current scene, and which line is showing.
+var st := 0.0
+var line := 0
 var _backdrop_rect: CanvasItem
 var _rays_rect: CanvasItem
 ## The ending holds on its final frame instead of fading out.
@@ -61,31 +81,48 @@ var _hold_last := false
 var _done := false
 var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
-var _stage: Node2D
 var _ui: Node2D
 var _scene := -1
-var _line := 0
+var _target := 0
 var _chars := 0.0
 var _hold := 0.0
-var _st := 0.0
 var _fade := 1.0
 var _leaving := false
 var _flash := 0.0
 var _thunder_in := 1.2
-var _actors := {}
 var _skipping := false
 var _skip_hold := 0.0
 var _dither: Array[Texture2D] = []
+var _script: Script
 
 
 func _exit_tree() -> void:
 	Audio.stop_loop()
+	if Net.message.is_connected(_on_message):
+		Net.message.disconnect(_on_message)
 
 
-func _init(story := "intro") -> void:
-	if story == "ending":
-		SCENES = ENDING
-		_hold_last = true
+func _init(story_name := "intro") -> void:
+	story = story_name
+	var raw: Array = INTRO
+	match story:
+		"intro":
+			raw = INTRO
+		"ending":
+			raw = ENDING
+			_hold_last = true
+		_:
+			var path := "res://scripts/story/scenes/%s.gd" % story
+			if ResourceLoader.exists(path):
+				_script = load(path)
+				raw = _script.call("scenes")
+				_hold_last = bool(_script.get("HOLD_LAST")) if "HOLD_LAST" in _script else false
+	for sc: Dictionary in raw:
+		var copy := sc.duplicate()
+		copy["lines"] = Story.lines(sc["lines"]).map(func(l: Dictionary) -> String: return l["text"])
+		if (copy["lines"] as Array).is_empty():
+			copy["lines"] = [""]
+		scenes.append(copy)
 
 
 func _ready() -> void:
@@ -94,14 +131,15 @@ func _ready() -> void:
 	_dither = Sprites.dither_set()
 	_backdrop = _fullscreen(BACKDROP, false)
 	_backdrop_rect = get_child(get_child_count() - 1)
-	_stage = Node2D.new()
-	add_child(_stage)
+	stage = Node2D.new()
+	add_child(stage)
 	_rays = _fullscreen(GOD_RAYS, true)
 	_rays_rect = get_child(get_child_count() - 1)
 	_ui = Node2D.new()
 	_ui.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
+	Net.message.connect(_on_message)
 	_next_scene()
 
 
@@ -118,42 +156,47 @@ func _fullscreen(shader: Shader, additive: bool) -> ShaderMaterial:
 	return mat
 
 
+## The lumberjacks in this run, in crew order (only they appear on stage).
+func cast() -> Array:
+	return Story.crew()
+
+
 # --- flow ---------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	_st += delta
-	if Input.is_action_pressed("confirm") and not _skipping and not _done:
+	st += delta
+	if Net.is_host() and Input.is_action_pressed("confirm") and not _skipping and not _done:
 		_skip_hold += delta
 		if _skip_hold >= SKIP_HOLD:
 			_skip()
-	var sc: Dictionary = SCENES[_scene]
+	var sc: Dictionary = scenes[_scene]
 	var lines: Array = sc["lines"]
 	var pan: Array = sc["pan"]
-	var cam_x := lerpf(pan[0], pan[1], clampf(_st / 9.0, 0.0, 1.0))
+	var cam_x := lerpf(pan[0], pan[1], clampf(st / 9.0, 0.0, 1.0))
 	_backdrop.set_shader_parameter("cam", Vector2(cam_x, 0))
 	_rays.set_shader_parameter("cam_x", cam_x)
-	if sc["name"] != "hearth":
-		_stage.position.x = -roundf((cam_x - float(pan[0])) * (1.0 if sc["name"] in ["lake", "canopy"] else 0.0))
+	if sc["name"] != "hearth" and not sc.has("fixed"):
+		stage.position.x = -roundf((cam_x - float(pan[0])) * (1.0 if sc["name"] in ["lake", "riverbank"] else 0.0))
 
 	if not _leaving and _fade <= 0.0 and not _done:
-		var line: String = lines[_line]
-		if _chars < line.length():
+		var text: String = lines[line]
+		if _chars < text.length():
 			var before := int(_chars)
-			_chars = minf(_chars + CPS * delta, line.length())
-			if int(_chars) / 3 != before / 3 and line[mini(int(_chars), line.length() - 1)] != " ":
+			_chars = minf(_chars + CPS * delta, text.length())
+			if int(_chars) / 3 != before / 3 and text[mini(int(_chars), text.length() - 1)] != " ":
 				Audio.play("tick", -16.0, 0.15)
-		else:
+		elif Net.is_host():
 			_hold += delta
-			if _hold >= HOLD + line.length() * 0.012:
+			if _hold >= HOLD + text.length() * 0.012:
 				_advance()
 
 	if _leaving:
 		_fade = minf(_fade + delta * 2.6, 1.0)
 		if _fade >= 1.0:
 			_leaving = false
-			if _scene + 1 < SCENES.size() and not _skipping:
+			if _scene + 1 < scenes.size() and not _skipping and _scene + 1 <= _target:
 				_next_scene()
-			else:
+			elif Net.is_host() or _skipping:
 				Audio.stop_loop()
 				finished.emit()
 				set_process(false)
@@ -165,49 +208,64 @@ func _process(delta: float) -> void:
 	_ui.queue_redraw()
 
 
+## Host: on to the next line, or the next scene (and tell the room).
 func _advance() -> void:
-	var lines: Array = (SCENES[_scene]["lines"] as Array)
+	var lines: Array = scenes[_scene]["lines"]
 	_hold = 0.0
-	if _line + 1 < lines.size():
-		_line += 1
-		_chars = 0.0
-	elif _hold_last:
+	if line + 1 < lines.size():
+		_show(_scene, line + 1)
+	elif _hold_last and _scene + 1 >= scenes.size():
 		_finish_holding()
+		_tell("cut_done", [])
+		return
 	else:
+		_target = _scene + 1
 		_leaving = true
+	_tell("cut", [_target if _leaving else _scene, line])
+
+
+func _show(scene_i: int, line_i: int) -> void:
+	if scene_i != _scene:
+		_target = scene_i
+		_leaving = true
+		return
+	line = line_i
+	_chars = 0.0
+	_hold = 0.0
 
 
 func _finish_holding() -> void:
-	var lines: Array = (SCENES[_scene]["lines"] as Array)
-	_line = lines.size() - 1
-	_chars = (lines[_line] as String).length()
+	var lines: Array = scenes[_scene]["lines"]
+	line = lines.size() - 1
+	_chars = (lines[line] as String).length()
 	if not _done:
 		_done = true
 		finished.emit()
 
 
-const SKIP_HOLD := 0.9
-
-
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		_skip()
+		if Net.is_host():
+			_skip()
 		get_viewport().set_input_as_handled()
 	elif _done:
 		return
 	elif event.is_action_released("confirm"):
 		# A tap continues; a long hold is handled in _process as a skip.
 		if _skip_hold < 0.35 and not _leaving:
-			var line: String = (SCENES[_scene]["lines"] as Array)[_line]
-			if _chars < line.length():
-				_chars = line.length()
-			else:
+			var text: String = (scenes[_scene]["lines"] as Array)[line]
+			if _chars < text.length():
+				_chars = text.length()
+			elif Net.is_host():
 				_advance()
+			else:
+				Net.to_host("cut_tap", [story, _scene, line])
 		_skip_hold = 0.0
 		get_viewport().set_input_as_handled()
 
 
 func _skip() -> void:
+	_tell("cut_skip", [])
 	if _hold_last:
 		_finish_holding()
 		return
@@ -215,55 +273,96 @@ func _skip() -> void:
 	_leaving = true
 
 
+## Host: keep every machine on the same line.
+func _tell(kind: String, args: Array) -> void:
+	if Net.online and Net.is_host():
+		Net.broadcast(kind, [story] + args)
+
+
+func _on_message(kind: String, args: Array) -> void:
+	if Net.sender == Net.my_id() or args.is_empty() or str(args[0]) != story:
+		return
+	match kind:
+		"cut":
+			_show(int(args[1]), int(args[2]))
+			if int(args[1]) == _scene:
+				line = int(args[2])
+		"cut_tap":
+			if Net.is_host() and int(args[1]) == _scene and int(args[2]) == line and not _leaving:
+				_advance()
+		"cut_skip":
+			if _hold_last:
+				_finish_holding()
+			else:
+				_skipping = true
+				_leaving = true
+		"cut_done":
+			_finish_holding()
+
+
 func _next_scene() -> void:
 	_scene += 1
-	_line = 0
+	_target = _scene
+	line = 0
 	_chars = 0.0
 	_hold = 0.0
-	_st = 0.0
+	st = 0.0
 	_fade = 1.0
-	for child in _stage.get_children():
+	for child in stage.get_children():
 		child.queue_free()
-	_stage.scale = Vector2.ONE
-	_stage.position = Vector2.ZERO
-	_actors.clear()
-	var sc: Dictionary = SCENES[_scene]
-	var outdoors: bool = sc["name"] != "hearth"
+	stage.scale = Vector2.ONE
+	stage.position = Vector2.ZERO
+	actors.clear()
+	var sc: Dictionary = scenes[_scene]
+	var outdoors: bool = sc["name"] != "hearth" and not sc.get("indoors", false)
 	_backdrop_rect.visible = outdoors
 	_rays_rect.visible = outdoors and Settings.sun_rays
+	if sc.has("shader"):
+		(_backdrop_rect.material as ShaderMaterial).shader = load(sc["shader"])
 	Daylight.apply(_backdrop, _rays, sc["tod"], sc["canopy"], sc["lake"])
 	_backdrop.set_shader_parameter("storm", sc["storm"])
 	_backdrop.set_shader_parameter("flash", 0.0)
+	_backdrop.set_shader_parameter("hills", sc.get("hills", 0.0))
+	_backdrop.set_shader_parameter("front", 0.0)
 	_rays.set_shader_parameter("strength", 0.0 if sc["storm"] > 0.0 else 0.24)
 	match sc["name"]:
 		"lake": _build_lake()
 		"raft": _build_raft(false)
 		"storm": _build_raft(true)
-		"canopy": _build_canopy()
+		"riverbank": _build_riverbank()
 		"hearth": _build_hearth()
+		_:
+			if _script:
+				_script.call("build", self, sc)
 
 
 # --- scenes -------------------------------------------------------------------
 
 func _build_lake() -> void:
-	_sprite("shore", _bake_shore(), Vector2(40, 112))
+	sprite("shore", _bake_shore(), Vector2(40, 112))
 	var cabin_x := 120.0
-	_sprite("cabin", Cabin.bake(), Vector2(cabin_x, 120 - Cabin.H))
+	sprite("cabin", Cabin.bake(), Vector2(cabin_x, 120 - Cabin.H))
 	var smoke := Cabin.chimney_smoke()
 	smoke.position = Vector2(cabin_x + Cabin.W / 2.0 + 77, 120 - 141)
-	_stage.add_child(smoke)
+	stage.add_child(smoke)
 	var cat_at := Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.CAT_SPOT + Vector2(-6, -10)
-	_sprite("cat", Sprites.tex("cat_a"), cat_at).flip_h = true
-	_sprite("stump", _bake_stump(), Vector2(88, 112))
-	_lumberjack(Vector2(105, 120), -1)
-	_sprite("pine", _bake_pine(), Vector2(-22, -14))
+	sprite("cat", Sprites.tex("cat_a"), cat_at).flip_h = true
+	sprite("stump", _bake_stump(), Vector2(88, 112))
+	lumberjack(Vector2(105, 120), -1, Crew.BARNABY)
+	# The crew, if they're here: Pip on the dock, Hilde on the steps with a
+	# log on her shoulder, Otto whittling on the porch.
+	var spots := {Crew.HILDE: [Vector2(80, 127), 1], Crew.PIP: [Vector2(56, 132), -1], Crew.OTTO: [Vector2(160, 116), -1]}
+	for jack: int in cast():
+		if spots.has(jack):
+			lumberjack(spots[jack][0], spots[jack][1], jack, "crew%d" % jack)
+	sprite("pine", _bake_pine(), Vector2(-22, -14))
 
 
 func _build_raft(stormy: bool) -> void:
 	var raft := Node2D.new()
 	raft.position = Vector2(150, 133)
-	_stage.add_child(raft)
-	_actors["raft"] = raft
+	stage.add_child(raft)
+	actors["raft"] = raft
 	var deck := Sprite2D.new()
 	deck.texture = _bake_raft()
 	deck.centered = false
@@ -274,13 +373,17 @@ func _build_raft(stormy: bool) -> void:
 	pole.width = 1.0
 	pole.default_color = Color("a8703a")
 	raft.add_child(pole)
-	var jack := Sprite2D.new()
-	jack.texture = Sprites.lumberjack_frames()["fall" if stormy else "idle0"]
-	jack.centered = false
-	jack.offset = Vector2(-7, -18)
-	jack.position = Vector2(10, -2)
-	raft.add_child(jack)
-	_actors["jack_raft"] = jack
+	# Everyone aboard: Barnaby at the pole, the crew along the deck.
+	var spots := {Crew.BARNABY: 10, Crew.HILDE: -18, Crew.PIP: -6, Crew.OTTO: 22}
+	for jack: int in cast():
+		var j := Sprite2D.new()
+		j.texture = Sprites.lumberjack_frames(jack)["fall" if stormy else "idle0"]
+		j.centered = false
+		j.offset = Vector2(-7, -Sprites.height(jack))
+		j.position = Vector2(spots[jack], -2)
+		j.flip_h = jack == Crew.OTTO
+		raft.add_child(j)
+		actors["jack_raft%d" % jack] = j
 	if stormy:
 		var rain := CPUParticles2D.new()
 		rain.texture = Sprites.tex("streak")
@@ -297,15 +400,20 @@ func _build_raft(stormy: bool) -> void:
 		rain.initial_velocity_max = 320.0
 		rain.gravity = Vector2.ZERO
 		rain.color = Color(0.72, 0.78, 0.9, 0.7)
-		_stage.add_child(rain)
+		stage.add_child(rain)
 		Audio.start_loop("rain", -6.0)
 
 
-func _build_canopy() -> void:
-	_sprite("cliff", Ledge.bake(240, 60, 5, false), Vector2(40 - Ledge.LIP, 122 - Ledge.TUFT))
-	var jack := _lumberjack(Vector2(150, 122), 1)
-	jack.rotation = -PI / 2.0
-	jack.position += Vector2(4, -7)
+## Waking in the mud beside the wreck, the plains rolling away north.
+func _build_riverbank() -> void:
+	sprite("bank", Ledge.bake(260, 60, 5, false, [], "plains"), Vector2(30 - Ledge.LIP, 122 - Ledge.TUFT))
+	sprite("wreck", Wreck.bake(), Vector2(70, 122 - Wreck.H + 4))
+	var xs := [150, 118, 196, 226]
+	for i in cast().size():
+		var jack: int = cast()[i]
+		var rig := lumberjack(Vector2(xs[i], 122), 1 if i % 2 == 0 else -1, jack, "jack%d" % jack)
+		rig.rotation = -PI / 2.0 * rig.scale.x
+		rig.position += Vector2(4 * rig.scale.x, -7)
 	var bubble := Node2D.new()
 	bubble.position = Vector2(150, 96)
 	bubble.visible = false
@@ -313,8 +421,8 @@ func _build_canopy() -> void:
 		bubble.draw_rect(Rect2(-4, -9, 9, 11), INK)
 		bubble.draw_rect(Rect2(-3, -8, 7, 9), TEXT)
 		PixelFont.draw(bubble, "!", Vector2(-1, -6), INK))
-	_stage.add_child(bubble)
-	_actors["bubble"] = bubble
+	stage.add_child(bubble)
+	actors["bubble"] = bubble
 	var leaves := CPUParticles2D.new()
 	leaves.texture = Sprites.tex("leaf")
 	leaves.amount = 14
@@ -331,18 +439,18 @@ func _build_canopy() -> void:
 	leaves.angular_velocity_min = -90.0
 	leaves.angular_velocity_max = 90.0
 	leaves.color_initial_ramp = Fx.palette_ramp(Fx.LEAVES)
-	_stage.add_child(leaves)
+	stage.add_child(leaves)
 	var fly := Butterfly.new(3)
 	fly.position = Vector2(210, 90)
-	_stage.add_child(fly)
+	stage.add_child(fly)
 
 
 func _animate(delta: float) -> void:
-	match SCENES[_scene]["name"]:
+	match scenes[_scene]["name"]:
 		"lake":
 			# Barnaby splits a log every couple of seconds; Moss blinks.
-			var axe: Sprite2D = _actors["axe"]
-			var k := fmod(_st, 1.6)
+			var axe: Sprite2D = actors["axe"]
+			var k := fmod(st, 1.6)
 			if k < 0.5:
 				axe.rotation = lerpf(-0.35, -2.2, ease(k / 0.5, 0.6))
 			elif k < 0.62:
@@ -352,16 +460,20 @@ func _animate(delta: float) -> void:
 			else:
 				axe.rotation = lerpf(1.9, -0.35, minf((k - 1.1) / 0.3, 1.0))
 			if k >= 0.62 and k - delta < 0.62:
-				Fx.chips(_stage, Vector2(92, 111), Vector2(3, 1))
+				Fx.chips(stage, Vector2(92, 111), Vector2(3, 1))
 				Audio.play("tok", -10.0)
-			var cat: Sprite2D = _actors["cat"]
-			cat.texture = Sprites.tex("cat_blink" if fmod(_st, 3.7) < 0.2 else ("cat_a" if fmod(_st, 2.4) < 1.2 else "cat_b"))
+			var cat: Sprite2D = actors["cat"]
+			cat.texture = Sprites.tex("cat_blink" if fmod(st, 3.7) < 0.2 else ("cat_a" if fmod(st, 2.4) < 1.2 else "cat_b"))
+			for jack in [Crew.HILDE, Crew.PIP, Crew.OTTO]:
+				if actors.has("crew%d" % jack):
+					var body: Sprite2D = actors["crew%d_body" % jack]
+					body.texture = Sprites.lumberjack_frames(jack)["idle1" if fmod(st + jack * 0.5, 1.4) > 0.7 else "idle0"]
 		"raft", "storm":
-			var stormy: bool = SCENES[_scene]["storm"] > 0.0
-			var raft: Node2D = _actors["raft"]
+			var stormy: bool = scenes[_scene]["storm"] > 0.0
+			var raft: Node2D = actors["raft"]
 			var amp := 4.0 if stormy else 1.0
-			raft.position.y = 133.0 + roundf(sin(_st * (3.0 if stormy else 1.4)) * amp)
-			raft.rotation = sin(_st * (2.3 if stormy else 1.1)) * (0.2 if stormy else 0.03)
+			raft.position.y = 133.0 + roundf(sin(st * (3.0 if stormy else 1.4)) * amp)
+			raft.rotation = sin(st * (2.3 if stormy else 1.1)) * (0.2 if stormy else 0.03)
 			if stormy:
 				_thunder_in -= delta
 				if _thunder_in <= 0.0:
@@ -370,52 +482,81 @@ func _animate(delta: float) -> void:
 					Audio.play("thunder", -2.0, 0.1)
 				_flash = maxf(_flash - delta * 3.5, 0.0)
 				_backdrop.set_shader_parameter("flash", roundf(_flash * 3.0) / 3.0)
-				if fmod(_st, 1.3) < delta:
-					Fx.puff(_stage, raft.position + Vector2(randf_range(-26, 26), 0), 6)
+				if fmod(st, 1.3) < delta:
+					Fx.puff(stage, raft.position + Vector2(randf_range(-26, 26), 0), 6)
 		"hearth":
 			_animate_hearth(delta)
-		"canopy":
-			var jack: Node2D = _actors["jack"]
-			if _line >= 1 and jack.rotation != 0.0:
-				jack.rotation = 0.0
-				jack.position = Vector2(150, 122)
-				(_actors["bubble"] as Node2D).visible = true
-				Fx.leaf_burst(_stage, Vector2(150, 121), 6)
-				Audio.play("jump", -8.0)
-			if _line >= 2:
-				(_actors["bubble"] as Node2D).visible = false
-				jack.scale.x = 1 if fmod(_st, 1.2) < 0.9 else -1
+		"riverbank":
+			# Second line: one by one, in crew order, they sit up and stand.
+			var order := cast()
+			for i in order.size():
+				var jack: int = order[i]
+				var rig: Node2D = actors["jack%d" % jack]
+				var up_at := 0.6 + i * 0.7
+				if line >= 1 and rig.rotation != 0.0 and _line_time() > up_at:
+					var feet_x: int = [150, 118, 196, 226][i]
+					rig.rotation = 0.0
+					rig.position = Vector2(feet_x, 122)
+					Fx.leaf_burst(stage, Vector2(feet_x, 121), 4)
+					Audio.play("jump", -10.0)
+					if jack == Crew.BARNABY:
+						(actors["bubble"] as Node2D).visible = true
+			if line >= 1 and _line_time() > 2.2 + order.size() * 0.7:
+				(actors["bubble"] as Node2D).visible = false
+				for jack: int in order:
+					var rig: Node2D = actors["jack%d" % jack]
+					if rig.rotation == 0.0:
+						rig.scale.x = 1 if fmod(st + jack * 0.3, 1.4) < 1.0 else -1
+		_:
+			if _script:
+				_script.call("animate", self, delta)
 
 
-func _sprite(id: String, tex: Texture2D, at: Vector2) -> Sprite2D:
+var _line_started := 0.0
+var _line_seen := -1
+
+
+## Seconds since the current line appeared.
+func _line_time() -> float:
+	if _line_seen != line:
+		_line_seen = line
+		_line_started = st
+	return st - _line_started
+
+
+func sprite(id: String, tex: Texture2D, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
 	s.position = at
-	_stage.add_child(s)
-	_actors[id] = s
+	stage.add_child(s)
+	actors[id] = s
 	return s
 
 
-func _lumberjack(feet: Vector2, facing: int) -> Node2D:
+## A lumberjack standing at `feet`, axe at rest. `id` names him in actors
+## (his body sprite is id + "_body", his axe "axe" for Barnaby).
+func lumberjack(feet: Vector2, facing: int, jack := Crew.BARNABY, id := "jack") -> Node2D:
 	var rig := Node2D.new()
 	rig.position = feet
 	rig.scale.x = facing
-	_stage.add_child(rig)
+	stage.add_child(rig)
 	var axe := Sprite2D.new()
-	axe.texture = Sprites.tex("axe")
+	axe.texture = Sprites.axe(jack)
 	axe.centered = false
-	axe.offset = Vector2(-2, -10)
-	axe.position = Vector2(4, -7)
+	axe.offset = Vector2(-2, -10 if jack != Crew.PIP else -12)
+	axe.position = Vector2(4, -7 if jack != Crew.PIP else -6)
 	axe.rotation = -0.35
 	rig.add_child(axe)
 	var body := Sprite2D.new()
-	body.texture = Sprites.lumberjack_frames()["idle0"]
+	body.texture = Sprites.lumberjack_frames(jack)["idle0"]
 	body.centered = false
-	body.offset = Vector2(-7, -18)
+	body.offset = Vector2(-7, -Sprites.height(jack))
 	rig.add_child(body)
-	_actors["jack"] = rig
-	_actors["axe"] = axe
+	actors[id] = rig
+	actors[id + "_body"] = body
+	if jack == Crew.BARNABY:
+		actors["axe"] = axe
 	return rig
 
 
@@ -424,18 +565,27 @@ func _lumberjack(feet: Vector2, facing: int) -> Node2D:
 func _draw_ui() -> void:
 	_ui.draw_rect(Rect2(0, 0, 320, BAR), INK)
 	_ui.draw_rect(Rect2(0, 180 - BAR, 320, BAR), INK)
-	var hint := "" if _done else "HOLD ENTER TO SKIP"
+	var hint := ""
+	if not _done:
+		hint = Settings.fill("HOLD {CONFIRM} TO SKIP") if Net.is_host() else Settings.fill("TAP {CONFIRM} TO CONTINUE")
 	var hx := 320 - 6 - PixelFont.width(hint)
 	PixelFont.draw(_ui, hint, Vector2(hx, 8), MUTED)
-	if _skip_hold > 0.1:
+	if _skip_hold > 0.1 and Net.is_host():
 		_ui.draw_rect(Rect2(hx, 15, PixelFont.width(hint) * clampf(_skip_hold / SKIP_HOLD, 0.0, 1.0), 1), TEXT)
 	if _scene >= 0 and _fade < 1.0:
-		var line: String = (SCENES[_scene]["lines"] as Array)[_line]
-		var shown := line.substr(0, int(_chars))
-		var x := floorf(160 - PixelFont.width(line) / 2.0)
-		PixelFont.draw(_ui, shown, Vector2(x, 180 - BAR + 10), TEXT)
-		if _chars >= line.length() and fmod(_st, 0.8) < 0.5:
-			_ui.draw_rect(Rect2(x + PixelFont.width(line) + 3, 180 - BAR + 13, 3, 2), TEXT)
+		var text: String = (scenes[_scene]["lines"] as Array)[line]
+		var rows := Story.wrap(text, TEXT_W)
+		var left := int(_chars)
+		var y := 180 - BAR + (10 if rows.size() == 1 else 6)
+		var last_x := 0.0
+		for r in rows:
+			var x := floorf(160 - PixelFont.width(r) / 2.0)
+			PixelFont.draw(_ui, r.substr(0, clampi(left, 0, r.length())), Vector2(x, y), TEXT)
+			left -= r.length() + 1
+			last_x = x + PixelFont.width(r)
+			y += 7
+		if _chars >= text.length() and fmod(st, 0.8) < 0.5:
+			_ui.draw_rect(Rect2(last_x + 3, y - 4, 3, 2), TEXT)
 	var level := clampi(roundi(_fade * 4.0), 0, 4)
 	if level > 0:
 		_ui.draw_texture_rect(_dither[level], Rect2(0, 0, 320, 180), true, INK)
@@ -544,9 +694,10 @@ const HEARTH_VIEW := Vector2(120, 66)
 
 func _build_hearth() -> void:
 	Audio.start_loop("crackle", -4.0)
-	_stage.scale = Vector2(2, 2)
-	_stage.position = -HEARTH_VIEW * 2.0
-	_sprite("room", _bake_room(), Vector2.ZERO)
+	stage.scale = Vector2(2, 2)
+	stage.position = -HEARTH_VIEW * 2.0
+	# Otto's stool stands where the axe would lean, so then it stays out of sight.
+	sprite("room", _bake_room(not cast().has(Crew.OTTO)), Vector2.ZERO)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	for g: Array in [[FIRE + Vector2(0, -6), 34, Color("ffb050")], [FIRE + Vector2(-60, -20), 70, Color("ff9a40")]]:
@@ -554,8 +705,8 @@ func _build_hearth() -> void:
 		glow.texture = Sprites.glow(g[1], g[2])
 		glow.material = add
 		glow.position = g[0]
-		_stage.add_child(glow)
-		_actors["glow%d" % g[1]] = glow
+		stage.add_child(glow)
+		actors["glow%d" % g[1]] = glow
 
 	var fire := CPUParticles2D.new()
 	fire.texture = Sprites.tex("puff")
@@ -577,7 +728,7 @@ func _build_hearth() -> void:
 	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.55, 0.8])
 	ramp.colors = PackedColorArray([Color("fff2b0"), Color("ffc23d"), Color("ef6a2f"), Color(0.75, 0.2, 0.15, 0.6)])
 	fire.color_ramp = ramp
-	_stage.add_child(fire)
+	stage.add_child(fire)
 	var sparks := CPUParticles2D.new()
 	sparks.texture = Sprites.tex("dot")
 	sparks.amount = 8
@@ -589,18 +740,18 @@ func _build_hearth() -> void:
 	sparks.initial_velocity_max = 55.0
 	sparks.gravity = Vector2(0, 10)
 	sparks.color_ramp = ramp
-	_stage.add_child(sparks)
+	stage.add_child(sparks)
 
 	var warm := Color(1.0, 0.86, 0.72)
-	_sprite("chair_back", _bake_chair(false), Vector2(150, 106)).modulate = warm
-	_sprite("barnaby", Sprites.seated(), Vector2(158, 116)).modulate = warm
-	_sprite("chair_arm", _bake_chair(true), Vector2(150, 106)).modulate = warm
-	var cat := _sprite("cat", Sprites.tex("cat_curl"), Vector2(163, 124))
+	sprite("chair_back", _bake_chair(false), Vector2(150, 106)).modulate = warm
+	sprite("barnaby", Sprites.seated(), Vector2(158, 116)).modulate = warm
+	sprite("chair_arm", _bake_chair(true), Vector2(150, 106)).modulate = warm
+	var cat := sprite("cat", Sprites.tex("cat_curl"), Vector2(163, 124))
 	cat.modulate = warm
 	var hand := Node2D.new()
 	hand.draw.connect(func() -> void: hand.draw_rect(Rect2(0, 0, 3, 2), Color("f4c08f").darkened(0.1)))
-	_stage.add_child(hand)
-	_actors["hand"] = hand
+	stage.add_child(hand)
+	actors["hand"] = hand
 	var mug := Node2D.new()
 	mug.draw.connect(func() -> void:
 		mug.draw_rect(Rect2(-1, -1, 6, 6), INK)
@@ -609,8 +760,8 @@ func _build_hearth() -> void:
 		mug.draw_rect(Rect2(0, 2, 4, 1), Color("d0463b"))
 		mug.draw_rect(Rect2(4, 1, 2, 2), INK)
 		mug.draw_rect(Rect2(-2, 2, 2, 2), Color("f4c08f").darkened(0.1)))
-	_stage.add_child(mug)
-	_actors["mug"] = mug
+	stage.add_child(mug)
+	actors["mug"] = mug
 	var steam := CPUParticles2D.new()
 	steam.texture = Sprites.tex("dot")
 	steam.amount = 6
@@ -622,38 +773,125 @@ func _build_hearth() -> void:
 	steam.gravity = Vector2(1, -2)
 	steam.local_coords = false
 	steam.color = Color(1, 1, 1, 0.55)
-	_stage.add_child(steam)
-	_actors["steam"] = steam
+	stage.add_child(steam)
+	actors["steam"] = steam
+	_seat_crew(warm)
+	_carvings_on_mantel(warm)
+
+
+## Where each crewmate sits by the fire: [top-left of the seated sprite,
+## seat kind]. Hilde on a stool at Barnaby's left, Otto on one nearer the
+## fire, Pip down front on a log round.
+const SEATS := {
+	Crew.HILDE: [Vector2(121, 115), "stool"],
+	Crew.OTTO: [Vector2(205, 116), "stool"],
+	Crew.PIP: [Vector2(184, 131), "log"],
+}
+
+
+func _seat_crew(warm: Color) -> void:
+	for jack: int in cast():
+		if not SEATS.has(jack):
+			continue
+		var at: Vector2 = SEATS[jack][0]
+		var h := (Sprites.UPPERS[jack] as Array).size()
+		var seat_y := at.y + h + 1
+		var floor_y := at.y + h + 12
+		var seat := Node2D.new()
+		var log_seat: bool = SEATS[jack][1] == "log"
+		seat.draw.connect(func() -> void:
+			if log_seat:
+				seat.draw_rect(Rect2(at.x + 3, seat_y, 12, floor_y - seat_y), Color("6b3f22"))
+				seat.draw_rect(Rect2(at.x + 3, seat_y, 12, 2), Color("d9a36a"))
+				seat.draw_rect(Rect2(at.x + 6, seat_y, 6, 1), Color("b07a42"))
+			else:
+				seat.draw_rect(Rect2(at.x + 3, seat_y, 12, 2), Color("8a5a34"))
+				seat.draw_rect(Rect2(at.x + 3, seat_y, 12, 1), Color("b07a42"))
+				for lx: float in [at.x + 4, at.x + 13]:
+					seat.draw_rect(Rect2(lx, seat_y + 2, 1, floor_y - seat_y - 2), Color("5e3a22")))
+		seat.modulate = warm
+		stage.add_child(seat)
+		sprite("seated%d" % jack, Sprites.seated(jack), at).modulate = warm
+		var mug := Node2D.new()
+		mug.draw.connect(func() -> void:
+			mug.draw_rect(Rect2(-1, -1, 6, 6), INK)
+			mug.draw_rect(Rect2(0, 0, 4, 4), Color("f6efdc"))
+			mug.draw_rect(Rect2(0, 0, 4, 1), Color("6b3f22"))
+			mug.draw_rect(Rect2(0, 2, 4, 1), Crew.color_of(jack))
+			mug.draw_rect(Rect2(4, 1, 2, 2), INK))
+		mug.modulate = warm
+		stage.add_child(mug)
+		actors["mug%d" % jack] = mug
+		actors["mug%d_home" % jack] = at + Vector2(17, h - 4)
+
+
+## Every carving the crew found, in a row along the mantel, and the rest on
+## a little plank on the chimney breast when the mantel runs out.
+func _carvings_on_mantel(warm: Color) -> void:
+	var count := Run.carvings_total() - (1 if Run.traded else 0)
+	if count <= 0:
+		return
+	const SHAPES := [
+		["#.#", "###", "###", "###", "#.#"],
+		["#.#", "###", "#.#", "###", "###"],
+		[".#.", "###", "###", "###", ".#."],
+		["#.#", "###", ".##", ".##", "###"],
+	]
+	var spots: Array[Vector2] = []
+	for x in range(223, 278, 4):
+		spots.append(Vector2(x, 83))
+	for x in range(200, 240, 4):
+		spots.append(Vector2(x, 99))
+	var shelf := Node2D.new()
+	shelf.draw.connect(func() -> void:
+		if count > 14:
+			shelf.draw_rect(Rect2(198, 104, 42, 2), Color("8a5a34"))
+			shelf.draw_rect(Rect2(198, 104, 42, 1), Color("b07a42"))
+		for i in mini(count, spots.size()):
+			var shape: Array = SHAPES[i % SHAPES.size()]
+			for y in shape.size():
+				for x in 3:
+					if (shape[y] as String)[x] == "#":
+						shelf.draw_rect(Rect2(spots[i] + Vector2(x, y), Vector2.ONE), Color("b07a42") if y > 0 else Color("d9a36a")))
+	shelf.modulate = warm
+	stage.add_child(shelf)
 
 
 func _animate_hearth(delta: float) -> void:
-	var flick := 0.85 + roundf(sin(_st * 9.0) + sin(_st * 23.0) * 0.6) * 0.07
-	(_actors["glow34"] as CanvasItem).modulate.a = flick
-	(_actors["glow70"] as CanvasItem).modulate.a = flick * 0.8
+	var flick := 0.85 + roundf(sin(st * 9.0) + sin(st * 23.0) * 0.6) * 0.07
+	(actors["glow34"] as CanvasItem).modulate.a = flick
+	(actors["glow70"] as CanvasItem).modulate.a = flick * 0.8
 	# A slow sip every few seconds; the rest of the time, the mug warms his hand.
-	var cycle := fmod(_st, 5.0)
+	var cycle := fmod(st, 5.0)
 	var sip := clampf(minf((cycle - 3.0) / 0.4, (4.6 - cycle) / 0.4), 0.0, 1.0)
-	var mug: Node2D = _actors["mug"]
+	var mug: Node2D = actors["mug"]
 	mug.position = Vector2(175, 125).lerp(Vector2(170, 119), sip).round()
-	(_actors["steam"] as Node2D).position = mug.position + Vector2(2, -2)
+	(actors["steam"] as Node2D).position = mug.position + Vector2(2, -2)
+	# Everyone else sips on their own rhythm.
+	for jack: int in [Crew.HILDE, Crew.PIP, Crew.OTTO]:
+		if actors.has("mug%d" % jack):
+			var c := fmod(st + jack * 1.7, 6.0)
+			var their_sip := clampf(minf((c - 4.0) / 0.4, (5.6 - c) / 0.4), 0.0, 1.0)
+			var home: Vector2 = actors["mug%d_home" % jack]
+			(actors["mug%d" % jack] as Node2D).position = home.lerp(home + Vector2(-5, -6), their_sip).round()
 	# The other hand strokes Moss, back and forth.
-	var hand: Node2D = _actors["hand"]
-	hand.position = Vector2(164 + roundf((sin(_st * 2.2) * 0.5 + 0.5) * 5.0), 124)
-	var cat: Sprite2D = _actors["cat"]
+	var hand: Node2D = actors["hand"]
+	hand.position = Vector2(164 + roundf((sin(st * 2.2) * 0.5 + 0.5) * 5.0), 124)
+	var cat: Sprite2D = actors["cat"]
 	var frame := "cat_curl"
-	if fmod(_st, 2.8) < 0.5:
+	if fmod(st, 2.8) < 0.5:
 		frame = "cat_curl_flick"
-	if fmod(_st, 7.0) > 6.2:
+	if fmod(st, 7.0) > 6.2:
 		frame = "cat_curl_peek"
 	cat.texture = Sprites.tex(frame)
 	# Purring, with a heart floating up every so often.
-	if fmod(_st, 4.0) < delta:
+	if fmod(st, 4.0) < delta:
 		Audio.play("purr", -6.0, 0.05)
 		var heart := Sprite2D.new()
 		heart.texture = Sprites.tex("heart_small")
 		heart.modulate = Color("ff8a80")
 		heart.position = Vector2(170, 118)
-		_stage.add_child(heart)
+		stage.add_child(heart)
 		var tw := heart.create_tween()
 		tw.tween_property(heart, "position:y", 98.0, 1.8)
 		tw.parallel().tween_property(heart, "modulate:a", 0.0, 1.8).set_delay(0.8)
@@ -692,7 +930,7 @@ func _bake_chair(arm_only: bool) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-func _bake_room() -> ImageTexture:
+func _bake_room(axe_by_hearth := true) -> ImageTexture:
 	var img := Image.create_empty(320, 180, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
@@ -766,12 +1004,13 @@ func _bake_room() -> ImageTexture:
 				Branch.put(img, 280 + x, 83 + y, Color("2b1a17") if Vector2(x, y).length() > 3.2 else Color("f6efdc"))
 	img.fill_rect(Rect2i(280, 80, 1, 3), Color("2b1a17"))
 	img.fill_rect(Rect2i(280, 83, 2, 1), Color("2b1a17"))
-	for k in 30:  # the trusty axe, resting against the hearth at last
-		Branch.put(img, 212 - k / 4, 141 - k, Color("a8703a"))
-		Branch.put(img, 213 - k / 4, 141 - k, Color("74471f"))
-	img.fill_rect(Rect2i(205, 109, 7, 6), Color("e3e4ea"))
-	img.fill_rect(Rect2i(205, 113, 7, 2), Color("8b8fa3"))
-	img.fill_rect(Rect2i(204, 109, 1, 6), Color("2b1a17"))
+	if axe_by_hearth:
+		for k in 30:  # the trusty axe, resting against the hearth at last
+			Branch.put(img, 212 - k / 4, 141 - k, Color("a8703a"))
+			Branch.put(img, 213 - k / 4, 141 - k, Color("74471f"))
+		img.fill_rect(Rect2i(205, 109, 7, 6), Color("e3e4ea"))
+		img.fill_rect(Rect2i(205, 113, 7, 2), Color("8b8fa3"))
+		img.fill_rect(Rect2i(204, 109, 1, 6), Color("2b1a17"))
 	# Floorboards, a red rug, and a side table with cookies.
 	for y in range(142, 180):
 		img.fill_rect(Rect2i(0, y, 320, 1), Color("5e3a22") if y % 4 else Color("3e2618"))

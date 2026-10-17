@@ -4,7 +4,6 @@ extends StaticBody2D
 ## a band of rooty dirt, then layered rock all the way down. Solid on every
 ## side. Its art is baked once; a shared dithered fade sinks it into the deep.
 
-const DEPTH := Level.DEATH_Y + 30.0
 const LIP := 3       ## grass overhangs the rock by this much on each side
 const TUFT := 4      ## room above the surface for grass blades and flowers
 
@@ -32,6 +31,10 @@ const GEM_HI := Color("e0c2ff")
 
 var width: int
 var seed_id: int
+## "jungle" (the original ridge path) or "plains" (chunky grass tufts and
+## wildflowers). Levels pick theirs with LevelDef.ledge_style.
+var style := "jungle"
+var _h := 0.0
 var _tex: Texture2D
 var _glints: Array[Vector2] = []
 var _t := 0.0
@@ -49,14 +52,16 @@ func _init(w := 100, s := 0) -> void:
 
 
 func _ready() -> void:
-	var h := DEPTH - position.y
+	if Level.current and "ledge_style" in Level.current.def:
+		style = Level.current.def.get("ledge_style")
+	_h = Ledge.depth() - position.y
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(width, h)
+	shape.size = Vector2(width, _h)
 	var col := CollisionShape2D.new()
 	col.shape = shape
-	col.position = Vector2(width / 2.0, h / 2.0)
+	col.position = Vector2(width / 2.0, _h / 2.0)
 	add_child(col)
-	_tex = Ledge.bake(width, int(h), seed_id, false, _glints)
+	_tex = Ledge.bake(width, int(_h), seed_id, false, _glints, style)
 	_t = seed_id * 0.7
 
 
@@ -69,7 +74,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_texture(_tex, Vector2(-LIP, -TUFT))
-	draw_texture_rect(Ledge.depth_fade(), Rect2(-LIP, 0, width + LIP * 2, DEPTH - position.y), true)
+	draw_texture_rect(Ledge.depth_fade(), Rect2(-LIP, 0, width + LIP * 2, _h), true)
 	# Gold and amethyst catch the light now and then: a tiny four-point star.
 	for i in _glints.size():
 		var phase := fmod(_t * 0.6 + i * 0.37, 1.0)
@@ -94,6 +99,11 @@ func on_stood(_player: Node2D, _landed: bool) -> void:
 	pass
 
 
+## How far down pillars reach: past the level's floor into the dark.
+static func depth() -> float:
+	return (Level.current.death_y if Level.current else 250.0) + 30.0
+
+
 ## Darkness creeping up from the chasm, ordered-dithered. Shared by every pillar.
 static func depth_fade() -> Texture2D:
 	if _fade:
@@ -112,7 +122,7 @@ static func depth_fade() -> Texture2D:
 
 
 ## `rubble` paints a teetering stack of loose, pale boulders instead.
-static func bake(w: int, h: int, s: int, rubble: bool, glints: Array[Vector2] = []) -> ImageTexture:
+static func bake(w: int, h: int, s: int, rubble: bool, glints: Array[Vector2] = [], look := "jungle") -> ImageTexture:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s * 6151 + w
 	var iw := w + LIP * 2
@@ -200,11 +210,35 @@ static func bake(w: int, h: int, s: int, rubble: bool, glints: Array[Vector2] = 
 			Branch.put(img, mx + k, top - 2, Color("d83a2c"))
 		Branch.put(img, mx, top - 3, Color("d83a2c"))
 		Branch.put(img, mx, top - 2, Color("fff1cf"))
+	if look == "plains":
+		_paint_meadow(img, rng, iw, top)
 	# Chip the corners so the pillars read as rock, not boxes.
 	for y in range(top, top + 3):
 		img.set_pixel(0, y, Color.TRANSPARENT)
 		img.set_pixel(iw - 1, y, Color.TRANSPARENT)
 	return ImageTexture.create_from_image(img)
+
+
+## Plains: chunky tufts of long grass and little wildflowers along the top.
+static func _paint_meadow(img: Image, rng: RandomNumberGenerator, iw: int, top: int) -> void:
+	var x := rng.randi_range(1, 5)
+	while x < iw - 2:
+		# A tuft: three to five blades fanning out, the middle one tallest.
+		var tall := rng.randi_range(3, top)
+		for k in range(-2, 3):
+			var blade := tall - absi(k) * rng.randi_range(1, 2)
+			for y in blade:
+				var lean := (k * y) / 3
+				Branch.put(img, x + k + lean, top - 1 - y, GRASS[0] if y > blade - 2 else GRASS[1 + (k + 2) % 2])
+		x += rng.randi_range(4, 9)
+	for i in iw / 7:
+		var fx := rng.randi_range(2, iw - 3)
+		var fy := top - rng.randi_range(1, 3)
+		var petal: Color = FLOWERS[rng.randi() % FLOWERS.size()]
+		Branch.put(img, fx, fy + 1, GRASS[3])
+		Branch.put(img, fx, fy, Color("fff2b0") if petal != FLOWERS[0] else Color("ef7b2f"))
+		for o: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+			Branch.put(img, fx + o.x, fy + o.y, petal)
 
 
 ## A tileable field of rounded boulders: Voronoi cells, each lit from the

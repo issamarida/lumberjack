@@ -20,6 +20,15 @@ const PAL := {
 	"L": Color("ffd76a"), "l": Color("c98a2b"), "F": Color("fff2b0"), "x": Color("6e6a62"), # lantern
 	"P": Color("e8534a"), "p": Color("a33236"), "Q": Color("fff1cf"), "q": Color("7a5a48"), # hearts
 	"T": Color("4b4a5a"), "t": Color("6e6d80"), "E": Color("9fd36a"), "v": Color("e8919a"), # Moss the cat
+	"1": Color("4f9a52"), "2": Color("2c5e3a"), # Hilde's green flannel
+	"3": Color("efe2c4"), "4": Color("c0452f"), # her knit cap
+	"5": Color("ecc76a"), "6": Color("b48c3c"), # her braid
+	"7": Color("4a86c8"), "8": Color("2a5287"), # Pip's blue flannel
+	"9": Color("7a4a26"), "0": Color("4e2c14"), # his shaggy hair
+	"e": Color("e88a7a"), # a young lad's blush
+	"U": Color("e0b23a"), "u": Color("9c7420"), # Otto's mustard flannel
+	"Z": Color("cfc8ba"), "z": Color("938b7d"), # his long beard
+	"I": Color("6a5a48"), "i": Color("40342a"), # his flat cap
 	"#": Color("ffffff"),
 }
 
@@ -37,6 +46,59 @@ const UPPER := [
 	"KRrRRKKKRRrRK.",
 	"KSrRRrRRrRRSK.",
 	".KKRRrRRrRKK..",
+]
+
+## Hilde: broad and steady. Pom-pom knit cap, a blonde braid down her back.
+const UPPER_HILDE := [
+	".....KKK......",
+	"....K343K.....",
+	"....KK3KK.....",
+	"...K333333K...",
+	"..K33333333K..",
+	"..K44444444K..",
+	"..K5SSSSKSK...",
+	".K56SSSSSSSK..",
+	".K65SSSSSSK...",
+	".K56KSSSSK....",
+	"K65K1KKKK1K...",
+	"K56112112111K.",
+	"K6K1121121121K",
+	"KS112112112SK.",
+	".KKK1121121KK.",
+]
+
+## Pip: the apprentice. Short, shaggy, no beard yet, and a very big axe.
+const UPPER_PIP := [
+	"...K.KK.......",
+	"..K9K99K......",
+	"..K999999K....",
+	".K9909990K....",
+	"..K9SSSKSK....",
+	"..K0SSSSSSK...",
+	"..KSeSSSSK....",
+	"...KKSSSKK....",
+	".K7K8KKK8K7K..",
+	"K787K777K787K.",
+	"KS877877878SK.",
+	".KK7787787KK..",
+]
+
+## Otto: the lanky carver. Flat cap, a long grey beard down to his belt.
+const UPPER_OTTO := [
+	"..............",
+	"...KKKKKK.....",
+	"..KIIIIIIK....",
+	"..KiiiiiiiKKK.",
+	"..KSSSSSKKSK..",
+	"..KsSSSSSSSSK.",
+	"..KZZSSSSZZK..",
+	"..KZZZZZZZZK..",
+	"..KZzZZzZZK...",
+	".KUKZzZZzZKUK.",
+	"KUuKZzZZzZKuUK",
+	"KUuUKZzZzKUuUK",
+	"KSuUUKZzZKUuSK",
+	".KKUUuKZKuUKK.",
 ]
 
 const LEGS := {
@@ -90,6 +152,42 @@ const AXE := [
 	"KWWAAAAK",
 	"KWWaAAAK",
 	"KwWKaaaK",
+	"KwWK.KK.",
+	"KwWK....",
+	"KwWK....",
+	"KwWK....",
+	"KwWK....",
+	"KwWK....",
+	"KwWK....",
+	".KK.....",
+]
+
+## Pip's axe is a size too big for him. He insists he'll grow into it.
+const AXE_BIG := [
+	".KK......",
+	"KWWKKKKK.",
+	"KWWAAAAAK",
+	"KWWaAAAAK",
+	"KwWKaaAAK",
+	"KwWK.KaaK",
+	"KwWK..KK.",
+	"KwWK.....",
+	"KwWK.....",
+	"KwWK.....",
+	"KwWK.....",
+	"KwWK.....",
+	"KwWK.....",
+	"KwWK.....",
+	".KK......",
+]
+
+## The sharpened axe from the giants' whetstone: same shape, brighter blade.
+const AXE_SHARP := [
+	".KK.....",
+	"KWWKKKK.",
+	"KWW##AAK",
+	"KWWA#AAK",
+	"KwWKAA#K",
 	"KwWK.KK.",
 	"KwWK....",
 	"KwWK....",
@@ -256,12 +354,86 @@ const SEATED_LEGS := [
 	"...........KKKKKKK..",
 ]
 
+## Barnaby's carvings, scattered by the flood: bear, owl, fish and a cat.
+const CARVING_BEAR := [
+	".KK..KK.",
+	"KWWKKWWK",
+	"KWWWWWWK",
+	"KWKWWKWK",
+	".KWwwWK.",
+	"KWWWWWWK",
+	"KWwWWwWK",
+	".KKKKKK.",
+]
+
+const CARVING_OWL := [
+	"KK....KK",
+	"KWKKKKWK",
+	"KAKWWKAK",
+	"KwKWWKwK",
+	".KWllWK.",
+	"KWlWWlWK",
+	"KWWllWWK",
+	".KKKKKK.",
+]
+
+const CARVING_FISH := [
+	"...KKK...",
+	"..KWWWK.K",
+	".KWKWWWKW",
+	"KWWWwWWWK",
+	".KWWWwWKW",
+	"..KWWWK.K",
+	"...KKK...",
+]
+
+const CARVING_CAT := [
+	"K..K....",
+	"KWKWK...",
+	"KWWWK...",
+	"KKWKK.K.",
+	".KWWKKWK",
+	".KWWWWWK",
+	".KWwWwWK",
+	"..KKKKK.",
+]
+
+## Storm-torn bits of the forest, for the axe to meet on the way down.
+const DEBRIS := [
+	"..KK...",
+	".KWWKK.",
+	"KWwWWWK",
+	".KKwWK.",
+	"...KK..",
+]
+
+const TWIG := [
+	".K...K.",
+	"KWK.KGK",
+	".KWWWK.",
+	"...KWK.",
+	"....K..",
+]
+
+const STALACTITE := [
+	"KKKKK",
+	"KAaaK",
+	"KAaaK",
+	".KaK.",
+	".KaK.",
+	".KAK.",
+	"..K..",
+]
+
+const ARROW := ["#....", "###..", "#####", "###..", "#...."]
+
 const LEAF := [".##", "##."]
 const PUFF := [".#.", "###", ".#."]
 const PLUS := [".#.", "###", ".#."]
 const DOT := ["#"]
 const STREAK := ["#", "#", "#", "#"]
-const CURSOR := ["..##", ".###", "##..", "#..."]
+## A little axe points at the selected menu row.
+const CURSOR := [".##..", "####.", ".###.", ".#...", "#...."]
 
 static var _cache := {}
 
@@ -285,30 +457,79 @@ static func make(rows: Array, pal := PAL) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-static func seated() -> Texture2D:
-	if not _cache.has("seated"):
+## Top halves, by crew member: Barnaby, Hilde, Pip, Otto (see Crew).
+const UPPERS := [UPPER, UPPER_HILDE, UPPER_PIP, UPPER_OTTO]
+## Rows of each top half that make up the face, for bubble portraits.
+const HEADS := [[0, 8], [0, 9], [0, 8], [1, 9]]
+
+
+## One of the crew sitting down at last, facing right.
+static func seated(jack := 0) -> Texture2D:
+	var key := "seated%d" % jack
+	if not _cache.has(key):
 		var rows: Array = []
-		for row: String in UPPER:
+		for row: String in UPPERS[jack]:
 			rows.append(row + "......")
 		rows.append_array(SEATED_LEGS)
-		_cache["seated"] = make(rows)
-	return _cache["seated"]
+		_cache[key] = make(rows)
+	return _cache[key]
 
 
-static func lumberjack_frames() -> Dictionary:
-	if _cache.has("lumberjack"):
-		return _cache["lumberjack"]
-	var frames := {
-		"idle0": make(_compose(LEGS["stand"], 0)),
-		"idle1": make(_compose(LEGS["stand"], 1)),
-		"run_a": make(_compose(LEGS["run_a"], 0)),
-		"run_b": make(_compose(LEGS["run_b"], 1)),
-		"run_c": make(_compose(LEGS["run_c"], 0)),
-		"jump": make(_compose(LEGS["jump"], 0)),
-		"fall": make(_compose(LEGS["fall"], 0)),
-	}
-	_cache["lumberjack"] = frames
+static func lumberjack_frames(jack := 0) -> Dictionary:
+	var key := "lumberjack%d" % jack
+	if _cache.has(key):
+		return _cache[key]
+	var upper: Array = UPPERS[jack]
+	var frames := {}
+	for frame: Array in [["idle0", "stand", 0], ["idle1", "stand", 1], ["run_a", "run_a", 0], ["run_b", "run_b", 1],
+			["run_c", "run_c", 0], ["jump", "jump", 0], ["fall", "fall", 0]]:
+		frames[frame[0]] = make(_compose(upper, _legs_for(jack, LEGS[frame[1]]), frame[2]))
+	_cache[key] = frames
 	return frames
+
+
+## Height of a crew member's frames in pixels (feet to the top of the hat).
+static func height(jack := 0) -> int:
+	return (UPPERS[jack] as Array).size() + _legs_for(jack, LEGS["stand"]).size()
+
+
+## Pip is short (one row less leg); Otto is lanky (one row more).
+static func _legs_for(jack: int, legs: Array) -> Array:
+	if jack == 2:
+		return legs.slice(1)
+	if jack == 3:
+		return [legs[0]] + legs
+	return legs
+
+
+## A tiny face for the dandelion seed that carries a bubbled lumberjack.
+static func portrait(jack := 0) -> Texture2D:
+	var key := "portrait%d" % jack
+	if not _cache.has(key):
+		var span: Array = HEADS[jack]
+		var rows: Array = []
+		for row: String in (UPPERS[jack] as Array).slice(span[0], span[1]):
+			rows.append(row.substr(1, 12))
+		_cache[key] = make(rows)
+	return _cache[key]
+
+
+## Pip carries the oversized axe; after the giants' whetstone every blade shines.
+static func axe(jack := 0, sharp := false) -> Texture2D:
+	var key := "axe%d%s" % [jack, "s" if sharp else ""]
+	if not _cache.has(key):
+		var rows: Array = AXE_BIG if jack == 2 else AXE
+		if sharp:
+			var bright: Array = []
+			for i in rows.size():
+				var row: String = rows[i]
+				row = row.replace("a", "A")
+				if i >= 2 and i <= 4:
+					row = row.replace("AA", "#A")
+				bright.append(row)
+			rows = bright
+		_cache[key] = make(rows)
+	return _cache[key]
 
 
 ## A soft round light made of hard pixels: ordered-dithered falloff, three steps.
@@ -351,20 +572,22 @@ static func bayer(x: int, y: int) -> float:
 	return (M[(y % 4) * 4 + (x % 4)] + 0.5) / 16.0
 
 
-static func _compose(legs: Array, bob: int) -> Array:
+static func _compose(upper: Array, legs: Array, bob: int) -> Array:
+	var h := upper.size() + legs.size()
 	var rows: Array = []
-	for i in 18:
+	for i in h:
 		rows.append("..............")
-	for i in UPPER.size():
-		if i + bob < 13 + bob and i + bob < 18:
-			rows[i + bob] = UPPER[i]
+	for i in upper.size():
+		if i + bob < h:
+			rows[i + bob] = upper[i]
 	for i in legs.size():
-		var base: String = rows[13 + i]
+		var at := upper.size() + i
+		var base: String = rows[at]
 		var leg: String = legs[i]
 		var merged := ""
 		for x in leg.length():
 			merged += base[x] if leg[x] == "." else leg[x]
-		rows[13 + i] = merged
+		rows[at] = merged
 	return rows
 
 
@@ -390,4 +613,14 @@ static func _rows(sprite_name: String) -> Array:
 		"cat_curl": return CAT_CURL
 		"cat_curl_flick": return CAT_CURL_FLICK
 		"cat_curl_peek": return CAT_CURL_PEEK
+		"axe_big": return AXE_BIG
+		"axe_sharp": return AXE_SHARP
+		"carving_bear": return CARVING_BEAR
+		"carving_owl": return CARVING_OWL
+		"carving_fish": return CARVING_FISH
+		"carving_cat": return CARVING_CAT
+		"debris": return DEBRIS
+		"twig": return TWIG
+		"stalactite": return STALACTITE
+		"arrow": return ARROW
 	return DOT

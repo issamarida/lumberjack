@@ -1,8 +1,11 @@
 class_name Mango
 extends Area2D
 ## A ripe mango hanging in the sunlight. Purely for joy (and the end screen).
+## It counts for the whole crew; whoever grabbed it gets the credit.
 
-signal collected
+signal collected(jack: int)
+
+var _taken := false
 
 var _t := 0.0
 var _sprite: Sprite2D
@@ -35,9 +38,26 @@ func _process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body is Lumberjack:
+	var p := body as Lumberjack
+	if _taken or p == null or not p.is_local or p.bubbled:
 		return
+	_take()
+	if Level.current:
+		Level.current.claim(self, "take")
+
+
+func on_granted(what: String, peer: int) -> void:
+	if what != "take":
+		return
+	_take()
+	collected.emit(Net.jack_of(peer))
+
+
+func _take() -> void:
+	if _taken:
+		return
+	_taken = true
 	Fx.sparkle(get_parent(), global_position)
 	Audio.play("mango")
-	collected.emit()
-	queue_free()
+	visible = false
+	set_deferred("monitoring", false)

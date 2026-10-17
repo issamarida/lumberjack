@@ -1,15 +1,30 @@
 extends Node
 ## Music + sound effects.
 ##
-## The soundtrack is a pre-rendered loop (see tools/compose_music.py). Sound
-## effects are tiny chiptune blips synthesised once at boot, so there are no
-## sample files to ship and every sound shares the music's 8-bit voice.
+## The soundtrack is a set of pre-rendered loops, one per stretch of the
+## journey (see tools/compose_music.py). Sound effects are tiny chiptune
+## blips synthesised once at boot, so there are no sample files to ship and
+## every sound shares the music's 8-bit voice. Levels can add their own with
+## register() and the little synth below (_sweep, _arp, _noise, _thump, _join).
 
 const MUSIC := preload("res://assets/music/canopy_lofi.ogg")
 const SR := 22050
-const VOICES := 10
+const VOICES := 12
+## name -> file and tempo. Missing files fall back to the canopy theme.
+const TRACKS := {
+	"canopy": {"path": "res://assets/music/canopy_lofi.ogg", "bpm": 76.0},
+	"storm": {"path": "res://assets/music/storm.ogg", "bpm": 112.0},
+	"village": {"path": "res://assets/music/village.ogg", "bpm": 84.0},
+	"falls": {"path": "res://assets/music/falls.ogg", "bpm": 96.0},
+	"dream": {"path": "res://assets/music/dream.ogg", "bpm": 90.0},
+	"giants": {"path": "res://assets/music/giants.ogg", "bpm": 100.0},
+	"cave": {"path": "res://assets/music/cave.ogg", "bpm": 70.0},
+	"finale": {"path": "res://assets/music/finale.ogg", "bpm": 76.0},
+}
 
+var track := ""
 var _music: AudioStreamPlayer
+var _fading: AudioStreamPlayer
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _sfx := {}
@@ -33,6 +48,10 @@ func _ready() -> void:
 	_music.stream = song
 	_music.bus = "Music"
 	add_child(_music)
+	_fading = AudioStreamPlayer.new()
+	_fading.bus = "Music"
+	add_child(_fading)
+	track = "canopy"
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -60,6 +79,78 @@ func play(sfx_name: String, volume_db := 0.0, pitch_jitter := 0.04) -> void:
 	p.volume_db = volume_db
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
+
+
+## The same effect, tuned up by `semitones` (chop-chain notes climb a scale).
+func play_note(sfx_name: String, semitones: float, volume_db := 0.0) -> void:
+	var stream: AudioStream = _sfx.get(sfx_name)
+	if stream == null or Settings.sounds == 0:
+		return
+	var p := _pool[_next]
+	_next = (_next + 1) % VOICES
+	p.stream = stream
+	p.volume_db = volume_db
+	p.pitch_scale = pow(2.0, semitones / 12.0)
+	p.play()
+
+
+## Adds (or replaces) a named effect, e.g. one a level synthesises for itself.
+func register(sfx_name: String, stream: AudioStream) -> void:
+	_sfx[sfx_name] = stream
+
+
+func has_sfx(sfx_name: String) -> bool:
+	return _sfx.has(sfx_name)
+
+
+## Crossfades to another loop from TRACKS. Does nothing if it is already on.
+func play_music(track_name: String, fade := 1.2, from := 0.0) -> void:
+	if track_name == track and _music.playing:
+		return
+	var info: Dictionary = TRACKS.get(track_name, TRACKS["canopy"])
+	var stream: AudioStream = MUSIC
+	if ResourceLoader.exists(info["path"]):
+		stream = load(info["path"])
+	if stream is AudioStreamOggVorbis:
+		var ogg: AudioStreamOggVorbis = stream
+		ogg.loop = true
+	track = track_name
+	var old := _music
+	_music = _fading
+	_fading = old
+	_music.stream = stream
+	_music.volume_db = -40.0
+	_music.play(from)
+	var tw := create_tween()
+	tw.tween_property(_music, "volume_db", 0.0, fade)
+	tw.parallel().tween_property(_fading, "volume_db", -40.0, fade)
+	tw.tween_callback(_fading.stop)
+
+
+## Tempo of the loop that is playing.
+func bpm() -> float:
+	return float(TRACKS.get(track, TRACKS["canopy"])["bpm"])
+
+
+## Seconds into the playing loop (with output latency taken off).
+func music_position() -> float:
+	return _music.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+
+
+func music_length() -> float:
+	return _music.stream.get_length() if _music.stream else 0.0
+
+
+## Nudges the loop to `seconds` if it has drifted more than `tolerance`
+## (rhythm levels keep their music on the shared level clock this way).
+func keep_music_at(seconds: float, tolerance := 0.05) -> void:
+	var length := music_length()
+	if length <= 0.0 or not _music.playing:
+		return
+	var want := fposmod(seconds, length)
+	var drift := absf(music_position() - want)
+	if minf(drift, length - drift) > tolerance:
+		_music.seek(want)
 
 
 ## One looping ambience at a time (the cutscene's rain).
@@ -126,6 +217,22 @@ func _build_sfx() -> void:
 	_crackle(crackle)
 	_sfx["crackle"] = crackle
 	_sfx["home"] = _arp("triangle", [698.0, 880.0, 1047.0, 1319.0, 1397.0, 1760.0], 0.11, 0.45)
+	# The campaign's shared sounds.
+	_sfx["boost"] = _join([_sweep("square", 0.07, 784.0, 1046.0, 0.26), _noise(0.05, 0.2, 3, false)])
+	_sfx["seed"] = _sweep("triangle", 0.35, 300.0, 900.0, 0.35, 6.0)
+	_sfx["pop"] = _join([_sweep("square", 0.05, 1200.0, 500.0, 0.25), _noise(0.08, 0.25, 2, false)])
+	_sfx["spore"] = _noise(0.25, 0.14, 2, true)
+	_sfx["snap"] = _join([_noise(0.18, 0.55, 3, false), _thump(0.12, 0.5), _sweep("square", 0.06, 220.0, 90.0, 0.25)])
+	_sfx["carving"] = _arp("triangle", [587.0, 740.0, 880.0, 1175.0], 0.06, 0.5)
+	_sfx["card"] = _arp("square", [523.0, 659.0, 784.0, 1047.0, 784.0, 1047.0], 0.09, 0.22)
+	_sfx["talk"] = _sweep("square", 0.03, 520.0, 560.0, 0.12)
+	_sfx["whoosh"] = _noise(0.3, 0.3, 1, true)
+	_sfx["zap"] = _join([_noise(0.4, 0.6, 2, false), _sweep("square", 0.2, 900.0, 120.0, 0.3)])
+	_sfx["buzz"] = _sweep("square", 0.25, 110.0, 130.0, 0.12, 40.0)
+	_sfx["thud"] = _join([_thump(0.2, 0.7), _noise(0.1, 0.3, 4, false)])
+	_sfx["chime"] = _arp("triangle", [1319.0, 1760.0, 2093.0], 0.05, 0.35)
+	_sfx["rumble"] = _join([_noise(1.2, 0.4, 24, false), _thump(0.6, 0.5)])
+	_sfx["yawn"] = _sweep("triangle", 0.5, 330.0, 220.0, 0.25, 5.0)
 
 
 func _wave(kind: String, phase: float) -> float:

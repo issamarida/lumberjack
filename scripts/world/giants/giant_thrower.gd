@@ -1,0 +1,138 @@
+class_name GiantThrower
+extends Node2D
+## Giants throwing axes across one stretch of the level, on a rhythm.
+##
+## The host decides when each axe is thrown and tells every machine; from
+## then on the axe flies by the shared clock (see ThrownAxe), so everyone
+## sees it in the same place. Throws only come while a lumberjack is inside
+## the zone, and the rhythm pauses when the zone is empty.
+##
+## Every throw is announced `lead` seconds ahead. Each machine then warns its
+## own player in time for the axe reaching its own screen: a hazy giant winds
+## up in the background on that side, and 0.75 s before the axe comes into
+## view a glint and an arrow flash at that edge (ThrowSigns).
+##
+## Make one with a Dictionary:
+##   zone     Vector2(x0, x1): throws come while anyone stands between these x
+##   throws   Array of throw specs, played in order and looped. Each is a
+##            ThrownAxe spec ("kind", "y", "from", "to", "speed", "stick",
+##            "back", "home") plus "wait": seconds until the next throw.
+##            Several throws can share a moment: give the first "wait": 0.
+##   lead     wind-up before each axe leaves the hand (default 1.0 s)
+##   start    pause before the first throw once someone arrives (default 1.0)
+##   armed    false: stay quiet until arm() is called (default true)
+##   shadow   true: hazy giants wind up at the screen edge. Set false when a
+##            giant is standing in view and animates its own throws (the
+##            chief; Level 8's friendly giant), listening to `winding`.
+##   loop     false: throw the table once and stop (default true)
+##
+## For example, a friendly giant ferrying the crew over a chasm every 4 s,
+## standing in view and throwing for real (from a LevelDef's spawn()):
+##   var t := GiantThrower.new({"zone": Vector2(2000, 2400), "shadow": false,
+##       "throws": [{"kind": "ride", "y": 96, "from": 1960, "to": 2380,
+##       "home": 1960, "wait": 4.0}]})
+##   t.level = level
+##   var giant := GiantFolk.new("gunnar", "wave")   # placed at its feet
+##   giant.throw_with(t)
+## The thrower needs `level` set before it enters the tree and a net id
+## (Level gives one to anything returned from LevelDef.spawn; otherwise call
+## level.register(thrower, "some id") before adding it).
+
+## On every machine, as each throw is announced (before the axe flies).
+signal winding(axe: ThrownAxe)
+
+var level: Level
+var zone := Vector2(0, 320)
+var throws: Array = []
+var lead := 1.0
+var start := 1.0
+var armed := true
+var shadow := true
+var loop := true
+## Throws announced so far (host); the next one in the table.
+var _n := 0
+var _i := 0
+var _next := 0.0
+var _idle := 0.0
+var _done := false
+
+
+func _init(opts := {}) -> void:
+	zone = opts.get("zone", zone)
+	throws = opts.get("throws", [])
+	lead = float(opts.get("lead", lead))
+	start = float(opts.get("start", start))
+	armed = bool(opts.get("armed", armed))
+	shadow = bool(opts.get("shadow", shadow))
+	loop = bool(opts.get("loop", loop))
+	_next = start
+
+
+## Wakes the throwers up (the giants only start after the insult).
+func arm() -> void:
+	armed = true
+
+
+func disarm() -> void:
+	armed = false
+
+
+## Host: the table has been thrown once through (and it does not loop).
+func finished() -> bool:
+	return _done
+
+
+## Host: start the table over from its first throw.
+func restart(delay := -1.0) -> void:
+	_i = 0
+	_done = false
+	_next = start if delay < 0.0 else delay
+
+
+func _physics_process(delta: float) -> void:
+	if level == null or not Net.is_host() or not level.active or not armed or _done or throws.is_empty():
+		return
+	if not crew_in_zone():
+		_idle += delta
+		if _idle > 1.5:
+			_next = maxf(_next, start)
+		return
+	_idle = 0.0
+	_next -= delta
+	while _next <= 0.0 and not _done:
+		var spec: Dictionary = throws[_i]
+		throw_spec(spec)
+		_next += float(spec.get("wait", 2.0))
+		_i += 1
+		if _i >= throws.size():
+			_i = 0
+			_done = not loop
+
+
+## True while any lumberjack in the run stands in the zone.
+func crew_in_zone() -> bool:
+	for node in level.lumberjacks():
+		var p := node as Lumberjack
+		if p and not p.bubbled and p.global_position.x >= zone.x and p.global_position.x <= zone.y:
+			return true
+	return false
+
+
+## Host: throws one axe now (it leaves the hand `lead` seconds from now).
+func throw_spec(spec: Dictionary) -> void:
+	if not Net.is_host():
+		return
+	var s := spec.duplicate()
+	s.erase("wait")
+	s["t0"] = level.clock + lead
+	s["lead"] = lead
+	s["shadow"] = shadow
+	level.broadcast(self, "_throw", [_n, s])
+	_n += 1
+
+
+func _throw(_number: int, spec: Dictionary) -> void:
+	var axe := ThrownAxe.new(spec)
+	axe.level = level
+	level.add_child(axe)
+	winding.emit(axe)

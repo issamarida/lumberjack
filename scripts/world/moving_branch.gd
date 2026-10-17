@@ -1,6 +1,8 @@
 class_name MovingBranch
 extends AnimatableBody2D
-## A short log slung on two vines, drifting lazily back and forth.
+## A short log slung on two vines, drifting lazily back and forth. Its swing
+## follows the level's shared clock, so it is in the same place on every
+## machine in a room.
 
 var width: int
 var travel: Vector2
@@ -28,7 +30,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_t += delta
+	_t = Level.current.clock if Level.current else _t + delta
 	var k := 0.5 - 0.5 * cos(_t * TAU / period)
 	position = (_origin + travel * k).round()
 

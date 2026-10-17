@@ -5,6 +5,8 @@ extends Node
 ## the settings menu edits exactly one value here. Nothing hidden, nothing extra.
 
 signal changed
+## The last button pressed came from a different kind of device.
+signal device_changed
 
 const PATH := "user://settings.cfg"
 const KEYS := ["music", "sounds", "sun_rays", "leaves", "shake", "fullscreen"]
@@ -15,6 +17,12 @@ var sun_rays := true    ## god rays + floating motes
 var leaves := true      ## ambience: drifting leaves and dusk fireflies (landing bursts always play)
 var shake := true       ## camera shake on hits and hard landings
 var fullscreen := false
+## Not a setting: whether the last input came from a gamepad, so signs and
+## hints can show each player their own buttons.
+var pad := false
+
+const KEY_LABELS := {"JUMP": "W", "CHOP": "SPACE", "CONFIRM": "ENTER", "PAUSE": "ESC", "MOVE": "A D", "DOWN": "S"}
+const PAD_LABELS := {"JUMP": "A", "CHOP": "X", "CONFIRM": "A", "PAUSE": "START", "MOVE": "STICK", "DOWN": "DOWN"}
 
 
 func _ready() -> void:
@@ -22,6 +30,26 @@ func _ready() -> void:
 	_setup_input()
 	_load()
 	apply()
+
+
+func _input(event: InputEvent) -> void:
+	var from_pad := event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)
+	var from_keys := event is InputEventKey or event is InputEventMouseButton
+	if (from_pad and not pad) or (from_keys and pad):
+		pad = from_pad
+		device_changed.emit()
+
+
+## The key or button for an action, as the player would press it.
+func label(action: String) -> String:
+	return (PAD_LABELS if pad else KEY_LABELS).get(action.to_upper(), action.to_upper())
+
+
+## Fills {JUMP}, {CHOP}, {CONFIRM}, {PAUSE}, {MOVE}, {DOWN} with this player's buttons.
+func fill(text: String) -> String:
+	for key: String in KEY_LABELS:
+		text = text.replace("{%s}" % key, label(key))
+	return text
 
 
 func set_value(key: String, value: Variant) -> void:
@@ -65,6 +93,8 @@ func _setup_input() -> void:
 	_bind("chop", [KEY_SPACE], [JOY_BUTTON_X, JOY_BUTTON_B])
 	_bind("confirm", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_A])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+	# Developer tool (debug builds only): fly anywhere. See Lumberjack.fly.
+	_bind("dev_fly", [KEY_V], [])
 	# Menus follow the same keys as the game.
 	_add_keys("ui_up", [KEY_W])
 	_add_keys("ui_down", [KEY_S])

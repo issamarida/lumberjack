@@ -78,7 +78,8 @@ func _process(delta: float) -> void:
 
 
 func _on_door(body: Node2D) -> void:
-	if _home or not body is Lumberjack:
+	var p := body as Lumberjack
+	if _home or p == null or not p.is_local:
 		return
 	_home = true
 	entered.emit(global_position.x + DOOR_X)

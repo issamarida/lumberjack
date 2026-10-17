@@ -1,26 +1,35 @@
 extends Node2D
-## Wires the game together: backdrop, world, camera, light, menus.
+## Wires the game together: backdrop, world, crew, camera, light, menus, and
+## the campaign's flow from one level to the next.
 ##
 ## Layers, back to front:
-##   -10  backdrop shader (sky, sun, parallax jungle)
-##     0  world (trunks, palms, branches, lumberjack, coconuts, leaves, ferns)
+##   -10  backdrop shader (each level's sky and parallax scenery)
+##     0  world (the level, the crew, falling things, particles, ferns)
 ##     5  god rays (additive)
-##     8  intro cutscene
+##     8  cutscenes and dialogue
 ##    10  HUD and menus
 ##
-## The hour follows the journey (see Daylight): the further east the camera,
-## the lower the sun, until dusk falls over the lake by the cabin.
+## Solo play is a room of one that never touches the network. In a room the
+## host runs the flow: it tells every machine which level to load, waits
+## until all of them have built it, then says go. Each machine drives its
+## own lumberjack and its own camera; everyone else is a puppet.
 
-enum State { TITLE, CUTSCENE, PLAYING, PAUSED, HOME }
+enum State { TITLE, LOADING, CUTSCENE, PLAYING, PAUSED, CARD, HOME }
 
 const BACKDROP := preload("res://shaders/backdrop.gdshader")
 const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
 const VIEW := Vector2(320, 180)
 const LOOK := Vector2(22, -26)
+## Rooms: everyone a seed this long means the crew regroups at the checkpoint.
+const REGROUP_AFTER := 0.5
 
 var state := State.TITLE
 var level: Level
+var def: LevelDef
+## This machine's lumberjack.
 var player: Lumberjack
+## peer id -> Lumberjack, for everyone in the run.
+var crew := {}
 var camera: Camera2D
 var hud: Hud
 var overlay: Overlay
@@ -28,43 +37,40 @@ var overlay: Overlay
 var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
 var _rays_rect: ColorRect
-var _ambient: CPUParticles2D
+var _ambient: Node2D
 var _fireflies: CPUParticles2D
 var _tint: CanvasModulate
 var _foreground: Foreground
-var _checkpoint := Level.START
-var _time := 0.0
-var _mangoes := 0
-var _chopped := 0
+var _crew_root: Node2D
+var _ui: CanvasLayer
+var _story: Cutscene
+var _checkpoint := Vector2.ZERO
 var _shake := 0.0
 var _busy := false
-var _reveal := 0.0   ## 0..1: the camera tilts up to take in the cabin at the end
+var _progress := 0.0
+var _serial := 0
+## Host: who has finished loading the current level, and whether its opening
+## cutscene is over.
+var _loaded := {}
+var _opening_done := true
+var _finishing := false
+var _all_bubbled := 0.0
+## The idle Barnaby on the title screen belongs to no run; a run starts
+## with a fresh crew (he was built before any room existed).
+var _title_crew := false
 
 
 func _ready() -> void:
 	_backdrop = _fullscreen_layer(-10, BACKDROP).material as ShaderMaterial
-
-	player = Lumberjack.new()
-	player.position = Level.START
-	add_child(player)
-	level = Level.new()
-	add_child(level)
-	_foreground = Foreground.new()
-	add_child(_foreground)
+	_crew_root = Node2D.new()
+	_crew_root.name = "Crew"
+	add_child(_crew_root)
 
 	camera = Camera2D.new()
-	camera.limit_left = 0
-	camera.limit_right = Level.WIDTH
-	camera.limit_top = -90
-	camera.limit_bottom = 200
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
-	camera.position = player.position + LOOK
 	add_child(camera)
-	camera.reset_smoothing()
-	_ambient = _make_ambient_leaves()
-	camera.add_child(_ambient)
 	_fireflies = _make_fireflies()
 	camera.add_child(_fireflies)
 	_tint = CanvasModulate.new()
@@ -73,59 +79,59 @@ func _ready() -> void:
 	_rays_rect = _fullscreen_layer(5, GOD_RAYS)
 	_rays = _rays_rect.material as ShaderMaterial
 
-	var ui := CanvasLayer.new()
-	ui.layer = 10
-	add_child(ui)
+	_ui = CanvasLayer.new()
+	_ui.layer = 10
+	add_child(_ui)
 	hud = Hud.new()
 	hud.visible = false
-	hud.set_mangoes(0, level.mango_total)
-	ui.add_child(hud)
+	_ui.add_child(hud)
 	overlay = Overlay.new()
-	ui.add_child(overlay)
+	_ui.add_child(overlay)
+	add_child(DialogueBox.new())
 
-	overlay.play_requested.connect(_start)
+	overlay.solo_requested.connect(_on_solo_requested)
+	overlay.start_requested.connect(_host_start)
 	overlay.resume_requested.connect(_resume)
 	overlay.title_requested.connect(_back_to_title)
-	player.hurt.connect(_on_hurt)
-	player.fainted.connect(_on_fainted)
-	player.landed.connect(func(impact: float) -> void:
-		if impact > 250.0:
-			_add_shake(1.2))
-	player.coconut_chopped.connect(func() -> void: _chopped += 1)
-	level.checkpoint_reached.connect(func(pos: Vector2) -> void: _checkpoint = pos)
-	level.mango_collected.connect(_on_mango)
-	level.home_reached.connect(_on_home)
+	overlay.lobby_requested.connect(_back_to_lobby)
+	Net.message.connect(_on_message)
+	Net.peer_gone.connect(_on_peer_gone)
+	Net.left.connect(_on_left_room)
 	Settings.changed.connect(_apply_settings)
-	_apply_settings()
 
+	_title_world()
+	_apply_settings()
 	overlay.open(Overlay.Screen.TITLE)
 	overlay.reveal()
 
 
 func _physics_process(delta: float) -> void:
-	camera.position = player.position + Vector2(LOOK.x * player.facing, LOOK.y - 52.0 * _reveal)
+	_follow_camera()
 	if _shake > 0.0:
 		_shake = maxf(_shake - delta * 6.0, 0.0)
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * ceilf(_shake)
 	else:
 		camera.offset = Vector2.ZERO
+	if state == State.PLAYING or state == State.PAUSED:
+		_watch_crew(delta)
 
 
 func _process(delta: float) -> void:
+	if level == null:
+		return
 	var top_left := camera.get_screen_center_position() - VIEW / 2.0
 	_backdrop.set_shader_parameter("cam", top_left)
 	_rays.set_shader_parameter("cam_x", top_left.x)
-	_foreground.follow(top_left.x)
-	var day := Daylight.journey(top_left.x / (Level.WIDTH - VIEW.x))
-	Daylight.apply(_backdrop, _rays, day.x, day.y, day.z)
-	_reveal = smoothstep(0.9, 1.0, day.x)
-	_tint.color = Daylight.tint_at(day.x)
-	_fireflies.modulate.a = smoothstep(0.5, 0.8, day.x)
-	_fireflies.emitting = Settings.leaves and day.x > 0.5
+	if _foreground:
+		_foreground.follow(top_left.x)
+	_progress = def.progress(top_left)
+	_tint.color = def.sky(_backdrop, _rays, _progress, top_left)
+	var flies := def.fireflies(_progress)
+	_fireflies.modulate.a = flies
+	_fireflies.emitting = Settings.leaves and flies > 0.05
 	if state == State.PLAYING:
-		_time += delta
-		if player.position.y > Level.DEATH_Y and not _busy:
-			_respawn(false)
+		Run.time += delta
+	_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,50 +141,309 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == State.PLAYING:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == State.PLAYING and not Net.online:
 		_pause()
 
 
-# --- flow ---------------------------------------------------------------------
+# --- the campaign flow ----------------------------------------------------------
 
-func _start() -> void:
-	state = State.CUTSCENE
+func _on_solo_requested(fresh: bool) -> void:
+	Net.leave("")
+	_host_start(fresh)
+
+
+## Host (or solo): begin the run, from Level 1 or the saved level.
+func _host_start(fresh: bool) -> void:
+	if not Net.is_host():
+		return
+	if fresh:
+		Run.reset()
+	else:
+		Run.continue_saved()
+	Net.admit_waiting()
+	Net.set_in_run(true)
+	_host_load(Run.level, "intro" if fresh and Run.level == 1 else "")
+
+
+## Host: tell every machine to load level `n` (with an opening cutscene).
+func _host_load(n: int, story: String) -> void:
+	Net.set_in_run(true)
+	Net.admit_waiting()
+	_serial += 1
+	_loaded.clear()
+	_finishing = false
+	var opening := story if story != "" else Campaign.make(n).opening
+	_opening_done = opening == ""
+	Run.level = n
+	Net.broadcast("load", [n, _serial, Run.snapshot(), opening])
+
+
+func _on_message(kind: String, args: Array) -> void:
+	match kind:
+		"load":
+			_on_load(args[0], args[1], args[2], args[3])
+		"loaded":
+			if Net.is_host() and int(args[0]) == _serial:
+				_loaded[Net.sender] = true
+				_maybe_go()
+		"go":
+			if int(args[0]) == _serial:
+				_on_go()
+		"exit":
+			if Net.is_host() and int(args[0]) == _serial and state == State.PLAYING and not _finishing:
+				_finishing = true
+				Net.broadcast("finish", [_serial])
+		"finish":
+			if int(args[0]) == _serial:
+				_on_finish()
+		"home":
+			if int(args[0]) == _serial and state == State.PLAYING:
+				_on_home(args[1])
+		"regroup":
+			if int(args[0]) == _serial:
+				_regroup()
+		"to_lobby":
+			_return_to_lobby()
+
+
+func _on_load(n: int, serial: int, snapshot: Dictionary, opening: String) -> void:
+	_serial = serial
+	if not Net.is_host():
+		Run.apply_snapshot(snapshot)
+	Run.playing = true
+	state = State.LOADING
+	hud.visible = false
 	overlay.open(Overlay.Screen.NONE)
-	var story := Cutscene.new()
-	add_child(story)
-	story.finished.connect(func() -> void:
-		story.queue_free()
+	get_tree().paused = false
+	overlay.curtain(func() -> void:
+		_build_level(n)
+		_build_crew()
+		Net.report_built()
+		if opening != "":
+			_play_story(opening)
+		Net.to_host("loaded", [serial]))
+
+
+## Host: once everyone has the level (and the opening has played), go.
+func _maybe_go() -> void:
+	if not Net.is_host() or state not in [State.LOADING, State.CUTSCENE] or not _opening_done:
+		return
+	for peer: int in Net.players():
+		if not _loaded.has(peer):
+			return
+	Net.broadcast("go", [_serial])
+
+
+func _on_go() -> void:
+	if _story:
+		_story.queue_free()
+		_story = null
 		overlay.reveal()
-		_begin_play())
-
-
-func _begin_play() -> void:
 	state = State.PLAYING
 	hud.visible = true
-	player.controllable = true
+	level.clock = 0.0
+	level.active = true
+	_checkpoint = level.start_for(_crew_index())
+	var wait := def.begin(level)
+	if wait > 0.0:
+		get_tree().create_timer(wait, false).timeout.connect(func() -> void:
+			if player and state == State.PLAYING:
+				player.controllable = true)
+	elif player:
+		player.controllable = true
 
 
-func _pause() -> void:
-	if _busy:
+func _on_finish() -> void:
+	state = State.CARD
+	if player:
+		player.controllable = false
+	hud.visible = false
+	Audio.play("card")
+	var n := def.number
+	overlay.show_card({
+		"number": n, "title": def.title,
+		"carvings": "%d/%d" % [Run.carvings_in(n), level.carving_total],
+		"mangoes": str(Run.mangoes),
+		"next": Campaign.title_of(n + 1) if n < Campaign.LEVELS else "",
+	})
+	if Net.is_host():
+		Run.save_progress(n)
+		get_tree().create_timer(3.6, false).timeout.connect(func() -> void:
+			if state == State.CARD and n < Campaign.LEVELS:
+				_host_load(n + 1, ""))
+
+
+func _play_story(story: String) -> void:
+	state = State.CUTSCENE
+	_story = Cutscene.new(story)
+	add_child(_story)
+	_story.finished.connect(func() -> void:
+		if Net.is_host():
+			_opening_done = true
+			_maybe_go())
+
+
+# --- building a level -----------------------------------------------------------
+
+func _build_level(n: int) -> void:
+	if DialogueBox.instance:
+		DialogueBox.instance.dismiss()
+	if level:
+		level.queue_free()
+		remove_child(level)
+	if _foreground:
+		_foreground.queue_free()
+		_foreground = null
+	for child in get_children():
+		if child is Faller or child is CPUParticles2D:
+			child.queue_free()
+	def = Campaign.make(n)
+	level = Level.new(def, _serial)
+	add_child(level)
+	move_child(level, _crew_root.get_index())
+	level.checkpoint_reached.connect(func(pos: Vector2) -> void: _checkpoint = pos)
+	level.mango_collected.connect(_on_mango)
+	level.carving_found.connect(func(_jack: int, _i: int) -> void: hud.pulse_carving())
+	level.exit_reached.connect(func() -> void: Net.to_host("exit", [_serial]))
+	level.home_reached.connect(func(x: float) -> void: Net.broadcast("home", [_serial, x]))
+	level.crew_moved.connect(_on_crew_moved)
+	if def.foreground == "jungle":
+		_foreground = Foreground.new(level.width)
+		add_child(_foreground)
+	_backdrop.shader = def.backdrop
+	_reset_backdrop_params()
+	_set_ambient()
+	_apply_settings()
+	Audio.play_music(def.music)
+	camera.limit_left = int(level.bounds.position.x)
+	camera.limit_right = int(level.bounds.end.x)
+	camera.limit_top = int(level.bounds.position.y)
+	camera.limit_bottom = int(level.bounds.end.y)
+
+
+## Everyone in the run gets a lumberjack, standing at the start in crew order.
+func _build_crew() -> void:
+	if _title_crew:
+		_clear_crew()
+		_title_crew = false
+	var peers := Net.players()
+	for peer: int in crew.keys():
+		if peer not in peers:
+			_drop(crew[peer])
+			crew.erase(peer)
+	for i in peers.size():
+		var peer: int = peers[i]
+		var jack := Net.jack_of(peer)
+		var j: Lumberjack = crew.get(peer)
+		if j == null or j.jack != jack or j.is_local != (peer == Net.my_id()):
+			if j:
+				_drop(j)
+			j = Lumberjack.new(peer, jack, peer == Net.my_id())
+			j.name = "P%d" % peer
+			j.position = level.start_for(i)
+			_crew_root.add_child(j)
+			crew[peer] = j
+			if j.is_local:
+				_wire_player(j)
+		j.respawn(level.start_for(i), true)
+		j.controllable = false
+		j.auto_walk_to = INF
+		j.pose = ""
+		j.set_hidden(false)
+	player = crew.get(Net.my_id())
+	_snap_camera()
+
+
+func _wire_player(j: Lumberjack) -> void:
+	j.hurt.connect(_on_hurt)
+	j.fainted.connect(_on_fainted)
+	j.landed.connect(func(impact: float) -> void:
+		if impact > 250.0:
+			_add_shake(1.2))
+
+
+func _clear_crew() -> void:
+	for peer: int in crew:
+		_drop(crew[peer])
+	crew.clear()
+	player = null
+
+
+## Out of the tree at once, so a newcomer can take the same name (network
+## sync finds lumberjacks by their path, /Main/Crew/P<peer>).
+func _drop(j: Node) -> void:
+	if j.get_parent():
+		j.get_parent().remove_child(j)
+	j.queue_free()
+
+
+## The title screen sits over Level 1 with Barnaby waiting at the start.
+func _title_world() -> void:
+	_serial += 1
+	_build_level(1)
+	_clear_crew()
+	var j := Lumberjack.new(1, Crew.BARNABY, true)
+	j.name = "P1"
+	j.position = level.start
+	_crew_root.add_child(j)
+	crew[1] = j
+	player = j
+	_title_crew = true
+	_wire_player(j)
+	_snap_camera()
+
+
+func _crew_index() -> int:
+	return maxi(Net.players().find(Net.my_id()), 0)
+
+
+# --- watching over the crew -----------------------------------------------------
+
+func _watch_crew(delta: float) -> void:
+	if player == null or level == null:
 		return
-	state = State.PAUSED
-	get_tree().paused = true
-	Audio.muffle(true)
-	overlay.open(Overlay.Screen.PAUSE)
+	if state == State.PLAYING and not _busy and not player.bubbled and not player.fly and def.is_out(player.global_position, _checkpoint):
+		if Net.is_solo():
+			_respawn(false)
+		else:
+			player.become_bubble()
+	# Rooms: straying too far behind the crew makes you a seed that floats to them.
+	if Net.online and def.leash > 0.0 and state == State.PLAYING and not player.bubbled and not player.fly and player.controllable:
+		var mine := def.distance_along(player.global_position)
+		for j: Lumberjack in crew.values():
+			if j != player and not j.bubbled and def.distance_along(j.global_position) - mine > def.leash:
+				player.become_bubble()
+				break
+	# Host: if every lumberjack is a seed at once, the crew regroups.
+	if Net.online and Net.is_host() and state == State.PLAYING:
+		var all := crew.size() > 0
+		for j: Lumberjack in crew.values():
+			all = all and j.bubbled
+		_all_bubbled = _all_bubbled + delta if all else 0.0
+		if _all_bubbled > REGROUP_AFTER:
+			_all_bubbled = -10.0
+			Net.broadcast("regroup", [_serial])
 
 
-func _resume() -> void:
-	state = State.PLAYING
-	get_tree().paused = false
-	Audio.muffle(false)
-	overlay.open(Overlay.Screen.NONE)
-
-
-func _back_to_title() -> void:
+func _on_crew_moved(to: Vector2, new_bounds: Rect2) -> void:
+	_busy = true
 	overlay.curtain(func() -> void:
-		get_tree().paused = false
-		Audio.muffle(false)
-		get_tree().reload_current_scene())
+		# New bounds only once the screen is dark, so the place never flashes up.
+		level.bounds = new_bounds
+		if player:
+			player.respawn(to + level.def.start_offset(_crew_index()), false)
+		_snap_camera()
+		_busy = false)
+
+
+func _regroup() -> void:
+	_busy = true
+	overlay.curtain(func() -> void:
+		if player:
+			player.respawn(_checkpoint + Vector2(_crew_index() * 12, 0), true)
+		_snap_camera()
+		_all_bubbled = 0.0
+		_busy = false)
 
 
 func _respawn(refill: bool) -> void:
@@ -186,8 +451,7 @@ func _respawn(refill: bool) -> void:
 	player.controllable = false
 	overlay.curtain(func() -> void:
 		player.respawn(_checkpoint, refill)
-		camera.position = player.position + LOOK
-		camera.reset_smoothing()
+		_snap_camera()
 		Fx.puff(self, _checkpoint + Vector2(0, -6))
 		player.controllable = state == State.PLAYING
 		_busy = false)
@@ -200,41 +464,192 @@ func _on_hurt(hp: int) -> void:
 
 
 func _on_fainted() -> void:
+	if not Net.is_solo():
+		player.become_bubble()
+		return
 	_busy = true
 	player.controllable = false
 	get_tree().create_timer(0.6, false).timeout.connect(_respawn.bind(true))
 
 
-func _on_mango() -> void:
-	_mangoes += 1
-	hud.set_mangoes(_mangoes, level.mango_total)
+func _on_mango(jack: int) -> void:
+	Run.mangoes += 1
+	Run.add(jack, "mangoes")
+	hud.pulse_mango()
 
+
+func _on_peer_gone(peer: int, _jack: int) -> void:
+	var j: Lumberjack = crew.get(peer)
+	if j == null:
+		return
+	# A puff of leaves, and they are gone. The run carries on.
+	Fx.leaf_burst(self, j.global_position + Vector2(0, -8), 10)
+	Fx.puff(self, j.global_position + Vector2(0, -8), 10)
+	Audio.play("pop")
+	_drop(j)
+	crew.erase(peer)
+
+
+# --- home -----------------------------------------------------------------------
 
 func _on_home(door_x: float) -> void:
 	state = State.HOME
-	player.controllable = false
-	player.auto_walk_to = door_x
+	for j: Lumberjack in crew.values():
+		j.controllable = false
+	if player:
+		player.auto_walk_to = door_x
 	var tw := create_tween()
 	tw.tween_interval(0.7)
 	tw.tween_callback(func() -> void:
-		player.go_inside()
+		if player:
+			player.go_inside()
 		level.cabin.welcome()
 		Audio.play("home"))
 	tw.tween_interval(1.6)
 	tw.tween_callback(func() -> void:
 		overlay.curtain(func() -> void:
 			hud.visible = false
+			Run.save_progress(Campaign.LEVELS)
 			var ending := Cutscene.new("ending")
 			add_child(ending)
+			_story = ending
 			ending.finished.connect(func() -> void:
-				overlay.show_home({
-					"time": "%d:%02d" % [int(_time) / 60, int(_time) % 60],
-					"mangoes": "%d/%d" % [_mangoes, level.mango_total],
-					"chopped": str(_chopped),
-				}))))
+				overlay.show_home(_end_stats()))))
 
 
-# --- helpers ------------------------------------------------------------------
+func _end_stats() -> Dictionary:
+	var t := int(Run.time)
+	var rows: Array = []
+	for peer: int in Net.players():
+		var jack := Net.jack_of(peer)
+		var s := Run.ensure(jack)
+		rows.append({"jack": jack, "name": Net.name_of(peer) if Net.online else Crew.name_of(jack),
+			"mangoes": int(s["mangoes"]), "chopped": int(s["chopped"]), "carvings": int(s["carvings"]),
+			"chain": int(s["chain"]), "bubbles": int(s["bubbles"]), "joined": int(s["joined"])})
+	return {"time": "%d:%02d" % [t / 60, t % 60], "players": rows, "carvings": Run.carvings_total(), "mangoes": Run.mangoes}
+
+
+# --- menus ----------------------------------------------------------------------
+
+func _pause() -> void:
+	if _busy or player == null:
+		return
+	if Net.online:
+		# A room never stops: only this player steps aside, safe and still.
+		player.paused = true
+		overlay.open(Overlay.Screen.PAUSE)
+		return
+	state = State.PAUSED
+	get_tree().paused = true
+	Audio.muffle(true)
+	overlay.open(Overlay.Screen.PAUSE)
+
+
+func _resume() -> void:
+	if player:
+		player.paused = false
+	if state == State.PAUSED:
+		state = State.PLAYING
+	get_tree().paused = false
+	Audio.muffle(false)
+	overlay.open(Overlay.Screen.NONE)
+
+
+func _back_to_title(message := "") -> void:
+	overlay.curtain(func() -> void:
+		get_tree().paused = false
+		Audio.muffle(false)
+		if Net.online:
+			Net.leave("")
+		Run.playing = false
+		if _story:
+			_story.queue_free()
+			_story = null
+		for child in get_children():
+			if child is Cutscene:
+				child.queue_free()
+		state = State.TITLE
+		hud.visible = false
+		_title_world()
+		overlay.open(Overlay.Screen.TITLE)
+		if message != "":
+			overlay.show_message(message))
+
+
+## Host, at the end card: everyone back to the lobby, room still open.
+func _back_to_lobby() -> void:
+	if Net.online and Net.is_host():
+		Net.broadcast("to_lobby", [])
+	else:
+		_back_to_title()
+
+
+func _return_to_lobby() -> void:
+	overlay.curtain(func() -> void:
+		get_tree().paused = false
+		if _story:
+			_story.queue_free()
+			_story = null
+		Net.set_in_run(false)
+		Run.playing = false
+		state = State.TITLE
+		hud.visible = false
+		_title_world()
+		overlay.open(Overlay.Screen.LOBBY))
+
+
+func _on_left_room(reason: String) -> void:
+	if state == State.TITLE and not Run.playing:
+		return  # the menus show it
+	_back_to_title(reason)
+
+
+# --- camera, light, odds and ends -------------------------------------------------
+
+func _follow_camera() -> void:
+	if level == null:
+		return
+	var b := level.bounds
+	camera.limit_left = int(b.position.x)
+	camera.limit_right = int(b.end.x)
+	camera.limit_top = int(b.position.y)
+	camera.limit_bottom = int(b.end.y)
+	var at := player.position if player else level.start
+	var focus: Variant = def.camera_focus(level)
+	if focus != null:
+		camera.position = focus
+		return
+	if def.camera == "vertical":
+		camera.position = Vector2(def.camera_x, at.y - 30.0)
+	else:
+		var facing := player.facing if player else 1
+		camera.position = at + Vector2(LOOK.x * facing, LOOK.y - 52.0 * def.camera_tilt(_progress))
+
+
+func _snap_camera() -> void:
+	_follow_camera()
+	camera.reset_smoothing()
+
+
+func _update_hud() -> void:
+	if not hud.visible or player == null:
+		return
+	hud.hp = player.hp
+	hud.mangoes = Run.mangoes
+	hud.carvings = Run.carvings_in(def.number)
+	hud.carving_total = level.carving_total
+	var marks: Array = []
+	var center := camera.get_screen_center_position()
+	for j: Lumberjack in crew.values():
+		if j == player or not j.visible:
+			continue
+		var rel := j.global_position + Vector2(0, -9) - (center - VIEW / 2.0)
+		if Rect2(Vector2.ZERO, VIEW).grow(-4).has_point(rel):
+			continue
+		marks.append([rel, Crew.color_of(j.jack)])
+	hud.marks = marks
+	hud.queue_redraw()
+
 
 func _add_shake(amount: float) -> void:
 	if Settings.shake:
@@ -242,15 +657,31 @@ func _add_shake(amount: float) -> void:
 
 
 func _apply_settings() -> void:
-	_rays_rect.visible = Settings.sun_rays
-	_ambient.emitting = Settings.leaves
-	_ambient.visible = Settings.leaves
+	_rays_rect.visible = Settings.sun_rays and (def == null or def.rays)
+	if _ambient:
+		_ambient.visible = Settings.leaves
 	_fireflies.visible = Settings.leaves
 
 
-func _fullscreen_layer(layer: int, shader: Shader) -> ColorRect:
+func _set_ambient() -> void:
+	if _ambient:
+		_ambient.queue_free()
+		_ambient = null
+	_ambient = def.make_ambient()
+	if _ambient == null and def.ambient == "leaves":
+		_ambient = _make_ambient_leaves()
+	if _ambient:
+		camera.add_child(_ambient)
+
+
+func _reset_backdrop_params() -> void:
+	for p: String in ["storm", "flash", "hills", "front"]:
+		_backdrop.set_shader_parameter(p, 0.0)
+
+
+func _fullscreen_layer(layer_index: int, shader: Shader) -> ColorRect:
 	var canvas := CanvasLayer.new()
-	canvas.layer = layer
+	canvas.layer = layer_index
 	add_child(canvas)
 	var rect := ColorRect.new()
 	rect.size = VIEW
