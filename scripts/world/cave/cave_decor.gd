@@ -7,8 +7,9 @@ extends Node2D
 ##              lintel carved with the giants' axe mark and runes
 ##   "timber"   a giant-sized tunnel prop, posts and a cross beam
 ##   "ceiling"  a hanging mass of rock over a gap, where stalactites crack off
-##   "mouth"    the way out: an overhang with roots and vines hanging into
-##              the sunshine, ferns and grass at the lip
+##   "mouth"    the way out: a wet overhang with roots and dripping vines,
+##              rain running off its lip, ferns and grass at the floor's
+##              edge flattened by the storm wind
 ##
 ## Origin: on the floor (door, timber, mouth) or at the bottom
 ## edge of the rock (ceiling).
@@ -16,6 +17,9 @@ extends Node2D
 ## The doorway: its opening is this wide and this tall.
 const JAMB := 44
 const OPENING := 84
+## How far past the mouth's opening its overhang reaches (the sky, and the
+## rain, start there).
+const MOUTH_LIP := 176
 
 var kind := "door"
 var size := 1.0
@@ -179,8 +183,10 @@ func _bake_ceiling() -> void:
 	_at = Vector2(-8, top)
 
 
-## The cave mouth: the roof ends in an overhang hung with roots and vines,
-## and at the lip ferns and grass grow towards the sun.
+## The cave mouth: the roof ends in an overhang hung with roots and wet
+## vines, its lip catching the storm's cold grey light and shedding a
+## steady trickle of rain; at the floor's edge ferns and grass lie flat
+## in the wind blowing into the tunnel.
 func _bake_mouth() -> void:
 	var top := int(_top())
 	var w := 200
@@ -190,8 +196,9 @@ func _bake_mouth() -> void:
 	rng.seed = 4040
 	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
 	var tile := CaveArt.rock_tile()
-	var leaf := [Color("2f5a2a"), Color("4f7f2e"), Color("8fae3c"), Color("c3cf5a")]
-	var root := Color("5e3a22")
+	var leaf := [Color("23362a"), Color("35503a"), Color("587459"), Color("8ea08a")]
+	var root := Color("4a3426")
+	var lit := Color("8f8fae")
 	# The overhang: thick on the left, thinning to a lip over the opening.
 	for x in w:
 		var thick := int(lerpf(110.0, 34.0, clampf(x / 150.0, 0.0, 1.0)) + 6.0 * sin(x * 0.11) + rng.randi_range(-1, 1))
@@ -199,31 +206,50 @@ func _bake_mouth() -> void:
 			thick -= (x - 160) * 2
 		for y in maxi(thick, 0):
 			var c := tile.get_pixel(x % tile.get_width(), y % tile.get_height())
-			img.set_pixel(x, y, c.darkened(0.15))
+			img.set_pixel(x, y, c.darkened(0.2))
 		if thick > 2:
-			# Sun on the lip of the overhang; moss growing over it.
-			Branch.put(img, x, thick - 1, leaf[1] if rng.randf() < 0.6 else CaveArt.SLATE[5])
+			# Storm light on the wet lip; dark moss creeping over it.
+			Branch.put(img, x, thick - 1, lit if rng.randf() < 0.5 else CaveArt.WET)
 			Branch.put(img, x, thick, leaf[0] if rng.randf() < 0.5 else Color.TRANSPARENT)
 			if rng.randf() < 0.16:
-				# Roots and vines hanging down into the light.
+				# Roots and vines hanging down, dripping.
 				var vine := rng.randf() < 0.55
 				var length := rng.randi_range(8, 46)
 				for k in length:
-					var vx := x + int(roundf(sin(k * 0.25 + x) * 0.8))
+					var vx := x + int(roundf(sin(k * 0.25 + x) * 0.8)) - k / 12
 					Branch.put(img, vx, thick + k, leaf[1] if vine else root)
 					if vine and k % 4 == 2:
 						Branch.put(img, vx + (1 if k % 8 == 2 else -1), thick + k, leaf[2])
-				if vine:
-					Branch.put(img, x, thick + length, leaf[3])
-	# Ferns and tall grass at the lip of the cave, leaning out to the light.
+				Branch.put(img, x - length / 12, thick + length, Color("b4c4e0"))
+	# Ferns and tall grass at the floor's edge, flattened into the tunnel
+	# by the wind.
 	for i in 14:
 		var fx := 30 + i * 12 + rng.randi_range(-3, 3)
-		var tall := rng.randi_range(4, 12)
+		var tall := rng.randi_range(4, 11)
 		for k in range(-2, 3):
 			var blade := tall - absi(k) * 2
 			for y in blade:
-				Branch.put(img, fx + k + (k * y) / 4 + y / 5, floor_y - 1 - y, leaf[2] if y > blade - 3 else leaf[1])
-		if i % 4 == 1:
-			Branch.put(img, fx + 2, floor_y - tall - 1, Color("ffe36a"))
+				Branch.put(img, fx + k - (y * y) / 5 - y / 3, floor_y - 1 - y, leaf[2] if y > blade - 3 else leaf[1])
+		# Puddles shining at their feet.
+		if i % 3 == 1:
+			for k in rng.randi_range(4, 9):
+				Branch.put(img, fx + 3 + k, floor_y, Color("6f7896"))
 	_tex = ImageTexture.create_from_image(img)
 	_at = Vector2(0, top)
+	# Rain running off the lip of the overhang.
+	var drips := CPUParticles2D.new()
+	drips.texture = Sprites.tex("dot")
+	drips.amount = 14
+	drips.lifetime = 0.9
+	drips.local_coords = false
+	drips.position = Vector2(150, 30.0 + top)
+	drips.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	drips.emission_rect_extents = Vector2(22, 1)
+	drips.direction = Vector2.DOWN
+	drips.spread = 3.0
+	drips.initial_velocity_min = 10.0
+	drips.initial_velocity_max = 30.0
+	drips.gravity = Vector2(-12, 420)
+	drips.color = Color(0.72, 0.78, 0.95, 0.8)
+	drips.material = CaveLight.unshaded()
+	add_child(drips)

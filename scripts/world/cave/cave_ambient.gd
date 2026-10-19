@@ -3,12 +3,16 @@ extends Node2D
 ## Rides along with the camera through the cave: motes of crystal dust that
 ## glimmer as they drift (they shine by themselves, so they show in the
 ## dark), and now and then a drop of water falling from the roof. Out in the
-## daylight at either end they fade away.
+## daylight at either end they fade away. Past the mouth, the storm's rain
+## slants in, only outside the cave.
 
 ## x -> 0..1 how dark the cave is there.
 var darkness: Callable
+## World x where the rock roof ends and the rain begins.
+var rain_from := INF
 var _motes: CPUParticles2D
 var _drops: CPUParticles2D
+var _rain: CPUParticles2D
 
 
 func _ready() -> void:
@@ -55,11 +59,36 @@ func _ready() -> void:
 	_drops.z_index = 9
 	add_child(_drops)
 
+	_rain = CPUParticles2D.new()
+	_rain.texture = Sprites.tex("streak")
+	_rain.amount = 60
+	_rain.lifetime = 0.7
+	_rain.local_coords = false
+	_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_rain.direction = Vector2(-0.2, 1)
+	_rain.spread = 2.0
+	_rain.initial_velocity_min = 260.0
+	_rain.initial_velocity_max = 320.0
+	_rain.gravity = Vector2(0, 200)
+	_rain.color = Color(0.72, 0.76, 0.92, 0.55)
+	_rain.material = CaveLight.unshaded()
+	_rain.z_index = 9
+	_rain.emitting = false
+	add_child(_rain)
+
 
 func _process(_delta: float) -> void:
 	var x := (get_parent() as Node2D).global_position.x if get_parent() is Node2D else 0.0
 	var dark: float = darkness.call(x) if darkness.is_valid() else 1.0
 	var a := clampf(dark * 1.4 - 0.2, 0.0, 1.0)
-	modulate.a = a
+	_motes.modulate.a = a
+	_drops.modulate.a = a
 	_motes.emitting = a > 0.05
 	_drops.emitting = a > 0.3
+	# Rain falls only where the sky is, past the lip of the mouth.
+	var span := x + 190.0 - rain_from
+	_rain.emitting = span > 10.0
+	if span > 10.0:
+		var w := minf(span, 400.0)
+		_rain.emission_rect_extents = Vector2(w / 2.0, 2)
+		_rain.global_position = Vector2(x + 190.0 - w / 2.0 + 40.0, (get_parent() as Node2D).global_position.y - 100.0)

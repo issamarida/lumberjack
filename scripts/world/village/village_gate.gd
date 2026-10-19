@@ -4,8 +4,9 @@ extends StaticBody2D
 ## barred with a beam since the water rose. It blocks the road until the
 ## elder lifts the bar (every machine at once, VillageTasks.gate_opened);
 ## then the doors swing back on the road north, and the first lumberjack
-## through ends the level for the crew. Origin is on the ground at the
-## gate's centre.
+## through ends the level for the crew. A lumberjack in developer flying
+## (V) can fly straight through the barred gate to skip the favours. Origin
+## is on the ground at the gate's centre.
 
 signal reached
 
@@ -67,16 +68,28 @@ func _swing() -> void:
 
 func _physics_process(_delta: float) -> void:
 	queue_redraw()
-	if _gone or _open < 1.0:
+	if _gone:
 		return
 	var me := Lumberjack.local_player
-	if me and not me.bubbled and me.global_position.x > global_position.x + HALF + 8.0:
+	if me == null or me.bubbled or me.global_position.x <= global_position.x + HALF + 8.0:
+		return
+	if _open >= 1.0:
 		_gone = true
+		reached.emit()
+	elif me.fly:
+		# Developer flying (V) skips the favours: fly through the barred gate
+		# and the crew is on the road north.
+		_gone = true
+		Fx.sparkle(get_parent(), me.global_position + Vector2(0, -8))
+		Audio.play("home", -6.0)
 		reached.emit()
 
 
 func _draw() -> void:
 	draw_texture(_tex, Vector2(-_tex.get_width() / 2.0, -_tex.get_height()))
+	var me := Lumberjack.local_player
+	if me and me.fly and _open < 1.0 and not _gone:
+		PixelFont.draw_centered(self, "FLY THROUGH TO SKIP", 0.0, -H - 30, Color("9fe8ff"), 1, Color("2b1a17"))
 	# The doorway: the road north beyond it once the doors part.
 	var w := HALF * 2
 	draw_rect(Rect2(-HALF, -H, w, H), Color("3a2c22"))

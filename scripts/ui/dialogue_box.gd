@@ -12,13 +12,16 @@ extends CanvasLayer
 ## ({"ELDER": Texture2D}). With "pause" the world stops on every machine
 ## until the last line closes. In a room the host shows the same lines on
 ## every screen and anyone can move them on; `closed(key)` fires everywhere.
+##
+## Everyone speaks in their own chiptune voice (ChipVoice), syllable by
+## syllable as the letters appear, at their own pace; the face bobs and its
+## jaw drops a pixel with each syllable and the name plate brightens.
 
 signal closed(key: String)
 
 const INK := Color("120c0b")
 const TEXT := Color("fff1cf")
 const MUTED := Color("a8876a")
-const CPS := 36.0
 const BAR := 30
 const TEXT_X := 34
 const TEXT_W := 280
@@ -35,6 +38,8 @@ var _t := 0.0
 var _open := false
 var _hold := 0.0
 var _ui: Node2D
+## The line being typed out, in its speaker's voice.
+var _say: ChipVoice.Line
 
 
 func _init() -> void:
@@ -93,7 +98,7 @@ func _on_message(kind: String, args: Array) -> void:
 		"dlg_line":
 			if str(args[0]) == key:
 				_i = int(args[1])
-				_chars = 0.0
+				_begin_line()
 		"dlg_close":
 			if str(args[0]) == key:
 				_close()
@@ -116,7 +121,7 @@ func _open_lines(conversation: String, specs: Array, opts: Dictionary, opener: i
 		closed.emit(key)
 		return
 	_i = 0
-	_chars = 0.0
+	_begin_line()
 	_open = true
 	_pause = bool(opts.get("pause", false))
 	visible = true
@@ -131,11 +136,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	var text: String = _lines[_i]["text"]
 	if _chars < text.length():
-		var before := int(_chars)
-		_chars = minf(_chars + CPS * delta, text.length())
+		_chars = _say.step(delta)
 		_hold = 0.0
-		if int(_chars) / 2 != before / 2 and text[mini(int(_chars), text.length() - 1)] != " ":
-			Audio.play("talk", -14.0, 0.2)
 	elif not _pause and Net.is_host():
 		# Lines said on the move carry on by themselves.
 		_hold += delta
@@ -161,7 +163,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		var text: String = _lines[_i]["text"]
 		if _chars < text.length():
-			_chars = text.length()
+			_chars = _say.skip()
 		elif Net.is_host():
 			_next_for_all()
 		else:
@@ -171,13 +173,19 @@ func _input(event: InputEvent) -> void:
 func _next_for_all() -> void:
 	if _i + 1 < _lines.size():
 		_i += 1
-		_chars = 0.0
+		_begin_line()
 		if Net.online:
 			Net.broadcast("dlg_line", [key, _i])
 	elif Net.online:
 		Net.broadcast("dlg_close", [key])
 	else:
 		_close()
+
+
+## The current line starts typing out, in its speaker's voice ("" narrates).
+func _begin_line() -> void:
+	_chars = 0.0
+	_say = ChipVoice.line(str(_lines[_i]["text"]), str(_lines[_i]["name"]))
 
 
 func _close() -> void:
@@ -197,15 +205,20 @@ func _draw_ui() -> void:
 	var top := 180 - BAR
 	_ui.draw_rect(Rect2(0, top, 320, BAR), INK)
 	_ui.draw_rect(Rect2(0, top - 1, 320, 1), Color(INK, 0.6))
-	# The speaker's face in a little frame.
+	# The speaker's face in a little frame, moving with each syllable.
 	var who := int(l["who"])
 	var face: Texture2D = Sprites.portrait(who) if who >= 0 else _faces.get(l["name"])
+	var beat := _say.since_beat() if _say else INF
 	_ui.draw_rect(Rect2(5, top + 4, 22, 22), Color("2b1a17"))
 	_ui.draw_rect(Rect2(6, top + 5, 20, 20), Color("4a3226") if who < 0 else Crew.color_of(who).darkened(0.55))
 	if face:
 		var fs := face.get_size()
-		_ui.draw_texture(face, (Vector2(16, top + 15) - fs / 2.0).floor())
+		var at := (Vector2(16, top + 15) - fs / 2.0).floor()
+		if beat < 0.07:
+			at.y -= 1.0
+		_draw_face(face, at, _say != null and beat < _say.beat_len() * 0.6)
 	var name_col := Crew.color_of(who) if who >= 0 else Color("e9c48f")
+	name_col = name_col.lerp(Color.WHITE, 0.35 * clampf(1.0 - beat / 0.14, 0.0, 1.0))
 	PixelFont.draw(_ui, str(l["name"]), Vector2(TEXT_X, top + 4), name_col)
 	var rows := Story.wrap(str(l["text"]), TEXT_W)
 	var left := int(_chars)
@@ -216,3 +229,22 @@ func _draw_ui() -> void:
 		y += 7
 	if _chars >= str(l["text"]).length() and fmod(_t, 0.8) < 0.5:
 		_ui.draw_rect(Rect2(314, 174, 3, 2), TEXT)
+
+
+## A face, its jaw dropped a pixel while a syllable sounds: the lower front
+## of a little side-on head, or the lower middle of a big close-up.
+func _draw_face(face: Texture2D, at: Vector2, open: bool) -> void:
+	if not open:
+		_ui.draw_texture(face, at)
+		return
+	var fs := face.get_size()
+	var split := roundf(fs.y * 0.62)
+	var x0 := roundf(fs.x * (0.5 if fs.x <= 14 else 0.3))
+	var x1 := roundf(fs.x * (1.0 if fs.x <= 14 else 0.7))
+	var low := fs.y - split
+	_ui.draw_texture_rect_region(face, Rect2(at, Vector2(fs.x, split)), Rect2(0, 0, fs.x, split))
+	if x0 > 0:
+		_ui.draw_texture_rect_region(face, Rect2(at + Vector2(0, split), Vector2(x0, low)), Rect2(0, split, x0, low))
+	if x1 < fs.x:
+		_ui.draw_texture_rect_region(face, Rect2(at + Vector2(x1, split), Vector2(fs.x - x1, low)), Rect2(x1, split, fs.x - x1, low))
+	_ui.draw_texture_rect_region(face, Rect2(at + Vector2(x0, split + 1), Vector2(x1 - x0, low)), Rect2(x0, split, x1 - x0, low))

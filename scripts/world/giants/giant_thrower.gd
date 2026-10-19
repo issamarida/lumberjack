@@ -1,24 +1,26 @@
 class_name GiantThrower
 extends Node2D
-## Giants throwing axes across one stretch of the level, on a rhythm.
+## Giants throwing spears across one stretch of the level, on a rhythm.
 ##
-## The host decides when each axe is thrown and tells every machine; from
-## then on the axe flies by the shared clock (see ThrownAxe), so everyone
+## The host decides when each spear is thrown and tells every machine; from
+## then on the spear flies by the shared clock (see ThrownSpear), so everyone
 ## sees it in the same place. Throws only come while a lumberjack is inside
 ## the zone, and the rhythm pauses when the zone is empty.
 ##
 ## Every throw is announced `lead` seconds ahead. Each machine then warns its
-## own player in time for the axe reaching its own screen: a hazy giant winds
-## up in the background on that side, and 0.75 s before the axe comes into
-## view a glint and an arrow flash at that edge (ThrowSigns).
+## own player in time for the spear reaching its own screen: a hazy giant
+## winds up in the background on that side, and 0.75 s before the spear
+## comes into view a glint and an arrow flash at that edge (ThrowSigns).
 ##
 ## Make one with a Dictionary:
 ##   zone     Vector2(x0, x1): throws come while anyone stands between these x
 ##   throws   Array of throw specs, played in order and looped. Each is a
-##            ThrownAxe spec ("kind", "y", "from", "to", "speed", "stick",
-##            "back", "home") plus "wait": seconds until the next throw.
-##            Several throws can share a moment: give the first "wait": 0.
-##   lead     wind-up before each axe leaves the hand (default 1.0 s)
+##            ThrownSpear spec ("kind", "style", "y", "from", "to", "y_to",
+##            "arc", "speed", "stick", "back", "home") plus "wait": seconds
+##            until the next throw. Several throws can share a moment: give
+##            the first "wait": 0.
+##   style    the style for throws that do not name one ("giant" or "ice")
+##   lead     wind-up before each spear leaves the hand (default 1.0 s)
 ##   start    pause before the first throw once someone arrives (default 1.0)
 ##   armed    false: stay quiet until arm() is called (default true)
 ##   shadow   true: hazy giants wind up at the screen edge. Set false when a
@@ -36,14 +38,16 @@ extends Node2D
 ##   giant.throw_with(t)
 ## The thrower needs `level` set before it enters the tree and a net id
 ## (Level gives one to anything returned from LevelDef.spawn; otherwise call
-## level.register(thrower, "some id") before adding it).
+## level.register(thrower, "some id") before adding it). Each spear it throws
+## is known as "<thrower id>/<n>" on every machine.
 
-## On every machine, as each throw is announced (before the axe flies).
-signal winding(axe: ThrownAxe)
+## On every machine, as each throw is announced (before the spear flies).
+signal winding(spear: ThrownSpear)
 
 var level: Level
 var zone := Vector2(0, 320)
 var throws: Array = []
+var style := "giant"
 var lead := 1.0
 var start := 1.0
 var armed := true
@@ -60,12 +64,28 @@ var _done := false
 func _init(opts := {}) -> void:
 	zone = opts.get("zone", zone)
 	throws = opts.get("throws", [])
+	style = str(opts.get("style", style))
 	lead = float(opts.get("lead", lead))
 	start = float(opts.get("start", start))
 	armed = bool(opts.get("armed", armed))
 	shadow = bool(opts.get("shadow", shadow))
 	loop = bool(opts.get("loop", loop))
 	_next = start
+
+
+func _ready() -> void:
+	ThrownSpear.ensure_sounds()
+	prewarm(throws)
+
+
+## Bakes the art for a throw table ahead of time (call it for any table
+## handed over later, as the chief does between waves).
+func prewarm(table: Array) -> void:
+	for spec: Dictionary in table:
+		var s := spec.duplicate()
+		if not s.has("style"):
+			s["style"] = style
+		ThrownSpear.prewarm_spec(s)
 
 
 ## Wakes the throwers up (the giants only start after the insult).
@@ -118,12 +138,14 @@ func crew_in_zone() -> bool:
 	return false
 
 
-## Host: throws one axe now (it leaves the hand `lead` seconds from now).
+## Host: throws one spear now (it leaves the hand `lead` seconds from now).
 func throw_spec(spec: Dictionary) -> void:
 	if not Net.is_host():
 		return
 	var s := spec.duplicate()
 	s.erase("wait")
+	if not s.has("style"):
+		s["style"] = style
 	s["t0"] = level.clock + lead
 	s["lead"] = lead
 	s["shadow"] = shadow
@@ -131,8 +153,6 @@ func throw_spec(spec: Dictionary) -> void:
 	_n += 1
 
 
-func _throw(_number: int, spec: Dictionary) -> void:
-	var axe := ThrownAxe.new(spec)
-	axe.level = level
-	level.add_child(axe)
-	winding.emit(axe)
+func _throw(number: int, spec: Dictionary) -> void:
+	var spear := ThrownSpear.spawn(level, spec, "%s/%d" % [str(level.id_of(self)), number])
+	winding.emit(spear)

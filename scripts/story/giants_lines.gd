@@ -3,6 +3,12 @@ class_name GiantsLines
 ## run: solo lines in the singular, crewmates' lines handed to someone
 ## present or dropped). Giants speak with {"npc": NAME}.
 ##
+## The giants throw spears: red-banded war spears to dodge or strike, and
+## long golden riding spears to hop on. They are the only folk who stand up
+## to the Old Squall (every autumn they see it off the mountain with a spear
+## in its belly), and the chief warns the crew that this year it has settled
+## over their lake.
+##
 ## {LOOK} in the chief's lines is the carving he is given ("BEAR", "OWL"...).
 
 const CHIEF := "CHIEF HALLDOR"
@@ -28,7 +34,7 @@ const INSULT := [
 	{"npc": GUNNAR, "text": "...RAGGED?"},
 	{"npc": GUNNAR, "solo": "DID THE LITTLE FELLA JUST CALL OUR CUTS RAGGED?",
 		"crew": "DID THE LITTLE FELLAS JUST CALL OUR CUTS RAGGED?"},
-	{"npc": GUNNAR, "text": "LADS! AXES!"},
+	{"npc": GUNNAR, "text": "LADS! SPEARS!"},
 	{"who": "hilde", "text": "BARNABY. RUN.", "else": "drop"},
 	{"only": "solo", "who": "barnaby", "text": "ME AND MY BIG MOUTH."},
 ]
@@ -37,9 +43,9 @@ const INSULT := [
 ## waves (not in the dialogue bar, so the arena stays in view).
 const TAUNTS := {
 	"open": {"solo": "SO YOU'RE THE ONE WITH OPINIONS ABOUT MY STUMPS!", "crew": "SO YOU'RE THE ONES WITH OPINIONS ABOUT MY STUMPS!"},
-	"wave1": "LET'S SEE HOW TIDY YOU DODGE!",
-	"wave2": "HO HO! QUICK FEET! FASTER, THEN!",
-	"wave3": "HOP ON, IF YOU DARE!",
+	"wave1": "WAR SPEARS! NOW, LET'S SEE HOW TIDY YOU DODGE!",
+	"wave2": "HO HO! QUICK FEET! LET'S TRY THEM FASTER!",
+	"wave3": "HERE'S A RIDING SPEAR! HOP ON, IF YOU DARE!",
 	"again": "AGAIN! I'M ENJOYING THIS!",
 }
 
@@ -47,7 +53,7 @@ const TAUNTS := {
 ## survived the journey.
 const LAUGH := [
 	{"npc": CHIEF, "text": "HAAA HA HA HA!"},
-	{"npc": CHIEF, "text": "NOBODY'S CROSSED MY THROWS IN A HUNDRED YEARS!"},
+	{"npc": CHIEF, "text": "NOBODY'S CROSSED MY THROWS IN A HUNDRED YEARS! NOT EVEN THE SQUALL!"},
 	{"who": "barnaby", "text": "NO HARD FEELINGS, CHIEF? ABOUT THE CUTS."},
 ]
 const OFFER := [
@@ -55,8 +61,8 @@ const OFFER := [
 		"crew": "WE CAME SOUTH TO TRADE OUR CARVINGS. HERE. THIS ONE'S FOR YOU."},
 ]
 const OFFER_NONE := [
-	{"who": "barnaby", "solo": "I CAME SOUTH TO TRADE MY CARVINGS, BUT THE RIVER TOOK EVERY ONE.",
-		"crew": "WE CAME SOUTH TO TRADE OUR CARVINGS, BUT THE RIVER TOOK EVERY ONE."},
+	{"who": "barnaby", "solo": "I CAME SOUTH TO TRADE MY CARVINGS, BUT THE SQUALL TOOK EVERY ONE.",
+		"crew": "WE CAME SOUTH TO TRADE OUR CARVINGS, BUT THE SQUALL TOOK EVERY ONE."},
 	{"who": "barnaby", "text": "HOLD STILL A MOMENT. I'LL MAKE YOU ONE."},
 ]
 
@@ -70,12 +76,18 @@ const ADMIRE := [
 		"crew": "FAIR TRADE, THEN. HAND ME THOSE AXES OF YOURS."},
 ]
 
-## After the whetstone (pauses), then he points the way.
+## After the whetstone (pauses), the chief's warning about the Old Squall,
+## then he points the way.
 const SEND_OFF := [
 	{"npc": CHIEF, "text": "THERE. SHARP ENOUGH TO SPLIT A SUNBEAM."},
 	{"who": "pip", "text": "IT'S SO SHINY...", "else": "drop"},
 	{"who": "hilde", "text": "AND IT REACHES FURTHER. FEEL THAT SWING.", "else": "barnaby"},
-	{"npc": CHIEF, "text": "YOUR LAKE'S OVER THE MOUNTAIN. TAKE THE OLD TUNNEL: IT COMES OUT RIGHT BY THE WATER."},
+	{"npc": CHIEF, "text": "NOW HEAR THIS. EVERY AUTUMN THE OLD SQUALL ROLLS OFF OUR MOUNTAIN, AND WE SEE IT OFF WITH A SPEAR IN ITS BELLY."},
+	{"npc": CHIEF, "text": "THIS YEAR IT SLIPPED BY US EARLY. NOW IT'S SAT DOWN OVER YOUR LAKE, AND IT WON'T BUDGE."},
+	{"who": "barnaby", "solo": "OVER MY LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!", "crew": "OVER OUR LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!"},
+	{"who": "hilde", "text": "THAT CLOUD WE SAW FROM THE FALLS. I KNEW IT.", "else": "drop"},
+	{"npc": CHIEF, "text": "THEN TAKE THE OLD TUNNEL UNDER THE MOUNTAIN. IT COMES OUT ON THE RIDGE ABOVE YOUR WATER."},
+	{"npc": CHIEF, "text": "AND IF IT THROWS THINGS AT YOU: STRIKE WHAT FLIES, STAND ON WHAT STICKS, AND CHOP IT WHERE IT STOOPS."},
 	{"who": "barnaby", "solo": "THANK YOU, CHIEF. AND SORRY ABOUT THE STUMPS.",
 		"crew": "THANK YOU, CHIEF. WE'LL TELL THEM BACK HOME HOW YOU THROW."},
 	{"npc": CHIEF, "text": "HA! OFF YOU GO, LITTLE ONES."},

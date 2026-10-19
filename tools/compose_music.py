@@ -9,7 +9,8 @@ Every loop grows from one theme, the canopy tune in F major (its two
 progressions and two melodies below). Each level re-arranges it: the storm
 sings it a diatonic third lower, which turns F major into D minor; the village
 plays it as folk triads; the waterfall climbs it in octaves; the dream drifts
-it through echoes; and the finale brings it home with everything at once.
+it through echoes; the squall, the boss, gallops through the storm's D minor;
+and the finale brings it home with everything at once.
 
 The loops are rendered once, offline, so the game spends zero CPU on music.
 Names and tempos must match Audio.TRACKS in scripts/autoload/audio.gd.
@@ -331,6 +332,16 @@ def whoosh(dur: float = 0.5) -> np.ndarray:
     n = int(dur * SR)
     t = np.arange(n) / SR
     x = colored_noise(n, 250.0, 2500.0) * np.sin(np.pi * t / dur) ** 3
+    return x / np.max(np.abs(x))
+
+
+def gale(dur: float) -> np.ndarray:
+    """A gale getting up: wind that swells and brightens, then stops dead on the downbeat."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rise = t / dur
+    x = colored_noise(n, 150.0, 1000.0) * (1.0 - rise) + colored_noise(n, 1000.0, 7000.0) * rise
+    x *= rise ** 2 * np.clip((dur - t) / 0.008, 0.0, 1.0)
     return x / np.max(np.abs(x))
 
 
@@ -1179,7 +1190,160 @@ def cave(song: Song) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------
-# Level 8, finale: the canopy theme in its fullest dress. Same key, tune and
+# Level 8, squall: the boss. The storm's D minor theme again, now at a run,
+# for the crew's fight with the Old Squall, a giant grumpy cloud squatting on
+# the ridge above the home lake. It brings its own thunder; the level brings
+# the rain and the wind, so there's no bed.
+# --------------------------------------------------------------------------
+SQUALL_HIT = ["Dm", "Dm", "Bb", "A7"]
+SQUALL_GRUMBLE = [[], STORM_CHASE[0], STORM_CHASE[2], STORM_CHASE[3]]  # the cloud mutters the chase figure
+SQUALL_HARMONY_B = shifted(STORM_MELODY_B[:7], -2) + shifted(STORM_MELODY_B[7:], -2, D_HARMONIC)
+SQUALL_COUNTER = shifted(COUNTER_A[:7], -2) + shifted(COUNTER_A[7:], -2, D_HARMONIC)  # COUNTER_A, in D minor
+SQUALL_PUNCH = (0.004, 0.06, 0.18, 0.55)  # a square lead that bites, then settles
+SQUALL_BASS = {  # steps above the root, one per eighth
+    "hit": (0, 0, 0, 0, 0, 0, 12, 12),
+    "verse": (0, 0, 12, 0, 0, 0, 12, 0),
+    "chorus": (0, 0, 12, 0, 0, 12, 0, 12),
+    "break": (0, 0, 0, 0, 0, 0, 12, 12),
+    "climax": (0, 12) * 4,
+}
+SQUALL_ARPS = {
+    "hit": (0, 2, 1, 2) * 4,
+    "verse": (0, 1, 2, 1, 3, 2, 1, 2) * 2,
+    "chorus": (0, 1, 2, 3, 4, 3, 2, 1) * 2,
+    "break": (0, 2, 1, 2) * 4,
+    "climax": (0, 2, 1, 3, 2, 4, 3, 1) * 2,
+}
+SQUALL_BEATS = {
+    "war": {"kick": "x.......x.......", "low": "x..x..x.x..x..x."},
+    "war2": {"kick": "x.......x.......", "low": "x..x..x.x..x..x.", "mid": "....x.......x...", "hat": "..x...x...x...x."},
+    "gallop": {"kick": "x.xx....x.xx....", "snare": "....x.......x...", "hat": "xoxoxoxoxoxoxoxo"},
+    "drive": {"kick": "x.....x.x.....x.", "snare": "....x.......x...", "hat": "xoxoxoxoxoxoxoxo", "open": "..x...x...x...x."},
+    "charge": {"kick": "x.xx..x.x.xx..x.", "snare": "....x..o....x.o.", "hat": "xoxoxoxoxoxoxoxo", "open": "..x...x...x...x."},
+    "stalk": {"kick": "x.........x.....", "hat": "..x...x...x...x.", "low": "x.......x......."},
+    "stalk2": {"kick": "x.........x.....", "hat": "..x...x...x...x.", "low": "x..x..x.x..x..x."},
+    "build": {"kick": "x...x...x...x...", "hat": "xoxoxoxoxoxoxoxo", "low": "x...x...x...x...", "mid": "..x...x...x...x."},
+    "roll": {"kick": "x...x...x...x..."},                                       # plus a snare roll
+    "fill": {"kick": "x.......x.......", "snare": "....x...xoxoxxxx", "hat": "x.x.x.x........."},
+    "turn": {"kick": "x.xx....x.......", "snare": "....x...........", "hat": "x.x.x.x........."},  # plus a tom run
+}
+SQUALL_DRUMS = {  # the groove each bar plays
+    "hit": ["war", "war", "war2", "turn"],
+    "verse": ["gallop"] * 7 + ["fill"],
+    "chorus": ["drive"] * 7 + ["fill"],
+    "break": ["stalk", "stalk2", "build", "roll"],
+    "climax": ["charge"] * 7 + ["turn"],
+}
+SQUALL_THUNDER = {("hit", 0), ("chorus", 0), ("break", 0), ("climax", 0), ("climax", 4)}  # bars that open on a thunderclap
+SQUALL_CRASH = {("hit", 0), ("verse", 0), ("chorus", 0), ("climax", 0), ("climax", 4)}
+SQUALL_TOMS = (196.0, 165.0, 131.0, 98.0)
+
+
+def squall(song: Song) -> np.ndarray:
+    """Level 8: the boss, a giant grumpy storm cloud on the ridge above home. Driving and urgent, never mean."""
+    form = [  # 32 bars: the hit, the theme, the B tune in thirds, a breakdown, the theme again at full tilt
+        ("hit", SQUALL_HIT, SQUALL_GRUMBLE),
+        ("verse", STORM_A, STORM_MELODY_A),
+        ("chorus", STORM_B, STORM_MELODY_B),
+        ("break", STORM_RUN, STORM_CHASE),
+        ("climax", STORM_A, STORM_MELODY_A),
+    ]
+    kit = {
+        "kick": (lambda: kick(0.22, low=52.0, sweep_hz=130.0, bend=34.0, decay=13.0), 0.5),
+        "snare": (lambda: snare(0.2, tone=205.0, snap=4400.0), 0.26),
+        "hat": (hat, 0.045),
+        "open": (lambda: hat(0.12, 24.0), 0.04),
+        "low": (lambda: tom(98.0), 0.3),
+        "mid": (lambda: tom(131.0), 0.24),
+    }
+    bar = 0
+    for part, chords, tune in form:
+        for i, name in enumerate(chords):
+            notes, root = CHORDS[name]
+            b0 = bar * BAR_BEATS
+
+            # Bass: a held D while the storm gathers, then driving eighths that kick up the octave.
+            if (part == "hit" and i < 3) or (part == "break" and i < 2):
+                song.note("bass", b0, 4, root, 0.4, kind="tri", env=(0.004, 0.3, 0.0, 1.0))
+            else:
+                for k, step in enumerate(SQUALL_BASS[part]):
+                    song.note("bass", b0 + k * 0.5, 0.5, root + step, 0.4, kind="tri", gate=0.8)
+
+            # Under it all: a low buzzing drone at first, then a dark pad.
+            if part == "hit":
+                for m in (notes[0], notes[2]):
+                    song.note("drone", b0, BAR_BEATS, m - 24, 0.03, duty=0.125, env=(0.3, 0.3, 0.0, 1.0))
+            else:
+                pad_chord(song, "pad", b0, notes, 0.022)
+
+            # Arp: tense sixteenths on a thin 12.5% pulse, creeping up through the breakdown.
+            if part != "hit" or i >= 2:
+                gain = {"hit": 0.035, "verse": 0.055, "chorus": 0.06, "break": 0.04 + 0.01 * i}.get(part, 0.07)
+                arpeggiate(song, "arp", b0, notes, SQUALL_ARPS[part], 0.25, gain, duty=0.125)
+
+            # Tunes.
+            if part == "hit":  # the cloud grumbling, low and staccato
+                sing(song, "grumble", b0, tune[i], 0.1, shift=-12, duty=0.25, gate=0.65, vibrato=0.0)
+            elif part == "verse":  # the theme on a punchy square; the counter-line joins halfway
+                sing(song, "lead", b0, tune[i], 0.11, gate=0.85, env=SQUALL_PUNCH)
+                if i >= 4:
+                    sing(song, "counter", b0, SQUALL_COUNTER[i], 0.07, shift=12, duty=0.25, vibrato=0.01,
+                         env=(0.03, 0.12, 0.6, 0.7))
+            elif part == "chorus":  # up an octave and in thirds, over off-beat stabs
+                sing(song, "lead", b0, tune[i], 0.1, shift=12, duty=0.25)
+                sing(song, "harmony", b0, SQUALL_HARMONY_B[i], 0.065, shift=12, duty=0.125)
+                sing(song, "lead", b0, tune[i], 0.075, gate=0.85, env=SQUALL_PUNCH)
+                for beat in (0.5, 1.5, 2.5, 3.5):
+                    strum(song, "stab", b0 + beat, notes[:3], 0.25, 0.03, spread=0.0)
+            elif part == "break":  # the chase figure down the cadence, doubled up high as it builds
+                sing(song, "lead", b0, tune[i], 0.09 + 0.01 * i, duty=0.25)
+                if i >= 2:
+                    sing(song, "lead", b0, tune[i], 0.05, shift=12, duty=0.125)
+            else:  # climax: high, low and in thirds, over galloping power chords
+                sing(song, "lead", b0, tune[i], 0.11, shift=12, duty=0.125)
+                sing(song, "lead", b0, tune[i], 0.1, gate=0.85, env=SQUALL_PUNCH)
+                sing(song, "harmony", b0, STORM_HARMONY[i], 0.065, shift=12, duty=0.25)
+                for beat in range(BAR_BEATS):
+                    for off, length, gain in ((0.0, 0.5, 0.045), (0.5, 0.25, 0.034), (0.75, 0.25, 0.034)):
+                        for m in (notes[0], notes[2]):
+                            song.note("chug", b0 + beat + off, length, m - 12, gain, duty=0.25, env=STAB, gate=0.8)
+
+            # Drums, thunder, cymbals, wind.
+            beat = SQUALL_DRUMS[part][i]
+            groove(song, b0, SQUALL_BEATS[beat], kit)
+            if beat == "turn":  # a tom run down into the next downbeat (the last bar's runs back to the top)
+                for k in range(8):
+                    song.hit("drums", b0 + 2 + k * 0.25, tom(SQUALL_TOMS[k // 2]), 0.3)
+            elif beat == "roll":  # a snare roll swelling into the climax
+                for k in range(16):
+                    song.hit("drums", b0 + k * 0.25, snare(0.12, tone=205.0, snap=4400.0), 0.05 + 0.17 * k / 15)
+            if part == "break" and i == 2:  # the gale gets up for two bars and stops dead on the climax
+                song.hit("wind", b0, gale(2 * BAR_BEATS * song.beat), 0.5)
+            if (part, i) in SQUALL_THUNDER:
+                song.hit("fx", b0, thunder(), 0.5)
+            if (part, i) in SQUALL_CRASH:
+                song.hit("drums", b0, crash(), 0.065)
+            bar += 1
+
+    return mixdown(song, {
+        "drone": {"cut": 900},
+        "pad": {"cut": 1000, "room": True},
+        "arp": {"cut": 2800, "room": True},
+        "stab": {"cut": 2200, "room": True},
+        "chug": {"cut": 1800},
+        "grumble": {"cut": 1600, "room": True},
+        "counter": {"cut": 1900, "room": True},
+        "harmony": {"cut": 3000, "room": True},
+        "lead": {"cut": 3600, "echo": (0.75, (0.25, 0.1))},
+        "bass": {"cut": 1800},
+        "drums": {"cut": 7000, "squash": 1.8},
+        "fx": {"cut": 3200, "squash": 1.5},
+        "wind": {"cut": 5000},
+    })
+
+
+# --------------------------------------------------------------------------
+# Level 9, finale: the canopy theme in its fullest dress. Same key, tune and
 # tempo, plus a counter-melody, harmonies, bells and a warmer band.
 # --------------------------------------------------------------------------
 FINALE_COUNTER_B = [  # a fiddle under MELODY_B, moving where the tune holds still
@@ -1195,7 +1359,7 @@ FINALE_COUNTER_B = [  # a fiddle under MELODY_B, moving where the tune holds sti
 
 
 def finale(song: Song) -> np.ndarray:
-    """Level 8: the last day home, from sunny forest to dusk at the cabin. Triumphant, still cozy."""
+    """Level 9: the last day home, from sunny forest to dusk at the cabin. Triumphant, still cozy."""
     form = [  # 32 bars: A B A B, the second pair up an octave
         ("A", PROG_A, MELODY_A, COUNTER_A),
         ("B", PROG_B, MELODY_B, FINALE_COUNTER_B),
@@ -1287,6 +1451,7 @@ SONGS = {
     "dream": Loop(dream, 90.0, 32, rate=48000, seed=5),
     "giants": Loop(giants, 100.0, 32, seed=6),
     "cave": Loop(cave, 70.0, 24, seed=7),
+    "squall": Loop(squall, 138.0, 32, seed=9),
     "finale": Loop(finale, 76.0, 32, swing=0.085, seed=8),
 }
 

@@ -8,7 +8,8 @@ extends Node2D
 ## It is "choppable" like a falling coconut, but it is claimed from the
 ## host: the first swing wins, the host stamps the flash with its clock and
 ## tells everyone, so every screen lights up together. The host frees the
-## claim again once the crystal has recharged.
+## claim again once the crystal has recharged. Its flash wakes the glow-worms
+## on the rock around it like a great crystal's ("cave_waker").
 
 const FLASH := 0.5
 const DIM := 4.0
@@ -41,6 +42,7 @@ func _init(seed_value := 0) -> void:
 func _ready() -> void:
 	add_to_group("choppable")
 	add_to_group("cave_shard")
+	add_to_group("cave_waker")
 	var baked := _bake()
 	_rock = Sprite2D.new()
 	_rock.texture = baked[0]
@@ -138,6 +140,18 @@ func _update() -> void:
 	glow = maxf(glow, b)
 	_crystal.modulate = Color(glow, glow, glow)
 	_halo.modulate.a = maxf(b, 0.5 if is_ready() else 0.0)
+
+
+func wake_point() -> Vector2:
+	return global_position
+
+
+func wake_reach() -> float:
+	return CaveLight.FLASH_RADIUS * 0.92
+
+
+func wake_level() -> float:
+	return CaveLight.wake(since(), FLASH) if flashed_at >= 0.0 else 0.0
 
 
 ## Quieter the further it is from this machine's lumberjack.

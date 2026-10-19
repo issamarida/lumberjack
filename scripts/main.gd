@@ -6,6 +6,8 @@ extends Node2D
 ##   -10  backdrop shader (each level's sky and parallax scenery)
 ##     0  world (the level, the crew, falling things, particles, ferns)
 ##     5  god rays (additive)
+##     7  the film grade (FilmGrade: colour, vignette, grain), over everything
+##        drawn so far and under all text
 ##     8  cutscenes and dialogue
 ##    10  HUD and menus
 ##
@@ -37,6 +39,7 @@ var overlay: Overlay
 var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
 var _rays_rect: ColorRect
+var _grade: FilmGrade
 var _ambient: Node2D
 var _fireflies: CPUParticles2D
 var _tint: CanvasModulate
@@ -61,6 +64,13 @@ var _title_crew := false
 
 
 func _ready() -> void:
+	# Network diagnostics from the command line (-- --net-check, or the probe
+	# it starts): no world, just the check, then quit with its exit code.
+	if NetCheck.from_command_line(self):
+		set_process(false)
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		return
 	_backdrop = _fullscreen_layer(-10, BACKDROP).material as ShaderMaterial
 	_crew_root = Node2D.new()
 	_crew_root.name = "Crew"
@@ -78,6 +88,11 @@ func _ready() -> void:
 
 	_rays_rect = _fullscreen_layer(5, GOD_RAYS)
 	_rays = _rays_rect.material as ShaderMaterial
+	var film := CanvasLayer.new()
+	film.layer = 7
+	add_child(film)
+	_grade = FilmGrade.new()
+	film.add_child(_grade)
 
 	_ui = CanvasLayer.new()
 	_ui.layer = 10
@@ -90,6 +105,7 @@ func _ready() -> void:
 	add_child(DialogueBox.new())
 
 	overlay.solo_requested.connect(_on_solo_requested)
+	overlay.chapter_requested.connect(_on_chapter_requested)
 	overlay.start_requested.connect(_host_start)
 	overlay.resume_requested.connect(_resume)
 	overlay.title_requested.connect(_back_to_title)
@@ -126,6 +142,7 @@ func _process(delta: float) -> void:
 		_foreground.follow(top_left.x)
 	_progress = def.progress(top_left)
 	_tint.color = def.sky(_backdrop, _rays, _progress, top_left)
+	_grade.set_grade(def.grade, def.grade_mix)
 	var flies := def.fireflies(_progress)
 	_fireflies.modulate.a = flies
 	_fireflies.emitting = Settings.leaves and flies > 0.05
@@ -152,6 +169,16 @@ func _on_solo_requested(fresh: bool) -> void:
 	_host_start(fresh)
 
 
+## Solo: replay one level of the road, and on from there (the campaign
+## save is left alone).
+func _on_chapter_requested(n: int) -> void:
+	Net.leave("")
+	Run.start_chapter(n)
+	Net.admit_waiting()
+	Net.set_in_run(true)
+	_host_load(n, "")
+
+
 ## Host (or solo): begin the run, from Level 1 or the saved level.
 func _host_start(fresh: bool) -> void:
 	if not Net.is_host():
@@ -175,6 +202,7 @@ func _host_load(n: int, story: String) -> void:
 	var opening := story if story != "" else Campaign.make(n).opening
 	_opening_done = opening == ""
 	Run.level = n
+	Run.note_reached(n)
 	Net.broadcast("load", [n, _serial, Run.snapshot(), opening])
 
 
@@ -312,6 +340,7 @@ func _build_level(n: int) -> void:
 		add_child(_foreground)
 	_backdrop.shader = def.backdrop
 	_reset_backdrop_params()
+	_grade.snap()
 	_set_ambient()
 	_apply_settings()
 	Audio.play_music(def.music)
@@ -391,6 +420,10 @@ func _title_world() -> void:
 	_title_crew = true
 	_wire_player(j)
 	_snap_camera()
+	# The menu sits over the first sign; the title keeps the scenery clear.
+	for child in level.get_children():
+		if child is Signpost:
+			(child as Signpost).visible = false
 
 
 func _crew_index() -> int:
@@ -479,6 +512,8 @@ func _on_mango(jack: int) -> void:
 
 
 func _on_peer_gone(peer: int, _jack: int) -> void:
+	# Host: whoever left can no longer hold up a level that is loading.
+	_maybe_go()
 	var j: Lumberjack = crew.get(peer)
 	if j == null:
 		return

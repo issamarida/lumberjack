@@ -19,9 +19,10 @@ var _cross := {}
 var _t := 0.0
 var _blink := 3.0
 var _steam := 0.0
-## Throwing for a GiantThrower: the axe it is winding up, and its art.
-var _throw: ThrownAxe
-var _windup := {}
+## Throwing for a GiantThrower: the spear it is winding up, and its art
+## (the wind-up holds the very kind of spear about to fly).
+var _throw: ThrownSpear
+var _windups := {}
 var _release := {}
 
 
@@ -38,12 +39,17 @@ func _ready() -> void:
 	_blink = randf_range(1.0, 4.0)
 
 
-## Wind up and throw whenever `thrower` does: the axe drawn back over the
+## Wind up and throw whenever `thrower` does: the spear drawn back over the
 ## head for the throw's lead-in, then the arm flung out as it flies. Pair it
 ## with a thrower made with "shadow": false.
 func throw_with(thrower: GiantThrower) -> void:
-	GiantArt.prefetch.call_deferred(["folk/%s/windup" % style, "folk/%s/wave" % style])
-	thrower.winding.connect(func(axe: ThrownAxe) -> void: _throw = axe)
+	var keys := ["folk/%s/wave" % style]
+	for spec: Dictionary in thrower.throws:
+		var key := "folk/%s/%s" % [style, GiantArt.windup_pose(str(spec.get("kind", "war")))]
+		if not keys.has(key):
+			keys.push_front(key)
+	GiantArt.prefetch.call_deferred(keys)
+	thrower.winding.connect(func(spear: ThrownSpear) -> void: _throw = spear)
 
 
 ## The insult lands: brows down, fists up, steam.
@@ -57,9 +63,14 @@ func _process(delta: float) -> void:
 		_calm = GiantArt.peek("folk/%s/%s" % [style, pose])
 	if _cross.is_empty() and angry:
 		_cross = GiantArt.peek("folk/%s/angry" % style)
-	if _throw and _windup.is_empty():
-		_windup = GiantArt.peek("folk/%s/windup" % style)
-		_release = GiantArt.peek("folk/%s/wave" % style)
+	if _throw and is_instance_valid(_throw):
+		var key := GiantArt.windup_pose(_throw.kind)
+		if not _windups.has(key):
+			var d := GiantArt.peek("folk/%s/%s" % [style, key])
+			if not d.is_empty():
+				_windups[key] = d
+		if _release.is_empty():
+			_release = GiantArt.peek("folk/%s/wave" % style)
 	_t += delta
 	_blink -= delta
 	if _blink < -0.13:
@@ -76,11 +87,12 @@ func _process(delta: float) -> void:
 
 
 func _current() -> Dictionary:
-	if _throw and is_instance_valid(_throw) and not _windup.is_empty() and _throw.level:
+	if _throw and is_instance_valid(_throw) and _throw.level:
+		var windup: Dictionary = _windups.get(GiantArt.windup_pose(_throw.kind), {})
 		var now := _throw.level.clock
-		if now >= _throw.t0 - _throw.lead and now < _throw.t0:
-			return _windup
-		if now >= _throw.t0 and now < _throw.t0 + 0.45:
+		if now >= _throw.t0 - _throw.lead and now < _throw.t0 and not windup.is_empty():
+			return windup
+		if now >= _throw.t0 and now < _throw.t0 + 0.45 and not _release.is_empty():
 			return _release
 	return _cross if angry and not _cross.is_empty() else _calm
 

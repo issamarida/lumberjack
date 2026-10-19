@@ -1,8 +1,9 @@
 class_name LevelHome
 extends LevelDef
-## Level 8: Sunny Forest, and home. The final exam, in the same golden
-## jungle the journey began in. The crew steps out of the old tunnel into a
-## warm afternoon and the day runs out as they travel: golden light, a
+## Level 9: Sunny Forest, and home. The final exam, in the same golden
+## jungle the journey began in. The crew comes down the last of the path off
+## Stormcrag (Level 8), the Squall rained out behind them, into a warm
+## afternoon, and the day runs out as they travel: golden light, a
 ## blazing sunset among the coconut palms, violet dusk with fireflies by the
 ## lake, and the homestead at the end of the path.
 ##
@@ -16,7 +17,7 @@ extends LevelDef
 ##   sunlit leaves that come and go on the beat (Level 5's rhythm platforms):
 ##   a pair, a staircase that ends in a boost, a wave to ride;
 ##   and Gunnar, the giant Barnaby once insulted (Level 6), standing in the
-##   trees and throwing riding axes over the widest chasm to see them across.
+##   trees and throwing riding spears over the widest chasm to see them across.
 ## Lanterns come about once a screen, so the difficulty is in the doing, and
 ## everything a crossing needs is there for each lumberjack in the run.
 ## The last stretch is the original game's homestead, unchanged: the HOME
@@ -31,8 +32,8 @@ extends LevelDef
 ## The route is built from SECTIONS, each laid out from its own x = 0 and
 ## placed end to end (like Level 7), so one can be tuned without the others.
 ##
-## Level 8 LAYOUT kinds (on top of LevelDef's):
-##   ["cavemouth", x, y]          the tunnel the crew walks out of
+## Level 9 LAYOUT kinds (on top of LevelDef's):
+##   ["trailfoot", x, y]          the foot of the path down from Stormcrag
 ##   ["cocos", x, y, {opts}]       a palm leaning over a gap with coconuts for a
 ##                                 chop chain hanging at (x, y) (CoconutDropper
 ##                                 opts; "lean": -1/1)
@@ -40,8 +41,8 @@ extends LevelDef
 ##                                 (RhythmPlatform, style "sun")
 ##   ["gunnar", x, y]              the friendly giant, origin at his feet
 ##   ["frontwood", x, 0, w]        a forest trunk standing in front of him
-##   ["throws", x0, x1]            his riding axes over the chasm (THROWS)
-##   ["bigtrunk", x, y, w]         the great tree his axes bite into
+##   ["throws", x0, x1]            his riding spears over the chasm (THROWS)
+##   ["bigtrunk", x, y, w]         the great tree his spears bite into
 
 ## One beat of the soundtrack (76 BPM): the leaves turn on its quarter notes.
 const BPM := 76.0
@@ -56,10 +57,10 @@ const MUSIC_SLACK := 0.06
 
 # --- sections ---------------------------------------------------------------------
 
-## 1. Out of the tunnel into the afternoon. A gentle start, and a mushroom
+## 1. Down off the crag into the afternoon. A gentle start, and a mushroom
 ##    up to the ridge.
 const MOUTH := [
-	["cavemouth", 0, 112],
+	["trailfoot", 0, 112],
 	["ledge", 0, 112, 232],
 	["lantern", 100, 112, true],
 	["mango", 168, 92],
@@ -164,10 +165,11 @@ const LEAVES := [
 	["mango", 716, 22],
 ]
 
-## 6. The widest chasm. Gunnar waits in the trees and throws riding axes
-##    across to the great tree on the far side: drop onto the handle as it
-##    flies out from under the ledge, ride, and hop off before he hauls it
-##    back. A coconut halfway over lifts the bold to a carving.
+## 6. The widest chasm. Gunnar waits in the trees and throws riding spears
+##    across to the great tree on the far side: drop onto the shaft as it
+##    flies out from under the ledge, ride its gentle arc, and hop off before
+##    he hauls it back. A coconut over the top of the arc lifts the bold to
+##    a carving.
 const GIANT := [
 	["gunnar", 96, 196],
 	["frontwood", 24, 0, 22],
@@ -222,19 +224,22 @@ const SECTIONS := [
 	["home", 440, HOME, 0],
 ]
 
-## Gunnar's throws: riding axes from his hand, out from under the near ledge,
-## over the chasm and into the great tree; then hauled back on the rope.
+## Gunnar's throws: riding spears from his hand, out from under the near
+## ledge, over the chasm on a gentle arc and into the great tree; then hauled
+## back on the rope. (Heights are the section's own, lifted with it.)
 const THROWS := {"shadow": false, "start": 2.4, "lead": 1.0, "throws": [
-	{"kind": "ride", "y": 96, "from": 168, "to": 470, "speed": 84, "back": 140, "stick": 2.2, "wait": 4.6},
+	{"kind": "ride", "y": 96, "y_to": 96, "from": 168, "to": 470, "arc": 12, "speed": 84, "back": 140, "stick": 2.2, "wait": 4.6},
 ]}
 
 # --- what is said (Story specs) ----------------------------------------------------
 
 const GUNNAR := "GUNNAR"
 const LINES := {
+	# Out into their own woods, the Old Squall rained out behind them.
 	"out": [
 		{"only": "solo", "who": "barnaby", "text": "SUNSHINE! AND THESE ARE MY OWN WOODS. I'D KNOW THEM ANYWHERE."},
 		{"only": "crew", "who": "barnaby", "text": "SUNSHINE! AND THESE ARE OUR OWN WOODS. HOME'S JUST THROUGH THEM."},
+		{"who": "otto", "text": "THE WHOLE WOOD SMELLS OF RAIN AND RESIN.", "else": "drop"},
 		{"who": "hilde", "text": "MIND THE COCONUTS. SOME THINGS NEVER CHANGE.", "else": "drop"},
 	],
 	"sunset": [
@@ -245,9 +250,9 @@ const LINES := {
 		{"npc": GUNNAR, "solo": "OI! LITTLE FELLA! UP HERE!", "crew": "OI! LITTLE FELLAS! UP HERE!"},
 		{"who": "barnaby", "text": "GUNNAR? WHAT ARE YOU DOING THIS SIDE OF THE MOUNTAIN?"},
 		{"npc": GUNNAR, "text": "CHIEF SENT ME ROUND THE LONG WAY. SAID THERE'S A GAP HERE NO LITTLE LEGS COULD JUMP."},
-		{"npc": GUNNAR, "solo": "NO HARD FEELINGS ABOUT THE CUTS. HOP ON, AND I'LL THROW YOU HOME!",
-			"crew": "NO HARD FEELINGS ABOUT THE CUTS. HOP ON, ALL OF YOU, AND I'LL THROW YOU HOME!"},
-		{"who": "pip", "text": "WE'RE RIDING AN AXE. AGAIN.", "else": "drop"},
+		{"npc": GUNNAR, "text": "SAW THE OLD SQUALL GO OUT LIKE A CANDLE FROM UP TOP. NICE ARM!"},
+		{"npc": GUNNAR, "text": "NO HARD FEELINGS. HOP ON MY RIDING SPEAR, AND I'LL THROW YOU HOME!"},
+		{"who": "pip", "text": "WE'RE RIDING A SPEAR. AGAIN!", "else": "drop"},
 	],
 	"across": [
 		{"npc": GUNNAR, "text": "GO ON HOME, THEN! AND KEEP YOUR CUTS TIDY!"},
@@ -255,6 +260,7 @@ const LINES := {
 	],
 	"lake": [
 		{"who": "barnaby", "text": "THERE'S THE LAKE!"},
+		{"who": "hilde", "text": "AND NOT A CLOUD OVER IT.", "else": "drop"},
 		{"who": "pip", "text": "I CAN SEE THE CABIN LAMP FROM HERE!", "else": "drop"},
 	],
 	"home": [
@@ -280,13 +286,14 @@ var _music_shift := 0.0
 
 
 func _init() -> void:
-	number = 8
+	number = 9
 	title = "SUNNY FOREST"
 	subtitle = "AFTERNOON TO DUSK"
 	start = Vector2(12, 132)
 	top = -110.0
 	bottom = 200.0
 	music = "canopy"
+	grade = ["golden", "sunset", "dusk"]
 	layout = []
 	var x := 0
 	for section: Array in SECTIONS:
@@ -304,7 +311,7 @@ func _init() -> void:
 	width = x
 
 
-## The crew queue up inside the tunnel, a step apart.
+## The crew come down off the rocks one behind another, a step apart.
 func start_offset(i: int) -> Vector2:
 	return Vector2(i * 11, 0)
 
@@ -312,8 +319,8 @@ func start_offset(i: int) -> Vector2:
 func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 	var s := int(at.x) * 7 + int(at.y)
 	match kind:
-		"cavemouth":
-			return CaveExit.new(s)
+		"trailfoot":
+			return TrailFoot.new(s)
 		"cocos":
 			var opts: Dictionary = e[3] if e.size() > 3 else {}
 			var crown := at - Vector2(0, CoconutPalm.HANG_Y)
@@ -346,7 +353,9 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			for t: Dictionary in opts["throws"]:
 				for key: String in ["from", "to"]:
 					t[key] = float(t[key]) + float(spans["giant"].x)
-				t["y"] = float(t["y"]) + float(lifts["giant"])
+				for key: String in ["y", "y_to"]:
+					if t.has(key):
+						t[key] = float(t[key]) + float(lifts["giant"])
 			_thrower = GiantThrower.new(opts)
 			_thrower.level = level
 			return _thrower
@@ -357,16 +366,15 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 
 func build(level: Level) -> void:
 	RhythmPlatform.ensure_sounds()
-	# The riding axes' thuds, ropes and whooshes come from the giants' kit.
-	if not Audio.has_sfx("axe_ride"):
-		LevelGiants.register_sounds()
-	GiantArt.prefetch.call_deferred(["folk/gunnar/wave", "folk/gunnar/windup", "folk/gunnar/idle"])
+	# The riding spears' thuds, ropes and whooshes come from the giants' kit.
+	LevelGiants.register_sounds()
+	GiantArt.prefetch.call_deferred(["folk/gunnar/wave", "folk/gunnar/windupride", "folk/gunnar/idle"])
 	if gunnar and _thrower:
 		gunnar.throw_with(_thrower)
 
 
-## The crew come out of the tunnel one after another, blinking in the light.
-## Control is theirs once the last is out; Barnaby says where they are.
+## The crew step down off the last rocks one after another into the sun.
+## Control is theirs once the last is down; Barnaby says where they are.
 func begin(level: Level) -> float:
 	_said.clear()
 	_music_stage = 0
@@ -385,7 +393,7 @@ func begin(level: Level) -> float:
 	var tw := me.create_tween()
 	tw.tween_interval(0.3 + order * 0.45)
 	tw.tween_callback(func() -> void:
-		if me.global_position.x < CaveExit.MOUTH:
+		if me.global_position.x < TrailFoot.FOOT:
 			me.auto_walk_to = 72.0 + (crew.size() - 1 - order) * 14.0)
 	tw.tween_interval(1.3)
 	tw.tween_callback(func() -> void:
@@ -463,7 +471,8 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view:
 	var canopy := 1.0 - 0.85 * smoothstep(shore - 200.0, shore + 220.0, cx)
 	var lake := smoothstep(shore - 160.0, shore + 280.0, cx)
 	Daylight.apply(backdrop_mat, rays_mat, tod, canopy, lake)
-	rays_mat.set_shader_parameter("strength", lerpf(0.44, 0.34, smoothstep(0.55, 1.0, tod)))
+	grade_mix = tod
+	rays_mat.set_shader_parameter("strength", lerpf(0.56, 0.42, smoothstep(0.55, 1.0, tod)))
 	return Daylight.tint_at(tod)
 
 

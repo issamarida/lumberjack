@@ -2,25 +2,31 @@ class_name CaveForeground
 extends Node2D
 ## Right up against the "lens", scrolling faster than the world: black
 ## mounds of rock along the bottom edge and hanging rock along the top, with
-## big blue crystals growing out of them that glow with every flash. Down in
-## the deep the crystals are dead grey; by the cave mouth they give way to
-## roots and ferns. Pure depth candy, kept to the edges of the screen.
+## big blue crystals growing out of them that glow with every flash. In the
+## bell hall they are amethyst and ring along with the bells; down in the
+## deep they are dead grey; by the cave mouth they give way to roots and
+## ferns. Pure depth candy, kept to the edges of the screen.
 ##
-## It follows the camera itself (it belongs to the level, not to Main).
+## It follows the camera itself (it belongs to the level, not to Main), and
+## judders a pixel while the rock shivers with thunder (if shake is on).
 
 const PARALLAX := 0.35
 const ROCK := Color("06070c")
 const LEAFY := Color("0d120b")
 
 var lights: CaveLights
+var thunder: CaveThunder
 var width := 4000
-## [x from, x to] of the dead-crystal stretch, and where the cave mouth starts.
+## [x from, x to] of the dead-crystal stretch and of the amethyst geode, and
+## where the cave mouth starts.
 var deep := Vector2(-1, -1)
+var geode := Vector2(-1, -1)
 var mouth_from := INF
-var _items: Array = []   # [fg x, y (screen), silhouette, crystal or null, top?]
+var _items: Array = []   # [fg x, y (screen), silhouette, crystal or null, amethyst?]
 var _shadow: Node2D
 var _glass: Node2D
 var _left := 0.0
+var _bell := 0.0
 
 
 func _ready() -> void:
@@ -50,12 +56,17 @@ func _process(_delta: float) -> void:
 	if cam == null:
 		return
 	var top_left := (cam.get_screen_center_position() - Vector2(160, 90)).round()
-	position = top_left
+	var jolt := Vector2.ZERO
+	if thunder and thunder.shiver > 0.0 and Settings.shake:
+		jolt = Vector2(1 if int(Time.get_ticks_msec() / 45) % 2 == 0 else -1, 0) * ceilf(thunder.shiver)
+	position = top_left + jolt
 	_left = top_left.x
 	var f := lights.flash if lights else 0.0
 	var c := lights.charge if lights else 0.0
-	var b := maxf(f, 0.3 + c * 0.2)
+	var bolt := thunder.flash if thunder else 0.0
+	var b := maxf(maxf(f, bolt), 0.3 + c * 0.2)
 	_glass.modulate = Color(b, b, b)
+	_bell = lights.bell if lights else 0.0
 	_shadow.queue_redraw()
 	_glass.queue_redraw()
 
@@ -67,8 +78,9 @@ func _fg_x(world_x: float) -> float:
 
 
 func _add(rng: RandomNumberGenerator, world_x: float, top: bool) -> void:
-	var leafy := world_x > mouth_from + 120.0
+	var leafy := world_x > mouth_from + 120.0 and not top
 	var dead := world_x > deep.x and world_x < deep.y
+	var amethyst := world_x > geode.x and world_x < geode.y
 	var w := rng.randi_range(70, 130)
 	var h := rng.randi_range(28, 52) if not top else rng.randi_range(30, 60)
 	var shape := Image.create_empty(w, h + 40, false, Image.FORMAT_RGBA8)
@@ -93,7 +105,7 @@ func _add(rng: RandomNumberGenerator, world_x: float, top: bool) -> void:
 				for k in range(-int(lerpf(3.0, 0.0, t)), int(lerpf(3.0, 0.0, t)) + 1):
 					Branch.put(shape, int(p.x + k), int(p.y), ink)
 	else:
-		var shades: Array = CaveArt.HUSK if dead else CaveArt.CRYSTAL
+		var shades: Array = CaveArt.HUSK if dead else (CaveArt.AMETHYST if amethyst else CaveArt.CRYSTAL)
 		for k in rng.randi_range(1, 2):
 			var foot := Vector2(rng.randi_range(w / 4, w * 3 / 4), base - h * 0.55)
 			CaveArt.cluster(glass, foot, rng.randf_range(0.9, 1.5), rng, shades, dead)
@@ -103,7 +115,7 @@ func _add(rng: RandomNumberGenerator, world_x: float, top: bool) -> void:
 		img.flip_y()
 		crystal.flip_y()
 	var y := -6.0 if top else 186.0 - base
-	_items.append([_fg_x(world_x) - w / 2.0, y, ImageTexture.create_from_image(img), null if leafy else ImageTexture.create_from_image(crystal)])
+	_items.append([_fg_x(world_x) - w / 2.0, y, ImageTexture.create_from_image(img), null if leafy else ImageTexture.create_from_image(crystal), amethyst])
 
 
 func _draw_items(glass: bool) -> void:
@@ -115,4 +127,6 @@ func _draw_items(glass: bool) -> void:
 			continue
 		var tex: Texture2D = item[3] if glass else item[2]
 		if tex:
-			node.draw_texture(tex, Vector2(sx, item[1]))
+			# Amethyst rings along with the bells.
+			var lift := maxf(_bell / maxf(_glass.modulate.r, 0.3), 1.0) if glass and item[4] else 1.0
+			node.draw_texture(tex, Vector2(sx, item[1]), Color(lift, lift, lift))

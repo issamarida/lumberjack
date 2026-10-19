@@ -7,6 +7,9 @@ class_name CaveArt
 const INK := Color("0b0f24")
 ## Crystal faces, dark to light, plus the white of a glint.
 const CRYSTAL := [Color("1b2c66"), Color("2c56a8"), Color("4f93e0"), Color("98d6ff"), Color("e9fbff")]
+## Bell crystals and the glass they grow, by tone: amethyst and emerald.
+const AMETHYST := [Color("26124a"), Color("46247f"), Color("7a4cd6"), Color("b48cff"), Color("f1e6ff")]
+const EMERALD := [Color("0c3326"), Color("176146"), Color("2fa36a"), Color("7fe3a6"), Color("e6fff0")]
 ## Crystals that have gone dark: the same shapes, grey and cracked.
 const HUSK := [Color("1c1f2c"), Color("2c3142"), Color("434a60"), Color("5f6880"), Color("8a93a8")]
 ## Slate, darkest to lightest, for the walls and pillars.
@@ -18,6 +21,11 @@ const MORTAR := Color("0e0f17")
 
 static var _rock: Image
 static var _cache := {}
+
+
+## A bell's colour set by tone name ("violet" or "green").
+static func tone(tone_name: String) -> Array:
+	return EMERALD if tone_name == "green" else AMETHYST
 
 
 ## A hexagonal crystal standing on `base` (its foot, centre), leaning by
@@ -295,6 +303,23 @@ static func stalactite_tip() -> Texture2D:
 		pal["c"] = Color(0.31, 0.58, 0.88, 0.7)
 		_cache["stalactite_tip"] = Sprites.make(STALACTITE_TIP, pal)
 	return _cache["stalactite_tip"]
+
+
+## Where the glow-worms live on a lip of rock `w` wide, relative to its top
+## left corner: a cluster of three at each end (the first six spots, they
+## mark the edges), then one every 9-14 px along the dark band under the rim.
+static func worm_spots(w: int, s: int) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s * 6151 + w
+	var out := PackedVector2Array([
+		Vector2(-1, 2), Vector2(0, 2), Vector2(-1, 3),
+		Vector2(w, 2), Vector2(w - 1, 2), Vector2(w, 3),
+	])
+	var x := rng.randi_range(5, 9)
+	while x < w - 5:
+		out.append(Vector2(x, 2 + rng.randi_range(0, 1)))
+		x += rng.randi_range(9, 14)
+	return out
 
 
 ## A tiny lantern carried at the hip: brass, glass and flame.

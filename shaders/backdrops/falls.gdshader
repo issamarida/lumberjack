@@ -243,6 +243,43 @@ void fragment() {
 		if (ld < 0.5) col = vec3(1.0, 0.95, 0.62);
 	}
 
+	// --- the Old Squall, squatting over the lake ------------------------------
+	// A heavy heap of storm cloud with a flat, dark underside, sitting on the
+	// lake where no cloud should be: rain hanging under it, the odd flicker
+	// of lightning inside. The cabin on the near shore is just clear of it.
+	float qx = px.x + floor(c.x * 0.9) - (LAKE.x - 4.0);
+	// Rows below the cloud's underside, which floats well above the water.
+	float qy = px.y - (hz + LAKE.y - 22.0);
+	float spread = abs(qx) / 58.0;
+	if (spread < 1.0) {
+		float round_off = 1.0 - spread * spread;
+		float heap = 9.0 + 8.0 * noise(qx * 0.085 + 2.0 + TIME * 0.05) + 5.0 * noise(qx * 0.21 + 9.0);
+		float top_y = -floor(heap * sqrt(round_off));
+		// A scalloped underside, sagging a little in the middle.
+		float under = floor(1.0 + 2.0 * round_off + 2.0 * noise(qx * 0.32 + TIME * 0.25));
+		vec3 storm_dk = vec3(0.25, 0.26, 0.36);
+		vec3 storm_m = vec3(0.39, 0.40, 0.51);
+		vec3 storm_lt = vec3(0.68, 0.69, 0.78);
+		if (qy >= top_y && qy <= under) {
+			float depth = clamp((qy - top_y) / max(under - top_y, 1.0), 0.0, 1.0);
+			float puff = noise2(vec2(qx, qy) * 0.16 + vec2(TIME * 0.03, 0.0));
+			col = mix(storm_m, storm_dk, dither(clamp(depth * 0.8 + (puff - 0.5) * 0.5, 0.0, 1.0), 3.0, px));
+			// Sunlit billows along the top, brightest towards the sun.
+			if (qy < top_y + 1.5 || (qy < top_y + 3.0 && puff > 0.62 && qx < 10.0)) col = storm_lt;
+			// Lightning, now and then, deep inside.
+			float beat = floor(TIME / 2.7);
+			vec2 bolt = vec2((hash(beat) - 0.5) * 60.0, top_y * 0.4);
+			if (fract(TIME / 2.7) < 0.05 && hash(beat + 3.1) > 0.35 && length(vec2(qx, qy) - bolt) < 10.0) col = mix(col, vec3(0.88, 0.88, 1.0), 0.8);
+			col = mix(col, haze, 0.1);
+		} else if (qy > under && qy < 20.0 && spread < 0.75) {
+			// Rain in slanting grey curtains, down to the water.
+			if (mod(px.x - floor(qy * 0.5) + floor(TIME * 14.0), 3.0) < 1.0) col = mix(col, storm_m, 0.45 * (1.0 - qy / 22.0));
+			else col = mix(col, storm_m, 0.12);
+		}
+		// Its shadow on the lake and the shore beneath.
+		if (qy > under && qy < 30.0 && spread < 0.85) col = mix(col, storm_dk, dither(0.3 * (1.0 - spread), 3.0, px));
+	}
+
 	// --- forested ridges ----------------------------------------------------
 	float rb = floor(64.0 + alt * 0.115);
 	float rx2 = px.x + floor(c.x * 0.25);

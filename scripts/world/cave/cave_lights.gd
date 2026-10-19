@@ -9,19 +9,34 @@ extends Node2D
 ## the cave. A crew of four sees a little more together, but never the next
 ## rock: for that they still need the crystals.
 ##
+## Glow-worms: every lip of solid rock (the "cave_footing" group: CaveRock,
+## CaveShelf) is home to a few amber glow-worms, clustered at its two ends.
+## Any light that reaches them (the "cave_waker" group: crystals, shards,
+## bells, bridges, moths, lightning, lanterns) wakes them, and they glow on in
+## steps for a moment after it goes (CaveLight.wake). So in the dark the
+## edges you just saw stay marked a little longer, a warm glint means
+## "you can land here", and loose rock, which they shun, never glints.
+## A waker answers wake_point() (global), wake_reach() (px) and
+## wake_level() (0..1); footing answers worm_spots() (global pixels, the
+## first two of each are the end clusters) and worm_span() (its top, global).
+##
 ## Budget: only the crew's lanterns, plus the crystals (and lit checkpoint
 ## lanterns) near the camera, may light up at once: about ten lights at
 ## most, well inside the 16 the Compatibility renderer allows per sprite.
 ##
 ## It also dresses the cave's odds and ends: stalactites get a glowing tip and
 ## a long trickle of grit in the lantern light, checkpoint lanterns really
-## shine, sparkles glow, and the leaves a landing kicks up become grit.
+## shine, mangoes glow warm (breadcrumbs along the jumps), sparkles glow, and
+## the leaves a landing kicks up become grit.
 
 ## Crystal lights farther than this from the camera are switched off.
 const CULL := 340.0
 ## A lit checkpoint lantern's pool of light.
 const CHECKPOINT_RADIUS := 40
 const CHECKPOINT_BANDS := [[0.4, 0.9], [0.7, 0.5], [1.0, 0.2]]
+## A lantern stirs the glow-worms this close to it.
+const LANTERN_WAKE := 26.0
+const LANTERN_LEVEL := 0.45
 
 var level: Level
 ## x -> 0..1, how dark the cave is there (LevelCave sets it).
@@ -30,12 +45,19 @@ var darkness: Callable
 ## the crystals look before the next one (the backdrop shines along).
 var flash := 0.0
 var charge := 0.0
+## This frame, near the camera: how brightly a bell is ringing, and its
+## colour (the geode in the backdrop rings along).
+var bell := 0.0
+var bell_color := Color(0.62, 0.42, 1.0)
 var _carried := {}          # Lumberjack -> PointLight2D
 var _hips: Node2D
+var _worms: Node2D
 var _checkpoints: Array = []  # [Lantern, PointLight2D]
 var _stalactites: Array = []  # [Faller, CPUParticles2D]
 var _crystals: Array = []
 var _shards: Array = []
+var _wakers: Array = []       # this frame: [point, reach, level]
+var _woken: Array = []        # this frame: [footing, level]
 var _crew_root: Node
 var _last_pulse := -1
 var _drip_t := 3.0
@@ -48,6 +70,11 @@ func _ready() -> void:
 	_hips.material = CaveLight.unshaded()
 	_hips.draw.connect(_draw_hips)
 	add_child(_hips)
+	_worms = Node2D.new()
+	_worms.z_index = 1
+	_worms.material = CaveLight.unshaded()
+	_worms.draw.connect(_draw_worms)
+	add_child(_worms)
 	for child in level.get_children():
 		_adopt(child)
 	level.child_entered_tree.connect(_on_child)
@@ -66,9 +93,11 @@ func _process(delta: float) -> void:
 	var center := cam.get_screen_center_position() if cam else Vector2.ZERO
 	_follow_crew()
 	_cull_and_measure(center)
+	_wake_worms(center)
 	_dust()
 	_sounds(center, delta)
 	_hips.queue_redraw()
+	_worms.queue_redraw()
 
 
 # --- lanterns on the crew ---------------------------------------------------------
@@ -124,6 +153,7 @@ func _draw_hips() -> void:
 func _cull_and_measure(center: Vector2) -> void:
 	flash = 0.0
 	charge = 0.0
+	bell = 0.0
 	for c: CaveCrystal in _crystals:
 		var d := absf(c.global_position.x - center.x)
 		c.allow_light = d < CULL
@@ -131,12 +161,19 @@ func _cull_and_measure(center: Vector2) -> void:
 			c.light_scale = clampf(darkness.call(c.global_position.x) * 1.5, 0.4, 1.0)
 		if d < 260.0:
 			flash = maxf(flash, c.light_level)
-			charge = maxf(charge, CaveLight.charge_at(level.clock, c.global_position.x, c.offset))
+			charge = maxf(charge, CaveLight.charge_at(level.clock, c.offset))
 	for s: CaveShard in _shards:
 		var d := absf(s.global_position.x - center.x)
 		s.allow_light = d < CULL
 		if d < 260.0:
 			flash = maxf(flash, s.light_level)
+	for b in get_tree().get_nodes_in_group("cave_bell"):
+		var bl := b as CaveBell
+		var d := absf(bl.global_position.x - center.x)
+		bl.allow_light = d < CULL
+		if d < 300.0 and bl.light_level > bell:
+			bell = bl.light_level
+			bell_color = bl.palette()[3]
 	for cp: Array in _checkpoints:
 		var lantern: Lantern = cp[0]
 		var light: PointLight2D = cp[1]
@@ -145,8 +182,77 @@ func _cull_and_measure(center: Vector2) -> void:
 		light.energy = clampf(dark * 1.3, 0.0, 1.0) * (0.9 if int(level.clock * 9.0) % 7 == 0 else 1.0)
 
 
+# --- glow-worms -------------------------------------------------------------------
+
+## How awake the glow-worms on a stretch of rock top (global) are, 0..1.
+func wake_at(span: Rect2) -> float:
+	var best := 0.0
+	for w: Array in _wakers:
+		var p: Vector2 = w[0]
+		var nearest := Vector2(clampf(p.x, span.position.x, span.end.x), clampf(p.y, span.position.y, span.end.y))
+		if p.distance_to(nearest) <= float(w[1]):
+			best = maxf(best, float(w[2]))
+	return best
+
+
+## Every light near the camera, this frame: [point, reach, level].
+func _gather_wakers(center: Vector2) -> void:
+	_wakers.clear()
+	for node in get_tree().get_nodes_in_group("cave_waker"):
+		var n2 := node as Node2D
+		if n2 == null or not n2.is_visible_in_tree():
+			continue
+		var p: Vector2 = node.call("wake_point")
+		if absf(p.x - center.x) > 420.0:
+			continue
+		var lv: float = node.call("wake_level")
+		if lv > 0.0:
+			_wakers.append([p, float(node.call("wake_reach")), lv])
+	# The crew's own lanterns stir the worms nearest them.
+	for key: Variant in _carried.keys():
+		var light: PointLight2D = _carried[key]
+		if is_instance_valid(key) and light.enabled:
+			_wakers.append([light.position, LANTERN_WAKE, LANTERN_LEVEL])
+	for cp: Array in _checkpoints:
+		var light: PointLight2D = cp[1]
+		if light.enabled:
+			_wakers.append([light.position, float(CHECKPOINT_RADIUS), 0.7])
+
+
+func _wake_worms(center: Vector2) -> void:
+	_gather_wakers(center)
+	_woken.clear()
+	var view := Rect2(center - Vector2(180, 110), Vector2(360, 220))
+	for node in get_tree().get_nodes_in_group("cave_footing"):
+		var span: Rect2 = node.call("worm_span")
+		if not view.intersects(span.grow(4)):
+			continue
+		var lv := wake_at(span)
+		if lv > 0.0:
+			_woken.append([node, lv])
+
+
+func _draw_worms() -> void:
+	for pair: Array in _woken:
+		var node: Node = pair[0]
+		if not is_instance_valid(node):
+			continue
+		var lv: float = pair[1]
+		var core := CaveLight.WORM_HI if lv >= 0.95 else (CaveLight.WORM if lv >= 0.45 else CaveLight.WORM_DIM)
+		var a := 1.0 if lv >= 0.6 else (0.85 if lv >= 0.4 else 0.7)
+		var spots: PackedVector2Array = node.call("worm_spots")
+		for i in spots.size():
+			var p := spots[i]
+			# The clusters at each end shine brightest: they mark the edge.
+			var c := core if i < 6 else (CaveLight.WORM if lv >= 0.95 else CaveLight.WORM_DIM)
+			_worms.draw_rect(Rect2(p, Vector2.ONE), Color(c, a))
+
+
+# --- sounds -----------------------------------------------------------------------
+
 func _sounds(center: Vector2, delta: float) -> void:
-	# A soft chime as the nearest crystal flashes, picking out a little tune.
+	# A soft chime as the nearest crystal flashes, picking a note of the
+	# chord the music is playing under it.
 	var near: CaveCrystal
 	var best := 300.0
 	for c: CaveCrystal in _crystals:
@@ -155,10 +261,10 @@ func _sounds(center: Vector2, delta: float) -> void:
 			best = d
 			near = c
 	if near:
-		var i := CaveLight.pulse_index(level.clock, near.global_position.x, near.offset)
-		if i != _last_pulse and CaveLight.pulse_phase(level.clock, near.global_position.x, near.offset) < 0.1:
+		var i := CaveLight.pulse_index(level.clock, near.offset)
+		if i != _last_pulse and CaveLight.pulse_phase(level.clock, near.offset) < 0.1:
 			if _last_pulse >= 0 and level.active:
-				Audio.play_note("chime_soft", [0, 3, 7, 5, 10, 7, 3, 12][i % 8], lerpf(-11.0, -20.0, best / 300.0))
+				Audio.play_note("chime_soft", CaveLight.chime_note(level.clock, i), lerpf(-11.0, -20.0, best / 300.0))
 			_last_pulse = i
 	# Water drips somewhere in the dark.
 	_drip_t -= delta
@@ -188,7 +294,7 @@ func _adopt(node: Node) -> void:
 	elif node is CaveShard:
 		_shards.append(node)
 		node.tree_exiting.connect(func() -> void: _shards.erase(node))
-	elif node is Faller or node is Lantern or node is Carving:
+	elif node is Faller or node is Lantern or node is Carving or node is Mango:
 		if node.is_node_ready():
 			_dress(node)
 		else:
@@ -208,6 +314,25 @@ func _dress(node: Node) -> void:
 		_checkpoints.append([node, light])
 	elif node is Carving:
 		_glows_shine(node)
+		for child in node.get_children():
+			if child is Sprite2D:
+				(child as Sprite2D).material = CaveLight.unshaded()
+	elif node is Mango:
+		_dress_mango(node)
+
+
+## A mango glows warm in the dark, so a row of them traces a jump's arc.
+func _dress_mango(m: Mango) -> void:
+	for child in m.get_children():
+		if child is Sprite2D:
+			var spr := child as Sprite2D
+			spr.material = CaveLight.unshaded()
+			var halo := Sprite2D.new()
+			halo.texture = CaveArt.halo(8, CaveLight.WORM, 0.13)
+			halo.material = CaveLight.glow()
+			halo.show_behind_parent = true
+			spr.add_child(halo)
+			break
 
 
 ## A falling stalactite: our own slate-and-crystal look, a self-lit tip so

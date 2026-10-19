@@ -2,7 +2,8 @@ class_name VillageLines
 ## Everything said in the storm village (Level 3), and what the crew says
 ## back. Every entry is a Story spec, so a line belongs to whoever is in the
 ## run: villagers speak with "npc", crewmates who are not here drop out, and
-## solo runs read in the singular.
+## solo runs read in the singular. The Old Squall flooded the village the
+## same night it chased the crew down the river.
 ##
 ## Tasks are numbered as on the notice board: 0 the cat, 1 the wood,
 ## 2 the bridge, 3 the food.
@@ -12,9 +13,10 @@ const ASKER := ["MAUDE", "BRAM", "FENN", "NELL"]
 
 ## The crew walks in through the south gate at dawn; the elder meets them.
 const WELCOME := [
-	{"npc": "ELDER", "solo": "WELL NOW. SOMEBODY WALKED OUT OF THAT STORM ON TWO FEET.", "crew": "WELL NOW. A WHOLE CREW WALKED OUT OF THAT STORM ON THEIR OWN FEET."},
-	{"npc": "ELDER", "text": "THE RIVER CAME UP IN THE NIGHT. ROOFS TORN OPEN, STORES SCATTERED, OUR BRIDGE GONE."},
-	{"who": "barnaby", "solo": "I'M HEADED NORTH, FOR HOME. IS THE ROAD OPEN?", "crew": "WE'RE HEADED NORTH, FOR HOME. IS THE ROAD OPEN?"},
+	{"npc": "ELDER", "solo": "WELL NOW. SOMEBODY WALKED OUT OF THE OLD SQUALL ON TWO FEET.", "crew": "WELL NOW. A WHOLE CREW WALKED OUT OF THE OLD SQUALL ON THEIR FEET."},
+	{"npc": "ELDER", "text": "IT CAME EARLY THIS YEAR, AND ANGRY. THE RIVER ROSE IN THE NIGHT: ROOFS TORN OPEN, STORES SCATTERED, OUR BRIDGE GONE."},
+	{"who": "barnaby", "solo": "IT CAUGHT ME ON THE RIVER TOO, AND SMASHED MY RAFT. I'M HEADED NORTH, FOR HOME. IS THE ROAD OPEN?",
+		"crew": "IT CAUGHT US ON THE RIVER TOO, AND SMASHED OUR RAFT. WE'RE HEADED NORTH, FOR HOME. IS THE ROAD OPEN?"},
 	{"npc": "ELDER", "text": "WE BARRED THE NORTH GATE WHEN THE WATER ROSE, AND NOBODY HERE HAS THE HEART TO LIFT IT."},
 	{"npc": "ELDER", "solo": "LEND US A HAND, AND I'LL OPEN IT FOR YOU MYSELF.", "crew": "LEND US A HAND, ALL OF YOU, AND I'LL OPEN IT MYSELF."},
 	{"npc": "ELDER", "text": "FOUR OF US ARE IN A FIX. THE NOTICE BOARD IN THE SQUARE KEEPS COUNT."},
@@ -36,7 +38,7 @@ const ELDER_SOME := [
 ## when the crew comes back with what was needed.
 const ASK := [
 	[
-		{"npc": "MAUDE", "text": "OH, THANK GOODNESS. IT'S SMUDGE, MY CAT. SHE BOLTED AT THE FIRST CLAP OF THUNDER."},
+		{"npc": "MAUDE", "text": "OH, THANK GOODNESS. IT'S SMUDGE, MY CAT. SHE BOLTED AT THE THUNDER."},
 		{"npc": "MAUDE", "text": "SHE'S UP ON THE HIGHEST ROOF IN THE OLD TOWN, AND SHE WON'T COME DOWN FOR ANYONE."},
 		{"npc": "MAUDE", "text": "MUSHROOMS CAME UP ALL OVER THE ROOFS IN THE RAIN. BIG RED ONES. THEY'RE TERRIBLY BOUNCY."},
 		{"who": "pip", "text": "A CAT UP A ROOF? I'M GREAT AT HEIGHTS!", "else": "drop"},
@@ -44,10 +46,10 @@ const ASK := [
 	],
 	[
 		{"npc": "BRAM", "text": "HALF THE ROOFS IN THE VILLAGE ARE OPEN TO THE SKY, AND I'VE NOT A STICK OF TIMBER LEFT."},
-		{"npc": "BRAM", "text": "THE OLD WILLOW BY THE MILL POND CAME DOWN IN THE STORM. GOOD WOOD, ACROSS THE WATER."},
+		{"npc": "BRAM", "text": "THE OLD WILLOW BY THE MILL POND SPLIT IN THE SQUALL. GOOD WOOD, ACROSS THE WATER."},
 		{"npc": "BRAM", "text": "BRING ME THREE LOGS. THE WILLOW KEEPS DROPPING TWIGS: CHOP THEM IN THE AIR AND YOU'LL FLY."},
 		{"npc": "BRAM", "text": "AND DON'T FRET ABOUT A DUNKING. THE POND'S COLD, NOT DEEP."},
-		{"who": "otto", "text": "WILLOW. LOVELY WOOD FOR CARVING.", "else": "drop"},
+		{"who": "otto", "text": "WILLOW. SOFT AS BUTTER UNDER THE KNIFE.", "else": "drop"},
 	],
 	[
 		{"npc": "FENN", "text": "THE RIVER TOOK OUR BRIDGE IN THE NIGHT. EVERY LAST BOARD OF IT."},
@@ -57,22 +59,23 @@ const ASK := [
 	],
 	[
 		{"npc": "NELL", "text": "THE FLOOD BURST OUR STOREHOUSE AND SCATTERED THE WINTER STORES ALL OVER THE ORCHARD."},
-		{"npc": "NELL", "text": "LOAVES, CHEESE, HONEY, JAM... TEN LOTS IN ALL, AND NOT A CRUMB WE CAN SPARE."},
+		{"npc": "NELL", "text": "LOAVES, CHEESE, HONEY, JAM: TEN LOTS IN ALL. NOT A CRUMB TO SPARE."},
 		{"npc": "NELL", "text": "LOOK HIGH AND LOW. FOOD HAS A WAY OF HIDING IN THE ODDEST CORNERS."},
+		{"who": "pip", "text": "A FOOD HUNT? NOW THAT'S MY KIND OF FAVOUR!", "else": "drop"},
 	],
 ]
 
 const THANKS := [
 	[
 		{"npc": "MAUDE", "text": "SMUDGE! YOU SILLY, SILLY THING. COME HERE."},
-		{"npc": "MAUDE", "text": "BLESS YOU. I'LL LIGHT THE STOVE, AND MY CHIMNEY CAN SMOKE AGAIN."},
+		{"npc": "MAUDE", "solo": "BLESS YOU, DEAR. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE.", "crew": "BLESS YOU, DEARS. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE."},
 	],
 	[
 		{"npc": "BRAM", "text": "THREE FINE LOGS! THAT'S EVERY ROOF IN THE VILLAGE SEEN TO."},
 		{"who": "hilde", "text": "WE'LL HOLD THE LADDER.", "else": "drop"},
 	],
 	[
-		{"npc": "FENN", "text": "THERE SHE STANDS. FINEST BRIDGE ON THE RIVER, AND SHE USED TO BE A RAFT."},
+		{"npc": "FENN", "text": "THERE SHE STANDS: FINEST BRIDGE ON THE RIVER, AND ONCE A RAFT."},
 		{"who": "otto", "text": "SHE'LL FLOAT, IF THE RIVER EVER COMES BACK FOR HER.", "else": "drop"},
 	],
 	[
@@ -84,24 +87,24 @@ const THANKS := [
 	],
 ]
 
-## Said by whoever reaches each task's goal in its stage.
+## Said once Smudge is safe in someone's arms, up on the roof.
 const FOUND_CAT := [
 	{"who": "barnaby", "text": "LOOKS JUST LIKE MOSS. HOPE THE OLD BOY'S MINDING THAT KETTLE."},
 ]
 
 ## A villager whose favour is done, if you stop by again (said on the move).
 const AFTER := [
-	[{"npc": "MAUDE", "text": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEARS."}],
+	[{"npc": "MAUDE", "solo": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEAR.", "crew": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEARS."}],
 	[{"npc": "BRAM", "text": "LISTEN TO THAT SAW SING."}],
 	[{"npc": "FENN", "text": "THE FISH ARE BITING AGAIN. SO'S THE WIND, MIND."}],
-	[{"npc": "NELL", "text": "FIRST BREAD SINCE THE STORM. YOU'RE SURE YOU WON'T...? NO?"}],
+	[{"npc": "NELL", "text": "FIRST BREAD SINCE THE SQUALL. YOU'RE SURE YOU WON'T...? NO?"}],
 ]
 
 ## All four done: the elder lifts the bar on the north gate.
 const FINALE := [
-	{"npc": "ELDER", "text": "WOULD YOU LOOK AT THAT. SMOKE IN EVERY CHIMNEY, AND THE SUN COME OUT TO SEE IT."},
+	{"npc": "ELDER", "text": "SMOKE IN EVERY CHIMNEY, AND THE SUN COME OUT TO SEE IT. WELL, WELL."},
 	{"npc": "ELDER", "solo": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACK.", "crew": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACKS."},
-	{"npc": "ELDER", "text": "IT CLIMBS UP BESIDE THE FALLS. MIND YOUR FOOTING."},
+	{"npc": "ELDER", "text": "IT CLIMBS UP BESIDE THE FALLS. MIND YOUR FOOTING, AND MIND THE SKY: THE SQUALL WENT THAT WAY TOO."},
 	{"who": "barnaby", "solo": "THANK YOU. HOME'S THIS WAY.", "crew": "THANK YOU. COME ON, ALL OF YOU. HOME'S THIS WAY."},
 ]
 

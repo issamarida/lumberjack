@@ -1,13 +1,15 @@
 class_name GiantChief
 extends Node2D
 ## Chief Halldor, biggest of the giants, standing behind his ledge at the far
-## end of the clearing. It plays like a boss fight: he hurls axes himself in
-## three waves (spinning ones to dodge, then faster pairs, then riding axes
-## that thud into the old tree behind the crew and are hauled back to his
-## hand, which is the only way across to him). Whoever reaches his ledge ends
-## it, and it turns out it was never a fight: he roars with laughter, takes a
-## carving in trade, owns up to the ragged stumps, and sharpens the crew's
-## axes on his great whetstone. Then he points them to the tunnel home.
+## end of the clearing. It plays like a boss fight: he hurls spears himself
+## in three waves (war spears low and high, then quicker pairs, then riding
+## spears that bite into the old tree behind the crew and are hauled back to
+## his hand). His chasm is too wide to jump: ride his rope over, or strike
+## one of his war spears mid-jump at the edge and fly. Whoever reaches his
+## ledge ends it, and it turns out it was never a fight: he roars with
+## laughter, takes a carving in trade, owns up to the ragged stumps, and
+## sharpens the crew's axes on his great whetstone. Then he points them to
+## the tunnel home.
 ##
 ## The host runs the waves and the scene and tells everyone; each machine
 ## animates its own copy. Origin: the top of his ledge, under his middle.
@@ -18,7 +20,7 @@ enum Phase { WAITING, FIGHT, SCENE, DONE }
 const SINK := 80
 ## Where a blade meets the whetstone, from the wheel's centre.
 const GRIND_AT := Vector2(-19, 2)
-const POSES := ["idle", "windup", "throw", "laugh", "hold", "grind", "point"]
+const POSES := ["idle", "windup", "windupride", "throw", "laugh", "hold", "grind", "point"]
 const CARVING_GIANT := [
 	"..KKK...",
 	".KWWWK..",
@@ -34,7 +36,7 @@ var level: Level
 ## World x: the fight starts when anyone passes it.
 var arena_x := 4180.0
 ## World x of his ledge's left edge (reach it to win).
-var ledge_x := 4430.0
+var ledge_x := 4416.0
 ## The three waves: throw tables (see GiantThrower).
 var waves: Array = []
 var wheel_at := Vector2(4592, 106)
@@ -49,6 +51,8 @@ var _pose := "idle"
 var _pose_until := -1.0
 var _bubble := ""
 var _bubble_t := 0.0
+## The taunt typing out in his voice.
+var _speech: BubbleSpeech
 var _t := 0.0
 var _shake := 0.0
 var _between := -1.0
@@ -81,6 +85,8 @@ func _ready() -> void:
 	_thrower.level = level
 	level.register(_thrower, "%s/throws" % str(level.id_of(self)))
 	add_child(_thrower)
+	for i in range(1, waves.size()):
+		_thrower.prewarm(waves[i])
 	_thrower.winding.connect(_on_winding)
 	_wheel_frames = GiantChief.bake_wheel()
 	_frame_tex = GiantChief.bake_wheel_frame()
@@ -94,7 +100,9 @@ func _exit_tree() -> void:
 		DialogueBox.instance.closed.disconnect(on_closed)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _speech and _bubble_t > 0.0:
+		_speech.step(delta)
 	for p: String in POSES:
 		if not _art.has(p):
 			var d := GiantArt.peek("chief/" + p)
@@ -179,11 +187,11 @@ func _wave(n: int) -> void:
 		_thrower.arm()
 
 
-func _on_winding(axe: ThrownAxe) -> void:
-	_pose = "windup"
-	_pose_until = axe.t0 + 0.35
+func _on_winding(spear: ThrownSpear) -> void:
+	_pose = GiantArt.windup_pose(spear.kind)
+	_pose_until = spear.t0 + 0.35
 	var tw := create_tween()
-	tw.tween_interval(maxf(axe.t0 - level.clock - 0.14, 0.0))
+	tw.tween_interval(maxf(spear.t0 - level.clock - 0.14, 0.0))
 	tw.tween_callback(func() -> void:
 		if phase == Phase.FIGHT:
 			_pose = "throw"
@@ -193,7 +201,11 @@ func _on_winding(axe: ThrownAxe) -> void:
 func _say(spec: Variant) -> void:
 	var line := Story.resolve(spec)
 	_bubble = str(line.get("text", ""))
-	_bubble_t = 3.0
+	var who := GiantsLines.CHIEF
+	if typeof(spec) == TYPE_DICTIONARY and (spec as Dictionary).has("npc"):
+		who = str(spec["npc"])
+	_speech = BubbleSpeech.new(_bubble, who)
+	_bubble_t = maxf(3.0, _speech.hold())
 
 
 # --- the scene ------------------------------------------------------------------
@@ -215,7 +227,7 @@ func _scene(n: int) -> void:
 			_between = -1.0
 			_bubble_t = 0.0
 			for child in level.get_children():
-				if child is ThrownAxe:
+				if child is ThrownSpear:
 					Fx.puff(level, (child as Node2D).position, 4)
 					child.queue_free()
 			_gather()
@@ -416,7 +428,7 @@ func _draw_bubble(d: Dictionary) -> void:
 	for k in 4:
 		draw_rect(Rect2(box.end.x + k, box.position.y + 8 + k, 1, 4 - k), paper)
 	var y := box.position.y + 3
-	for r in rows:
+	for r in (_speech.rows(rows) if _speech else rows):
 		PixelFont.draw(self, r, Vector2(box.position.x + 4, y), ink)
 		y += 7
 

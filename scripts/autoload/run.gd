@@ -9,7 +9,7 @@ extends Node
 signal changed
 
 const SAVE := "user://campaign.cfg"
-const LEVELS := 8
+const LEVELS := 9
 const CARVINGS_PER_LEVEL := 3
 
 var level := 1
@@ -23,6 +23,9 @@ var traded := false
 ## jack -> {"name", "mangoes", "chopped", "carvings", "chain", "boosts", "bubbles", "joined"}
 var stats := {}
 var playing := false
+## A chapter replay (picked from the solo menu): plays on from that level
+## but leaves the campaign save alone.
+var chapter := false
 
 
 func _ready() -> void:
@@ -37,6 +40,17 @@ func reset() -> void:
 	sharp_axe = false
 	traded = false
 	stats.clear()
+	chapter = false
+	changed.emit()
+
+
+## A fresh run from level `n` of the road, for the chapter menu. The axe
+## comes sharpened from the giants' whetstone (Level 6) past their village.
+func start_chapter(n: int) -> void:
+	reset()
+	level = clampi(n, 1, LEVELS)
+	sharp_axe = level > 6
+	chapter = true
 	changed.emit()
 
 
@@ -69,11 +83,33 @@ func saved_level() -> int:
 	return clampi(int(cfg.get_value("run", "completed", 0)), 0, LEVELS - 1)
 
 
-## Host: called as each level is completed.
-func save_progress(completed: int) -> void:
-	if not Net.is_host():
+## The furthest level this computer's crews have ever reached: the chapter
+## menu offers every level up to it.
+func reached() -> int:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) != OK:
+		return 1
+	# Saves from before the chapter menu only know what was completed.
+	var reached_at := maxi(int(cfg.get_value("run", "reached", 1)), int(cfg.get_value("run", "completed", 0)) + 1)
+	return clampi(reached_at, 1, LEVELS)
+
+
+## Host: a level has been reached; remember it for the chapter menu.
+func note_reached(n: int) -> void:
+	if not Net.is_host() or n <= reached():
 		return
 	var cfg := ConfigFile.new()
+	cfg.load(SAVE)
+	cfg.set_value("run", "reached", clampi(n, 1, LEVELS))
+	cfg.save(SAVE)
+
+
+## Host: called as each level is completed (not in a chapter replay).
+func save_progress(completed: int) -> void:
+	if not Net.is_host() or chapter:
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("run", "reached", maxi(reached(), mini(completed + 1, LEVELS)))
 	cfg.set_value("run", "completed", mini(completed, LEVELS - 1) if completed < LEVELS else 0)
 	cfg.set_value("run", "time", time)
 	cfg.set_value("run", "mangoes", mangoes)

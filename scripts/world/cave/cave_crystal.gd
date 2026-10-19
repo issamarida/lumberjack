@@ -8,15 +8,18 @@ extends Node2D
 ## shines; down in the deep only the crew's axes light the way.
 ##
 ## The flash is a pure function of the shared level clock (see CaveLight),
-## so it lands on the same frame on every machine. Its light is switched
-## off when the camera is far away (CaveLights decides).
+## so it lands on the same frame (and the same beat of the music) on every
+## machine. Its light is switched off when the camera is far away
+## (CaveLights decides). While it shines it wakes the glow-worms on the rock
+## around it ("cave_waker").
 
 ## Glow in the dark between flashes (0..1 of full brightness).
 const DIM := 0.26
 
 var level: Level
 var size := 2
-## Shifts this crystal's flash by part of a period (0..1).
+## Shifts this crystal's flash by part of a period (0..1). Thirds keep it on
+## the beat: 1/3 flashes one beat after the others.
 var offset := 0.0
 ## Hangs from the roof instead of standing on a column.
 var hang := false
@@ -79,6 +82,7 @@ func _ready() -> void:
 		_light.position = Vector2(0, up * (6 + size * 8))
 		add_child(_light)
 		add_to_group("cave_crystal")
+		add_to_group("cave_waker")
 	# The column it grows from, a shade further back than the path.
 	var sw := 14 + size * 8
 	if hang:
@@ -109,8 +113,8 @@ func _process(_delta: float) -> void:
 
 func _update() -> void:
 	var clock := level.clock if level else 0.0
-	var b := CaveLight.pulse_at(clock, global_position.x, offset)
-	var c := CaveLight.charge_at(clock, global_position.x, offset)
+	var b := CaveLight.pulse_at(clock, offset)
+	var c := CaveLight.charge_at(clock, offset)
 	light_level = b
 	var glow := maxf(b, DIM + c * (0.62 - DIM))
 	_crystal.modulate = Color(glow, glow, glow)
@@ -122,11 +126,27 @@ func _update() -> void:
 		_glints.queue_redraw()
 
 
+## Where its light comes from, how far it reaches and how awake it keeps the
+## glow-worms (see CaveLights).
+func wake_point() -> Vector2:
+	return _light.global_position if _light else global_position
+
+
+func wake_reach() -> float:
+	return CaveLight.FLASH_RADIUS * 0.92 if allow_light else 0.0
+
+
+func wake_level() -> float:
+	if level == null or not allow_light:
+		return 0.0
+	return CaveLight.wake(CaveLight.pulse_phase(level.clock, offset), CaveLight.FLASH)
+
+
 ## A few tiny four-point stars wink on the crystal while it shines.
 func _draw_glints() -> void:
 	if _spots.is_empty() or level == null:
 		return
-	var k := CaveLight.pulse_index(level.clock, global_position.x, offset)
+	var k := CaveLight.pulse_index(level.clock, offset)
 	for i in 2:
 		var p: Vector2 = _spots[(k * 3 + i * 5) % _spots.size()]
 		_glints.draw_rect(Rect2(p, Vector2.ONE), Color.WHITE)

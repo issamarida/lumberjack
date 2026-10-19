@@ -1,18 +1,20 @@
 class_name Overlay
 extends Node2D
 ## Every menu in the game, drawn with the pixel font on top of the live
-## world: the title menu, rooms (name, join list, lobby), pause, settings,
-## the level card and the welcome-home card. Plus the dithered screen fades.
-## Keyboard, gamepad and mouse all work; a small axe marks the selection
-## and confirming makes a soft chop.
+## world: the title menu, rooms (name, join list, address, lobby, network
+## check), pause, settings, the level card and the welcome-home card. Plus
+## the dithered screen fades, and in rooms a tiny marker when the line to the
+## room struggles. Keyboard, gamepad and mouse all work; a small axe marks the
+## selection and confirming makes a soft chop.
 
 signal solo_requested(fresh: bool)
+signal chapter_requested(level: int)
 signal start_requested(fresh: bool)
 signal resume_requested
 signal title_requested
 signal lobby_requested
 
-enum Screen { NONE, TITLE, SOLO, NAME, JOIN, ADDRESS, CONNECTING, LOBBY, PAUSE, SETTINGS, CARD, HOME }
+enum Screen { NONE, TITLE, SOLO, NAME, JOIN, ADDRESS, CONNECTING, LOBBY, PAUSE, SETTINGS, CARD, HOME, CHECK, CHAPTERS }
 
 const TEXT := Color("fff1cf")
 const SELECT := Color("ffd76a")
@@ -21,11 +23,15 @@ const SHADOW := Color("4a2618")
 const DIM := Color("2b1a17")
 const PIP_OFF := Color("7a5a48")
 const ALERT := Color("ff8a6a")
+## Ticks in the network check and the lobby.
+const GOOD := Color("8fd16a")
 const ROW_H := 12
 const LABEL_X := 100
 const VALUE_R := 220
 const PIP_W := 3
 const PROFILE := "user://player.cfg"
+const ADDRESS_LEN := 64
+const RECENT_MAX := 3
 
 var screen := Screen.NONE
 var _items: Array[Dictionary] = []
@@ -44,6 +50,13 @@ var _text_for := ""   # "host", "join", "address"
 var _name := "BARNABY"
 var _address := ""
 var _lan_ok := true
+## Addresses that got this player into a room, newest first (Up/Down picks).
+var _recent: Array[String] = []
+var _recent_i := -1
+var _typed_join := false
+## Which address C copies next in the lobby (0 home, 1 online).
+var _copy_next := 0
+var _check: NetCheck
 
 
 func _ready() -> void:
@@ -58,6 +71,8 @@ func _ready() -> void:
 		if screen == Screen.JOIN:
 			_rebuild())
 	Net.joined.connect(func() -> void:
+		if _typed_join:
+			_remember(_address)
 		if screen in [Screen.CONNECTING, Screen.JOIN]:
 			open(Screen.LOBBY))
 	Net.left.connect(func(reason: String) -> void:
@@ -72,8 +87,12 @@ func open(s: Screen) -> void:
 		_lan_ok = Net.listen(true)
 	elif s != Screen.JOIN and screen == Screen.JOIN:
 		Net.listen(false)
+	if screen == Screen.CHECK and s != Screen.CHECK:
+		_stop_check()
 	screen = s
 	_index = 0
+	if s == Screen.CHECK:
+		_start_check()
 	_rebuild()
 
 
@@ -91,9 +110,16 @@ func _rebuild() -> void:
 			if not OS.has_feature("web"):
 				_items.append(_button("QUIT", func() -> void: get_tree().quit()))
 		Screen.SOLO:
-			_items.append(_button("CONTINUE: " + _saved_title(), func() -> void: solo_requested.emit(false)))
+			if Run.has_save():
+				_items.append(_button("CONTINUE: " + _saved_title(), func() -> void: solo_requested.emit(false)))
 			_items.append(_button("NEW CAMPAIGN", func() -> void: solo_requested.emit(true)))
+			if Run.reached() > 1:
+				_items.append(_button("CHAPTERS", func() -> void: open(Screen.CHAPTERS)))
 			_items.append(_button("BACK", func() -> void: open(Screen.TITLE)))
+		Screen.CHAPTERS:
+			for n in range(1, Run.reached() + 1):
+				_items.append(_button("%d  %s" % [n, Campaign.title_of(n)], func() -> void: chapter_requested.emit(n)))
+			_items.append(_button("BACK", func() -> void: open(Screen.SOLO)))
 		Screen.JOIN:
 			var keys := Net.rooms.keys()
 			keys.sort()
@@ -103,9 +129,14 @@ func _rebuild() -> void:
 				_items.append(_button("%s  %d/%d" % [room["name"], room["players"], room["max"]], _join.bind(room["ip"], room["port"])))
 				_items[-1]["dim"] = full
 			_items.append(_button("TYPE AN ADDRESS", func() -> void: _ask_text("address")))
+			_items.append(_button("NETWORK CHECK", func() -> void: open(Screen.CHECK)))
 			_items.append(_button("BACK", func() -> void: open(Screen.TITLE)))
 		Screen.LOBBY:
 			_build_lobby()
+		Screen.CHECK:
+			if _check and not _check.running:
+				_items.append(_button("RUN AGAIN", func() -> void: open(Screen.CHECK)))
+			_items.append(_button("BACK", func() -> void: open(Screen.JOIN)))
 		Screen.PAUSE:
 			_items.append(_button("RESUME", func() -> void: resume_requested.emit()))
 			_items.append(_button("SETTINGS", func() -> void: _open_settings(Screen.PAUSE)))
@@ -113,8 +144,10 @@ func _rebuild() -> void:
 		Screen.SETTINGS:
 			_items.append({"label": "MUSIC", "kind": "slider", "key": "music"})
 			_items.append({"label": "SOUNDS", "kind": "slider", "key": "sounds"})
+			_items.append({"label": "VOICES", "kind": "slider", "key": "voices"})
 			_items.append({"label": "SUN RAYS", "kind": "toggle", "key": "sun_rays"})
 			_items.append({"label": "AMBIENCE", "kind": "toggle", "key": "leaves"})
+			_items.append({"label": "CINEMATIC", "kind": "toggle", "key": "cinematic"})
 			_items.append({"label": "SHAKE", "kind": "toggle", "key": "shake"})
 			if not OS.has_feature("web"):
 				_items.append({"label": "FULLSCREEN", "kind": "toggle", "key": "fullscreen"})
@@ -189,27 +222,27 @@ func _process(delta: float) -> void:
 		if _message_t <= 0.0:
 			_message = ""
 		queue_redraw()
-	if screen != Screen.NONE:
+	if screen != Screen.NONE or Net.online:
 		queue_redraw()
 
 
 # --- actions ------------------------------------------------------------------
 
 func _play_solo() -> void:
-	if Run.has_save():
+	if Run.has_save() or Run.reached() > 1:
 		open(Screen.SOLO)
 	else:
 		solo_requested.emit(true)
 
 
 func _saved_title() -> String:
-	var n := Run.saved_level() + 1
-	return "LEVEL %d" % n
+	return Campaign.title_of(Run.saved_level() + 1)
 
 
 func _ask_text(purpose: String) -> void:
 	_text_for = purpose
 	_text = _address if purpose == "address" else _name
+	_recent_i = -1
 	screen = Screen.ADDRESS if purpose == "address" else Screen.NAME
 	_items.clear()
 	queue_redraw()
@@ -238,6 +271,7 @@ func _confirm_text() -> void:
 			_address = _text
 			_save_profile()
 			_join(parsed[0], parsed[1])
+			_typed_join = true
 
 
 func _cancel_text() -> void:
@@ -245,6 +279,7 @@ func _cancel_text() -> void:
 
 
 func _join(ip: String, port: int) -> void:
+	_typed_join = false
 	var err := Net.join_room(ip, port, _name)
 	if err != "":
 		show_message(err)
@@ -297,6 +332,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == Screen.CARD:
 		return
+	var key := event as InputEventKey
+	if screen == Screen.LOBBY and Net.is_host() and key and key.pressed and not key.echo and key.keycode == KEY_C:
+		_consume()
+		_copy_address(_copy_next == 1 and Net.public_room_address() != "")
+		_copy_next = 1 - _copy_next
+		return
 	if event is InputEventMouse:
 		_mouse(event)
 		return
@@ -347,6 +388,15 @@ func _type(event: InputEvent) -> void:
 			_consume()
 			_cancel_text()
 		return
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _text_for == "address":
+		var i := _recent_row_at(get_local_mouse_position())
+		if i >= 0:
+			_consume()
+			_recent_i = i
+			_text = _recent[i]
+			Audio.play("tick")
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed:
 		return
@@ -360,17 +410,43 @@ func _type(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			_text = _text.substr(0, maxi(_text.length() - 1, 0))
 			Audio.play("tick", -8.0)
-		_:
-			var ch := String.chr(key.unicode).to_upper() if key.unicode > 0 else ""
-			var ok := false
-			if _text_for == "address":
-				ok = ch != "" and (ch in "0123456789.:-" or (ch >= "A" and ch <= "Z")) and _text.length() < 40
-			else:
-				ok = ch != "" and PixelFont.GLYPHS.has(ch) and ch not in ["<", ">", "/"] and _text.length() < Net.NAME_LEN
-			if ok:
-				_text += ch
+		KEY_UP, KEY_DOWN:
+			if _text_for == "address" and not _recent.is_empty():
+				_recent_i = clampi(_recent_i + (1 if key.keycode == KEY_DOWN else -1), -1, _recent.size() - 1)
+				_text = _recent[_recent_i] if _recent_i >= 0 else _address
 				Audio.play("tick", -8.0)
+		_:
+			if key.keycode == KEY_V and key.is_command_or_control_pressed():
+				_paste()
+			else:
+				var ch := String.chr(key.unicode).to_upper() if key.unicode > 0 else ""
+				if _fits(ch):
+					_text += ch
+					Audio.play("tick", -8.0)
 	queue_redraw()
+
+
+## Whether `ch` may go into the field being typed in. Addresses take IPv4,
+## [IPv6] and computer names; names take what the pixel font can draw.
+func _fits(ch: String) -> bool:
+	if ch.length() != 1:
+		return false
+	if _text_for == "address":
+		return _text.length() < ADDRESS_LEN and (ch in "0123456789.:-[]" or (ch >= "A" and ch <= "Z"))
+	return _text.length() < Net.NAME_LEN and PixelFont.GLYPHS.has(ch) and ch not in ["<", ">", "/"]
+
+
+## Ctrl+V: whatever on the clipboard fits the field.
+func _paste() -> void:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		return
+	var added := false
+	for ch in DisplayServer.clipboard_get().strip_edges().to_upper():
+		if _fits(ch):
+			_text += ch
+			added = true
+	if added:
+		Audio.play("tick", -8.0)
 
 
 func _stick_just_moved() -> bool:
@@ -393,6 +469,10 @@ func _mouse(event: InputEventMouse) -> void:
 		return
 	if screen == Screen.HOME:
 		_leave_home()
+		return
+	if screen == Screen.LOBBY and Net.is_host() and p.y >= 21.0 and p.y < 35.0:
+		_copy_address(p.y >= 28.0)
+		_consume()
 		return
 	if i < 0:
 		return
@@ -424,7 +504,10 @@ func _adjust(d: int) -> void:
 			var v := clampi(int(Settings.get(item["key"])) + d, 0, 10)
 			if v != int(Settings.get(item["key"])):
 				Settings.set_value(item["key"], v)
-				Audio.play("tick")
+				if item["key"] == "voices":
+					ChipVoice.preview()
+				else:
+					Audio.play("tick")
 		"toggle", "check":
 			_activate()
 		"choice":
@@ -462,8 +545,14 @@ func _back() -> void:
 		Screen.SOLO, Screen.JOIN:
 			Audio.play("tick")
 			open(Screen.TITLE)
+		Screen.CHAPTERS:
+			Audio.play("tick")
+			open(Screen.SOLO)
 		Screen.CONNECTING:
 			Net.leave("")
+			open(Screen.JOIN)
+		Screen.CHECK:
+			Audio.play("tick")
 			open(Screen.JOIN)
 
 
@@ -490,13 +579,60 @@ func _load_profile() -> void:
 	if cfg.load(PROFILE) == OK:
 		_name = Net.clean_name(str(cfg.get_value("player", "name", _name)))
 		_address = str(cfg.get_value("player", "address", ""))
+		var recent: Variant = cfg.get_value("player", "recent", [])
+		if typeof(recent) == TYPE_ARRAY or typeof(recent) == TYPE_PACKED_STRING_ARRAY:
+			for a: Variant in recent:
+				if typeof(a) == TYPE_STRING and _recent.size() < RECENT_MAX:
+					_recent.append(a)
 
 
 func _save_profile() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "name", _name)
 	cfg.set_value("player", "address", _address)
+	cfg.set_value("player", "recent", _recent)
 	cfg.save(PROFILE)
+
+
+## An address that got this player into a room goes to the top of the list.
+func _remember(address: String) -> void:
+	address = address.strip_edges()
+	if address == "":
+		return
+	_recent.erase(address)
+	_recent.push_front(address)
+	if _recent.size() > RECENT_MAX:
+		_recent.resize(RECENT_MAX)
+	_save_profile()
+
+
+## Lobby: puts the room's address on the clipboard (home or online).
+func _copy_address(online: bool) -> void:
+	var address := Net.public_room_address() if online else Net.room_address
+	if address == "" or not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		return
+	DisplayServer.clipboard_set(address)
+	Audio.play("tok", -6.0)
+	show_message(("COPIED THE ONLINE ADDRESS: " if online else "COPIED THE WI-FI ADDRESS: ") + address)
+
+
+# --- the network check ----------------------------------------------------------
+
+func _start_check() -> void:
+	_stop_check()
+	_check = NetCheck.new()
+	add_child(_check)
+	_check.finished.connect(func(ok: bool) -> void:
+		if screen == Screen.CHECK:
+			Audio.play("ok" if ok else "tok", -6.0)
+			_rebuild())
+	_check.run()
+
+
+func _stop_check() -> void:
+	if _check and is_instance_valid(_check):
+		_check.cancel()
+	_check = null
 
 
 # --- layout -------------------------------------------------------------------
@@ -505,11 +641,13 @@ func _first_row_y() -> int:
 	match screen:
 		Screen.TITLE: return 90
 		Screen.SOLO: return 96
+		Screen.CHAPTERS: return 40
 		Screen.PAUSE: return 82
 		Screen.SETTINGS: return 56
 		Screen.JOIN: return 54
 		Screen.CONNECTING: return 120
 		Screen.LOBBY: return 110
+		Screen.CHECK: return 158
 	return 0
 
 
@@ -517,9 +655,10 @@ func _centered() -> bool:
 	return screen != Screen.SETTINGS
 
 
-## The lobby packs its rows tighter (up to six under the stumps).
+## The lobby packs its rows tighter (up to six under the stumps), and so does
+## the network check under its readout.
 func _row_h() -> int:
-	return 10 if screen == Screen.LOBBY else ROW_H
+	return 10 if screen in [Screen.LOBBY, Screen.CHECK] else ROW_H
 
 
 func _row_at(p: Vector2) -> int:
@@ -542,12 +681,24 @@ func _draw() -> void:
 			PixelFont.draw_wavy(self, "HOMEWARD BOUGH", 160, 34, TEXT, 3, SHADOW, _t)
 			PixelFont.draw_centered(self, sub, 160, 58, TEXT, 1, SHADOW)
 			_draw_rows()
+			if OS.has_feature("web"):
+				# Browsers cannot open sockets: say so where the rooms would be.
+				var note_y := _first_row_y() + _items.size() * ROW_H + 6
+				var note_w := PixelFont.width(Net.SAY_WEB)
+				_panel(Rect2(160 - note_w / 2 - 5, note_y - 3, note_w + 10, 11), 0.6)
+				PixelFont.draw_centered(self, Net.SAY_WEB, 160, note_y, MUTED, 1, SHADOW)
 			PixelFont.draw_centered(self, Settings.fill("{MOVE} MOVE   {JUMP} JUMP   {CHOP} CHOP"), 160, 166, MUTED, 1, SHADOW)
 		Screen.SOLO:
 			_panel(Rect2(0, 0, 320, 180))
 			PixelFont.draw_centered(self, "PLAY SOLO", 160, 52, TEXT, 2, SHADOW)
-			PixelFont.draw_centered(self, "THE CREW MADE IT TO " + _saved_title() + " LAST TIME", 160, 74, MUTED, 1, SHADOW)
+			var where := "THE CREW MADE IT TO " + _saved_title() + " LAST TIME" if Run.has_save() else "THE WHOLE ROAD HOME, FROM THE RIVERBANK"
+			PixelFont.draw_centered(self, where, 160, 74, MUTED, 1, SHADOW)
 			_draw_rows()
+		Screen.CHAPTERS:
+			_panel(Rect2(0, 0, 320, 180))
+			PixelFont.draw_centered(self, "CHAPTERS", 160, 14, TEXT, 2, SHADOW)
+			_draw_rows()
+			PixelFont.draw_centered(self, "A CHAPTER PLAYS ON FROM THERE. YOUR CAMPAIGN SAVE IS KEPT.", 160, 166, MUTED, 1, SHADOW)
 		Screen.NAME, Screen.ADDRESS:
 			_draw_text_entry()
 		Screen.JOIN:
@@ -559,7 +710,16 @@ func _draw() -> void:
 			PixelFont.draw_centered(self, "A ROOM ON THE INTERNET NEEDS ITS HOST TO FORWARD PORT %d" % Net.PORT, 160, 166, PIP_OFF, 1, SHADOW)
 		Screen.CONNECTING:
 			_panel(Rect2(0, 0, 320, 180))
-			PixelFont.draw_centered(self, "KNOCKING ON THE DOOR" + ".".repeat(int(_t * 3.0) % 4), 160, 80, TEXT, 1, SHADOW)
+			var doing := "KNOCKING ON THE DOOR"
+			match Net.join_stage:
+				"looking":
+					doing = "LOOKING UP THE ADDRESS"
+				"greeting":
+					doing = "SAYING HELLO"
+				"entering":
+					doing = "STEPPING INSIDE"
+			PixelFont.draw_centered(self, doing + ".".repeat(int(_t * 3.0) % 4), 160, 80, TEXT, 1, SHADOW)
+			PixelFont.draw_centered(self, Net.join_target.replace("[", "(").replace("]", ")"), 160, 92, MUTED, 1, SHADOW)
 			_draw_rows()
 		Screen.LOBBY:
 			_draw_lobby()
@@ -578,6 +738,11 @@ func _draw() -> void:
 			_draw_card()
 		Screen.HOME:
 			_draw_home()
+		Screen.CHECK:
+			_draw_check()
+		Screen.NONE:
+			if Net.online and Net.in_run:
+				_draw_line_quality()
 	if _message != "":
 		var w := PixelFont.width(_message) + 12
 		_panel(Rect2(160 - w / 2, 150, w, 13), 0.85)
@@ -628,15 +793,37 @@ func _draw_text_entry() -> void:
 	var hint := "TYPE, THEN ENTER"
 	if _text_for == "address":
 		heading = "ROOM ADDRESS"
-		hint = "LIKE 192.168.1.20:%d" % Net.PORT
+		hint = "LIKE 192.168.1.20:%d OR A COMPUTER'S NAME" % Net.PORT
 	PixelFont.draw_centered(self, heading, 160, 56, TEXT, 2, SHADOW)
 	PixelFont.draw_centered(self, hint, 160, 74, MUTED, 1, SHADOW)
-	var w := maxi(PixelFont.width(_text, 2) + 16, 90)
+	# The font has no square brackets: [IPv6]:port shows them round.
+	var shown := _text.replace("[", "(").replace("]", ")")
+	var scale := 2 if PixelFont.width(shown, 2) <= 280 else 1
+	var w := maxi(PixelFont.width(shown, scale) + 16, 90)
 	_panel(Rect2(160 - w / 2, 88, w, 20), 0.9)
-	PixelFont.draw_centered(self, _text, 160, 93, SELECT, 2, SHADOW)
+	PixelFont.draw_centered(self, shown, 160, 93 if scale == 2 else 96, SELECT, scale, SHADOW)
 	if fmod(_t, 0.8) < 0.5:
-		draw_rect(Rect2(160 + PixelFont.width(_text, 2) / 2 + 2, 103, 6, 2), SELECT)
-	PixelFont.draw_centered(self, Settings.fill("{CONFIRM} OK   ESC BACK"), 160, 166, MUTED, 1, SHADOW)
+		draw_rect(Rect2(160 + PixelFont.width(shown, scale) / 2 + 2, 103, 3 * scale, 2), SELECT)
+	if _text_for == "address":
+		_draw_recent()
+	PixelFont.draw_centered(self, Settings.fill("{CONFIRM} OK   CTRL+V PASTE   ESC BACK"), 160, 166, MUTED, 1, SHADOW)
+
+
+## Rooms this player got into before: Up/Down or a click puts one in the field.
+func _draw_recent() -> void:
+	if _recent.is_empty():
+		return
+	PixelFont.draw_centered(self, "RECENT ROOMS (UP/DOWN)", 160, 116, MUTED, 1, SHADOW)
+	for i in _recent.size():
+		var shown := _recent[i].to_upper().replace("[", "(").replace("]", ")")
+		PixelFont.draw_centered(self, shown, 160, 125 + i * 8, SELECT if i == _recent_i else MUTED, 1, SHADOW)
+
+
+func _recent_row_at(p: Vector2) -> int:
+	for i in _recent.size():
+		if Rect2(60, 123 + i * 8, 200, 8).has_point(p):
+			return i
+	return -1
 
 
 ## Four stumps, a lumberjack waving from each one that's taken.
@@ -645,7 +832,10 @@ func _draw_lobby() -> void:
 	var host := Net.name_of(1) if Net.roster.has(1) else Net.room_name
 	PixelFont.draw_centered(self, "%s'S ROOM" % host, 160, 8, TEXT, 2, SHADOW)
 	if Net.is_host():
-		PixelFont.draw_centered(self, "FRIENDS JOIN AT " + Net.room_address, 160, 24, SELECT, 1, SHADOW)
+		PixelFont.draw_centered(self, "FRIENDS ON YOUR WI-FI: " + Net.room_address, 160, 23, SELECT, 1, SHADOW)
+		PixelFont.draw_centered(self, _online_line(), 160, 30, MUTED, 1, SHADOW)
+		_draw_room_check(37)
+		PixelFont.draw_centered(self, "C COPY AN ADDRESS", 160, 172, PIP_OFF, 1, SHADOW)
 	else:
 		var me: Dictionary = Net.roster.get(Net.my_id(), {})
 		var note := "THE CREW IS ON THE ROAD. YOU JOIN AT THE NEXT LEVEL" if me.get("waiting", false) else "PICK WHO YOU PLAY, THEN SAY YOU'RE READY"
@@ -672,10 +862,146 @@ func _draw_lobby() -> void:
 		draw_texture(frames["idle0" if fmod(_t + slot * 0.3, 1.4) < 0.7 else "idle1"], feet + Vector2(-7, -h))
 		var c := Crew.color_of(slot)
 		PixelFont.draw_centered(self, str(info.get("name", "")), cx, ground + 8, TEXT, 1, SHADOW)
-		PixelFont.draw_centered(self, Crew.name_of(slot), cx, ground + 16, c, 1, SHADOW)
+		# Friends' round trip to the host rides on their crew name, dim unless slow.
+		var crew_name := Crew.name_of(slot)
+		var ping := " %d MS" % int(Net.pings[peer]) if peer != 1 and Net.pings.has(peer) else ""
+		var x := cx - (PixelFont.width(crew_name + ping) + 1) / 2
+		PixelFont.draw(self, crew_name, Vector2(x, ground + 16), c, 1, SHADOW)
+		if ping != "":
+			PixelFont.draw(self, ping, Vector2(x + PixelFont.width(crew_name + " "), ground + 16), ALERT if int(Net.pings[peer]) > 200 else PIP_OFF, 1, SHADOW)
 		var status := "HOST" if peer == 1 else ("WAITING" if info.get("waiting", false) else ("READY" if info.get("ready", false) else "..."))
 		PixelFont.draw_centered(self, status, cx, ground - h - 12, SELECT if status in ["READY", "HOST"] else MUTED, 1, SHADOW)
 	_draw_rows()
+
+
+## What friends far away need, as far as the router has said.
+func _online_line() -> String:
+	var forward := "FORWARD UDP %d ON YOUR ROUTER" % Net.PORT
+	var online := Net.public_room_address()
+	match Net.upnp:
+		"asking":
+			return "FRIENDS ONLINE: ASKING YOUR ROUTER" + ".".repeat(int(_t * 3.0) % 4)
+		"opened":
+			return "FRIENDS ONLINE: %s (PORT OPENED)" % online if online != "" else "FRIENDS ONLINE: PORT %d OPENED ON YOUR ROUTER" % Net.PORT
+		"refused":
+			return "FRIENDS ONLINE: %s - FORWARD UDP %d" % [online, Net.PORT] if online != "" else "FRIENDS ONLINE: " + forward
+		"behind":
+			return "FRIENDS ONLINE: YOUR ROUTER SITS BEHIND ANOTHER ONE"
+	return "FRIENDS ONLINE: " + forward
+
+
+## The room's knock on its own door, as it opens.
+func _draw_room_check(y: int) -> void:
+	var text := ""
+	var status := ""
+	match Net.room_check:
+		"checking":
+			text = "CHECKING THE ROOM" + ".".repeat(int(_t * 3.0) % 4)
+			status = NetCheck.RUN
+		"ok":
+			text = "ROOM CHECKED"
+			status = NetCheck.PASS
+		"local":
+			text = "ONLY THIS COMPUTER GETS IN. CHECK THE FIREWALL"
+			status = NetCheck.WARN
+		"fail":
+			text = "THE ROOM DID NOT ANSWER ITS OWN KNOCK"
+			status = NetCheck.FAIL
+	if text == "":
+		return
+	var x := 160 - (PixelFont.width(text) + 8) / 2
+	_draw_icon(status, Vector2(x, y))
+	var col := GOOD if status == NetCheck.PASS else (MUTED if status == NetCheck.RUN else ALERT)
+	PixelFont.draw(self, text, Vector2(x + 8, y), col, 1, SHADOW)
+
+
+## The network check, live: a tick, a cross or a "!" for each test in two
+## columns, a line on how it went, and a hint for anything that needs one.
+func _draw_check() -> void:
+	_panel(Rect2(0, 0, 320, 180), 0.86)
+	PixelFont.draw_centered(self, "NETWORK CHECK", 160, 6, TEXT, 2, SHADOW)
+	if _check == null:
+		_draw_rows()
+		return
+	var n := _check.counts()
+	var summary := "TRYING EVERY PART OF A ROOM ON THIS COMPUTER" + ".".repeat(int(_t * 3.0) % 4)
+	var tone := MUTED
+	if not _check.running:
+		if not _check.ok:
+			summary = "%d CHECK%s FAILED. SEE BELOW" % [n[NetCheck.FAIL], "" if n[NetCheck.FAIL] == 1 else "S"]
+			tone = ALERT
+		elif n[NetCheck.WARN] > 0:
+			summary = "ROOMS WORK. %d THING%s TO KNOW:" % [n[NetCheck.WARN], "" if n[NetCheck.WARN] == 1 else "S"]
+			tone = SELECT
+		else:
+			summary = "ALL GOOD! FRIENDS CAN JOIN YOUR ROOMS"
+			tone = GOOD
+	PixelFont.draw_centered(self, summary, 160, 21, tone, 1, SHADOW)
+	var rows := _check.results
+	var half := ceili(rows.size() / 2.0)
+	var hints: Array[Dictionary] = []
+	for i in rows.size():
+		var r := rows[i]
+		var x := 10 if i < half else 166
+		var y := 31 + (i % half) * 9
+		var status := str(r["status"])
+		_draw_icon(status, Vector2(x, y))
+		var label := str(r["label"])
+		PixelFont.draw(self, label, Vector2(x + 8, y), PIP_OFF if status == NetCheck.WAIT else TEXT, 1, SHADOW)
+		var detail := str(r["detail"])
+		var room := 144 - 8 - PixelFont.width(label) - 5
+		if detail != "" and PixelFont.width(detail) <= room:
+			PixelFont.draw(self, detail, Vector2(x + 144 - PixelFont.width(detail), y), MUTED, 1, SHADOW)
+		if status in [NetCheck.FAIL, NetCheck.WARN] and str(r["hint"]) != "" and not hints.any(func(h: Dictionary) -> bool: return h["hint"] == r["hint"]):
+			if status == NetCheck.FAIL:
+				hints.push_front(r)
+			else:
+				hints.append(r)
+	for k in mini(hints.size(), 3):
+		var h := hints[k]
+		PixelFont.draw_centered(self, str(h["hint"]).left(76), 160, 133 + k * 7, ALERT if h["status"] == NetCheck.FAIL else SELECT, 1, SHADOW)
+	_draw_rows()
+
+
+## A 5x5 mark: tick (passed), cross (failed), "!" (a warning), a little
+## spinning dot (running) or a quiet dot (waiting).
+func _draw_icon(status: String, at: Vector2) -> void:
+	var dots: Array = []
+	var col := PIP_OFF
+	match status:
+		NetCheck.PASS:
+			dots = [[4, 1], [3, 2], [0, 3], [2, 3], [1, 4]]
+			col = GOOD
+		NetCheck.FAIL:
+			dots = [[0, 0], [4, 0], [1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [0, 4], [4, 4]]
+			col = ALERT
+		NetCheck.WARN:
+			PixelFont.draw(self, "!", at, SELECT, 1, SHADOW)
+			return
+		NetCheck.RUN:
+			var ring := [[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [1, 2]]
+			var k := int(_t * 12.0) % ring.size()
+			dots = [ring[k], ring[(k + 7) % ring.size()]]
+			col = TEXT
+		_:
+			dots = [[2, 2]]
+	for d: Array in dots:
+		draw_rect(Rect2(at + Vector2(d[0], d[1] + 1), Vector2.ONE), SHADOW)
+	for d: Array in dots:
+		draw_rect(Rect2(at + Vector2(d[0], d[1]), Vector2.ONE), col)
+
+
+## Rooms: three tiny bars under the hearts, only while the line to the room
+## struggles (two amber bars: slow; one red bar: struggling).
+func _draw_line_quality() -> void:
+	var q := Net.quality()
+	if q == 0:
+		return
+	_panel(Rect2(5, 15, 9, 8), 0.6)  # legible on bright skies
+	for k in 3:
+		var h := 2 + k
+		var lit := k < 3 - q
+		draw_rect(Rect2(7 + k * 2, 21 - h, 1, h), (SELECT if q == 1 else ALERT) if lit else PIP_OFF)
 
 
 func _draw_stump(cx: int, ground: int) -> void:

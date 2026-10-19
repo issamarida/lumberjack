@@ -7,6 +7,10 @@ render_mode blend_add, unshaded;
 // sky and haze. Anything dark in between (trunks, leaves, rock pillars, the
 // lumberjack himself) blocks it, so shafts pour through the gaps in the
 // canopy and every silhouette casts a shadow down through the light.
+// The light eases toward full instead of clipping, and lands mostly on the
+// air in front of darker things: open sky and bright surfaces take little of
+// it, so the shafts stay soft and never wash the picture out (open plains
+// also ask for a low `strength` in their sky()).
 // The result is ordered-dithered into four hard levels to stay 8-bit.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
@@ -47,13 +51,19 @@ void fragment() {
 		// Sky glows brightest around the sun, so whatever stands in front of
 		// the sun slices that glow into distinct beams.
 		float near_sun = length(s * RES - sun);
-		light += sky(s) * (0.1 + 1.3 * exp(-near_sun * near_sun / 7200.0)) * weight;
+		light += sky(s) * (0.08 + 1.3 * exp(-near_sun * near_sun / 7200.0)) * weight;
 		weight *= DECAY;
 	}
 	light /= float(SAMPLES) * 0.3;
+	// Ease into full brightness instead of clipping, so the cuts below bite
+	// even right beside the sun.
+	light = 1.0 - exp(-1.4 * light);
 
-	// Don't double-light the open sky itself; light the air in front of things.
-	light *= 1.0 - 0.6 * sky(uv);
+	// Light the air in front of dark things. Open sky and bright surfaces take
+	// little, so shafts read against shadow and never wash the picture out.
+	float here = dot(texture(screen_tex, uv).rgb, vec3(0.3, 0.55, 0.15));
+	light *= 1.0 - 0.7 * smoothstep(0.45, 0.95, here);
+	light *= 1.0 - 0.8 * sky(uv);
 	float dist = length(px - sun);
 	light *= smoothstep(520.0, 40.0, dist);
 

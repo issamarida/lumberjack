@@ -2,7 +2,8 @@ class_name CaveShelf
 extends StaticBody2D
 ## A shelf of rock hanging off a column that comes down from the ceiling.
 ## One-way, like a branch: hop up through it from below, drop down with
-## down + jump. Little stalactites drip from its jagged underside.
+## down + jump. Little stalactites drip from its jagged underside, and
+## glow-worms live along its lip, like on any solid rock (see CaveLights).
 
 const MARGIN := 6
 const THICK := 9
@@ -12,6 +13,7 @@ var seed_id: int
 var _tex: Texture2D
 var _stem: Texture2D
 var _stem_h := 0
+var _worms := PackedVector2Array()
 
 
 func _init(w := 40, s := 0) -> void:
@@ -29,6 +31,9 @@ func _ready() -> void:
 	_stem_h = maxi(int(position.y - top), 0)
 	if _stem_h > 0:
 		_stem = CaveArt.pillar(maxi(10, width / 3), _stem_h, seed_id + 7, 1, 0)
+	add_to_group("cave_footing")
+	for p in CaveArt.worm_spots(width, seed_id):
+		_worms.append(global_position + p)
 
 
 func _draw() -> void:
@@ -45,6 +50,14 @@ func is_solid() -> bool:
 
 func surface() -> Rect2:
 	return Rect2(global_position, Vector2(width, 6))
+
+
+func worm_spots() -> PackedVector2Array:
+	return _worms
+
+
+func worm_span() -> Rect2:
+	return Rect2(global_position + Vector2(-2, 0), Vector2(width + 4, 4))
 
 
 func _bake() -> ImageTexture:

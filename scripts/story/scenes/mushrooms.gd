@@ -1,5 +1,5 @@
 extends RefCounted
-## Level 5's opening: the starving crew (they gave all their food to the
+## Level 5's opening: the starving crew (they left every crumb with the
 ## village) find a ring of plump mushrooms in a dusky glade. Red caps,
 ## purple spots: just like the bounce mushrooms on the plains, only small
 ## enough to eat. They eat. It tastes fine. Then the picture wobbles, the
@@ -56,10 +56,10 @@ static func scenes() -> Array:
 		{
 			"name": "glade", "tod": 0.86, "canopy": 0.8, "lake": 0.0, "storm": 0.0, "pan": [0.0, 26.0], "fixed": true,
 			"lines": [
-				{"solo": "HE HAD GIVEN THE VILLAGE ALL HIS FOOD. BY DUSK, HIS STOMACH WAS GROWLING.",
-					"crew": "THEY HAD GIVEN THE VILLAGE ALL THEIR FOOD. BY DUSK, EVERY STOMACH WAS GROWLING."},
+				{"solo": "HE HAD LEFT THE VILLAGE EVERY CRUMB. BY DUSK, HIS STOMACH WAS GROWLING.",
+					"crew": "THEY HAD LEFT THE VILLAGE EVERY CRUMB. BY DUSK, THEIR STOMACHS GROWLED."},
 				"THEN, IN A QUIET GLADE: A RING OF PLUMP MUSHROOMS.",
-				{"solo": "BARNABY WAS TOO HUNGRY TO BE FUSSY.", "crew": "NOBODY WAS TOO FUSSY TO SHARE."},
+				{"solo": "BARNABY WAS TOO HUNGRY TO BE FUSSY.", "crew": "EVERYONE WAS FAR TOO HUNGRY TO BE FUSSY."},
 				"TASTED FINE. FELT FINE.",
 				"THEN THE STARS BEGAN TO HUM.",
 			],

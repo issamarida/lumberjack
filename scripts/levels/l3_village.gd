@@ -65,6 +65,7 @@ func _init() -> void:
 	death_y = 236.0
 	start = Vector2(18, 148)
 	music = "village"
+	grade = ["grey", "mended"]
 	leash = 0.0
 	forest = false
 	ledge_style = "plains"
@@ -418,6 +419,7 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, _p: float, view
 	var sun := Vector2(244.0 - 20.0 * w, 58.0 - 22.0 * w).round()
 	backdrop_mat.set_shader_parameter("sun", sun)
 	backdrop_mat.set_shader_parameter("warmth", w)
+	grade_mix = w
 	backdrop_mat.set_shader_parameter("zone", float(zone_at(view.x + 160.0)))
 	rays_mat.set_shader_parameter("sun", sun)
 	var ray := Color(0.75, 0.78, 0.85).lerp(Color(1.0, 0.84, 0.52), w)

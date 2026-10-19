@@ -64,6 +64,7 @@ func _init() -> void:
 	width = 5016
 	start = Vector2(36, 120)
 	music = "storm"
+	grade = ["storm", "dawn"]
 	backdrop = preload("res://shaders/backdrops/storm.gdshader")
 	forest = false
 	foreground = "none"
@@ -241,12 +242,14 @@ func build(level: Level) -> void:
 func begin(level: Level) -> float:
 	var storm := _storm(level)
 	level.get_tree().create_timer(0.35, false).timeout.connect(func() -> void:
+		if not is_instance_valid(storm):
+			return
 		storm.lightning(160.0, 0.0)
 		storm.flash_x = 220.0
 		Audio.play("thunder", -3.0))
 	if Net.is_host():
 		level.get_tree().create_timer(1.1, false).timeout.connect(func() -> void:
-			if not storm._said.has("start"):
+			if is_instance_valid(storm) and not storm._said.has("start"):
 				storm._said["start"] = true
 				storm._say("start", StormText.START))
 	return 0.8
@@ -273,6 +276,7 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, _p: float, view
 	backdrop_mat.set_shader_parameter("flash", roundf(flash * 4.0) / 4.0)
 	backdrop_mat.set_shader_parameter("warn", warn)
 	backdrop_mat.set_shader_parameter("dawn", dawn)
+	grade_mix = dawn
 	backdrop_mat.set_shader_parameter("forest", 1.0 - smoothstep(TREELINE - 60.0, TREELINE + 130.0, x))
 	backdrop_mat.set_shader_parameter("sun", sun)
 	backdrop_mat.set_shader_parameter("village_x", roundf(36.0 - (view.x - (width - 320.0)) * 0.1))

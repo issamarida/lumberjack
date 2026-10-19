@@ -11,6 +11,10 @@ extends CanvasLayer
 ## Every line is a Story spec, so the text fits the crew actually in the run,
 ## and only the lumberjacks present are staged.
 ##
+## The narration types out to a soft typewriter purr (ChipVoice), waiting a
+## beat at commas and full stops, with a soft caret where the next letter
+## will land.
+##
 ## Enter: finish the line / next line.  Hold Enter (or Esc): skip.
 ## In a room the host runs the film: anyone's tap moves everyone on, and only
 ## the host can skip.
@@ -20,7 +24,6 @@ signal finished
 const BACKDROP := preload("res://shaders/backdrop.gdshader")
 const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
 const BAR := 24
-const CPS := 32.0
 const HOLD := 1.8
 const SKIP_HOLD := 0.9
 const TEXT_W := 304
@@ -32,35 +35,48 @@ const INTRO := [
 	{
 		"name": "lake", "tod": 0.1, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "pan": [0.0, 40.0],
 		"lines": [
-			{"solo": "BARNABY HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS.", "crew": "BARNABY AND HIS CREW HAD CHOPPED WOOD BY THE LAKE FOR FORTY YEARS."},
+			"FOR FORTY YEARS, BARNABY HAD FELLED TIMBER BY THE LAKE.",
 			{"only": "crew", "text": "{OTHERS} NEVER LET THE WOODPILE GET LOW."},
 			"MOSS THE CAT MINDED THE KETTLE.",
 		],
 	},
 	{
 		"name": "raft", "tod": 0.22, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "pan": [300.0, 900.0],
-		"lines": [{"solo": "EACH AUTUMN HE RAFTED SOUTH TO TRADE HIS CARVINGS.", "crew": "EACH AUTUMN THEY RAFTED SOUTH TO TRADE THEIR CARVINGS."}],
+		"lines": [
+			{"solo": "EVERY AUTUMN HE RAFTED SOUTH TO TRADE HIS CARVINGS AT THE SOUTHERN MARKET.",
+				"crew": "EVERY AUTUMN THEY RAFTED SOUTH TO TRADE CARVINGS AT THE SOUTHERN MARKET."},
+		],
 	},
 	{
 		"name": "storm", "tod": 0.35, "canopy": 0.5, "lake": 1.0, "storm": 1.0, "pan": [1400.0, 2600.0],
-		"lines": ["THIS YEAR, THE RIVER HAD OTHER PLANS."],
+		"lines": [
+			"BUT THIS YEAR, THE OLD SQUALL CAME EARLY.",
+			"THE GREAT AUTUMN STORM CAME DOWN OFF THE NORTHERN MOUNTAINS, FURIOUS.",
+			{"solo": "IT CHASED HIM SOUTH AND BROKE HIS RAFT ON THE RAPIDS.", "crew": "IT CHASED THEM SOUTH AND BROKE THEIR RAFT ON THE RAPIDS."},
+		],
 	},
 	{
 		"name": "riverbank", "tod": 0.02, "canopy": 0.0, "lake": 1.0, "storm": 0.0, "hills": 1.0, "pan": [0.0, 24.0],
 		"lines": [
-			{"solo": "HE WOKE ON THE RIVERBANK, THE RAFT IN PIECES AND HIS CARVINGS SCATTERED.", "crew": "THEY WOKE ON THE RIVERBANK, THE RAFT IN PIECES AND THEIR CARVINGS SCATTERED."},
-			"THE OLD PATH RUNS NORTH, ALL THE WAY HOME.",
+			{"solo": "HE WOKE ON A RIVERBANK FAR FROM HOME, HIS CARVINGS SCATTERED IN THE MUD.",
+				"crew": "THEY WOKE ON A RIVERBANK FAR FROM HOME, THE CARVINGS SCATTERED IN THE MUD."},
+			# Everyone gets up on this line (see _animate).
+			{"solo": "ONE AXE, AND THE OLD PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE.",
+				"crew": "AN AXE EACH, AND THE PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE."},
 		],
 	},
 ]
 
+## The last line is held under the end card. The Squall gets the last word.
 const ENDING := [
 	{
 		"name": "hearth", "tod": 1.0, "canopy": 0.0, "lake": 0.0, "storm": 0.0, "pan": [0.0, 0.0],
 		"lines": [
 			"HOME AT LAST.",
 			{"solo": "THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.", "crew": "THE FIRE CRACKLED, AND MOSS CURLED UP IN BARNABY'S LAP."},
-			{"solo": "THE HOT CHOCOLATE WAS JUST RIGHT.", "crew": "THE HOT CHOCOLATE WAS JUST RIGHT, FOR ALL OF THEM."},
+			{"solo": "THE HOT CHOCOLATE WAS JUST RIGHT.", "crew": "THERE WAS HOT CHOCOLATE ALL ROUND, AND IT WAS JUST RIGHT."},
+			"AS FOR THE OLD SQUALL, IT RAINED ITSELF OUT OVER THE LAKE, SOFT AND WARM.",
+			"AND WHEN IT CAME BY NEXT AUTUMN, IT CAME BY GENTLE.",
 		],
 	},
 ]
@@ -81,10 +97,14 @@ var _hold_last := false
 var _done := false
 var _backdrop: ShaderMaterial
 var _rays: ShaderMaterial
+var _grade: FilmGrade
 var _ui: Node2D
 var _scene := -1
 var _target := 0
 var _chars := 0.0
+## The narration being typed out, and which (scene, line) it is for.
+var _say: ChipVoice.Line
+var _say_for := Vector2i(-1, -1)
 var _hold := 0.0
 var _fade := 1.0
 var _leaving := false
@@ -135,6 +155,9 @@ func _ready() -> void:
 	add_child(stage)
 	_rays = _fullscreen(GOD_RAYS, true)
 	_rays_rect = get_child(get_child_count() - 1)
+	# The same film look as play, over the picture and under the letterbox.
+	_grade = FilmGrade.new()
+	add_child(_grade)
 	_ui = Node2D.new()
 	_ui.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_ui.draw.connect(_draw_ui)
@@ -181,10 +204,7 @@ func _process(delta: float) -> void:
 	if not _leaving and _fade <= 0.0 and not _done:
 		var text: String = lines[line]
 		if _chars < text.length():
-			var before := int(_chars)
-			_chars = minf(_chars + CPS * delta, text.length())
-			if int(_chars) / 3 != before / 3 and text[mini(int(_chars), text.length() - 1)] != " ":
-				Audio.play("tick", -16.0, 0.15)
+			_chars = _narration(text).step(delta)
 		elif Net.is_host():
 			_hold += delta
 			if _hold >= HOLD + text.length() * 0.012:
@@ -255,13 +275,22 @@ func _input(event: InputEvent) -> void:
 		if _skip_hold < 0.35 and not _leaving:
 			var text: String = (scenes[_scene]["lines"] as Array)[line]
 			if _chars < text.length():
-				_chars = text.length()
+				_chars = _narration(text).skip()
 			elif Net.is_host():
 				_advance()
 			else:
 				Net.to_host("cut_tap", [story, _scene, line])
 		_skip_hold = 0.0
 		get_viewport().set_input_as_handled()
+
+
+## The current line in the narrator's voice (made fresh for each new line).
+func _narration(text: String) -> ChipVoice.Line:
+	var at := Vector2i(_scene, line)
+	if _say == null or _say_for != at:
+		_say = ChipVoice.line(text, ChipVoice.NARRATOR)
+		_say_for = at
+	return _say
 
 
 func _skip() -> void:
@@ -324,7 +353,9 @@ func _next_scene() -> void:
 	_backdrop.set_shader_parameter("flash", 0.0)
 	_backdrop.set_shader_parameter("hills", sc.get("hills", 0.0))
 	_backdrop.set_shader_parameter("front", 0.0)
-	_rays.set_shader_parameter("strength", 0.0 if sc["storm"] > 0.0 else 0.24)
+	# Open plains have nothing to cut the light into shafts: just a touch there.
+	_rays.set_shader_parameter("strength", 0.0 if sc["storm"] > 0.0 else (0.1 if sc.get("hills", 0.0) > 0.0 else 0.22))
+	_grade.set_grade([sc.get("grade", FilmGrade.SCENES.get(sc["name"], "film"))], 0.0, true)
 	match sc["name"]:
 		"lake": _build_lake()
 		"raft": _build_raft(false)
@@ -578,14 +609,24 @@ func _draw_ui() -> void:
 		var left := int(_chars)
 		var y := 180 - BAR + (10 if rows.size() == 1 else 6)
 		var last_x := 0.0
+		var caret := Vector2(-1, -1)
 		for r in rows:
 			var x := floorf(160 - PixelFont.width(r) / 2.0)
-			PixelFont.draw(_ui, r.substr(0, clampi(left, 0, r.length())), Vector2(x, y), TEXT)
+			var shown := r.substr(0, clampi(left, 0, r.length()))
+			PixelFont.draw(_ui, shown, Vector2(x, y), TEXT)
+			if caret.x < 0.0 and left >= 0 and left <= r.length():
+				caret = Vector2(x + PixelFont.width(shown) + (2 if shown != "" else 0), y)
 			left -= r.length() + 1
 			last_x = x + PixelFont.width(r)
 			y += 7
-		if _chars >= text.length() and fmod(st, 0.8) < 0.5:
-			_ui.draw_rect(Rect2(last_x + 3, y - 4, 3, 2), TEXT)
+		if _chars >= text.length():
+			if fmod(st, 0.8) < 0.5:
+				_ui.draw_rect(Rect2(last_x + 3, y - 4, 3, 2), TEXT)
+		elif caret.x >= 0.0:
+			# A soft underscore where the next letter lands, brightening with each
+			# tick (a bar beside the last letter would read as an I or a !).
+			var glow := clampf(1.0 - _say.since_beat() / 0.3, 0.0, 1.0) if _say else 0.0
+			_ui.draw_rect(Rect2(caret.x - 1, caret.y + 4, 3, 1), Color(TEXT, 0.3 + 0.35 * glow))
 	var level := clampi(roundi(_fade * 4.0), 0, 4)
 	if level > 0:
 		_ui.draw_texture_rect(_dither[level], Rect2(0, 0, 320, 180), true, INK)
@@ -693,6 +734,9 @@ const HEARTH_VIEW := Vector2(120, 66)
 
 
 func _build_hearth() -> void:
+	# A word said on the walk to the door doesn't follow them in.
+	if DialogueBox.instance:
+		DialogueBox.instance.dismiss()
 	Audio.start_loop("crackle", -4.0)
 	stage.scale = Vector2(2, 2)
 	stage.position = -HEARTH_VIEW * 2.0
@@ -825,40 +869,77 @@ func _seat_crew(warm: Color) -> void:
 		actors["mug%d_home" % jack] = at + Vector2(17, h - 4)
 
 
-## Every carving the crew found, in a row along the mantel, and the rest on
-## a little plank on the chimney breast when the mantel runs out.
+## Every carving the crew found, in a row along the mantel in the order
+## they were found along the road, and the rest on a little plank on the
+## chimney breast when the mantel runs out. Once the end card is up, the
+## empty letterbox above names them one at a time, and the one being named
+## catches the firelight.
+const MANTEL_NAME_EVERY := 2.6
+var _mantel: Array = []
+## Seconds the end card has been up.
+var _mantel_t := 0.0
+
+
 func _carvings_on_mantel(warm: Color) -> void:
-	var count := Run.carvings_total() - (1 if Run.traded else 0)
-	if count <= 0:
+	_mantel = CarvingLore.on_mantel()
+	if _mantel.is_empty():
 		return
-	const SHAPES := [
-		["#.#", "###", "###", "###", "#.#"],
-		["#.#", "###", "#.#", "###", "###"],
-		[".#.", "###", "###", "###", ".#."],
-		["#.#", "###", ".##", ".##", "###"],
-	]
+	const SHAPES := {
+		"carving_bear": ["#.#", "###", "###", "###", "#.#"],
+		"carving_owl": ["#.#", "###", "#.#", "###", "###"],
+		"carving_fish": [".#.", "###", "###", "###", ".#."],
+		"carving_cat": ["#.#", "###", ".##", ".##", "###"],
+	}
 	var spots: Array[Vector2] = []
 	for x in range(223, 278, 4):
 		spots.append(Vector2(x, 83))
-	for x in range(200, 240, 4):
+	# Nine levels of three, less the one the chief kept: 26 at most.
+	for x in range(200, 248, 4):
 		spots.append(Vector2(x, 99))
+	_mantel.resize(mini(_mantel.size(), spots.size()))
+	var count := _mantel.size()
 	var shelf := Node2D.new()
 	shelf.draw.connect(func() -> void:
 		if count > 14:
-			shelf.draw_rect(Rect2(198, 104, 42, 2), Color("8a5a34"))
-			shelf.draw_rect(Rect2(198, 104, 42, 1), Color("b07a42"))
-		for i in mini(count, spots.size()):
-			var shape: Array = SHAPES[i % SHAPES.size()]
+			shelf.draw_rect(Rect2(198, 104, 50, 2), Color("8a5a34"))
+			shelf.draw_rect(Rect2(198, 104, 50, 1), Color("b07a42"))
+		var lit := _mantel_lit()
+		for i in count:
+			var shape: Array = SHAPES[CarvingLore.look(_mantel[i][0], _mantel[i][1])]
+			var wood := Color("ffd9a0") if i == lit else Color("b07a42")
+			var top := Color("fff1cf") if i == lit else Color("d9a36a")
 			for y in shape.size():
 				for x in 3:
 					if (shape[y] as String)[x] == "#":
-						shelf.draw_rect(Rect2(spots[i] + Vector2(x, y), Vector2.ONE), Color("b07a42") if y > 0 else Color("d9a36a")))
+						shelf.draw_rect(Rect2(spots[i] + Vector2(x, y), Vector2.ONE), top if y == 0 else wood))
 	shelf.modulate = warm
 	stage.add_child(shelf)
+	actors["shelf"] = shelf
+	# The caption sits above the letterbox bars, so it is added after them.
+	var caption := Node2D.new()
+	caption.draw.connect(func() -> void:
+		var i := _mantel_lit()
+		if i < 0:
+			return
+		var label := "ON THE MANTEL: " + CarvingLore.name_of(_mantel[i][0], _mantel[i][1])
+		PixelFont.draw(caption, label, Vector2(6, 8), MUTED))
+	add_child(caption)
+	actors["caption"] = caption
+
+
+## Which carving on the mantel is being named (-1 until the end card is up).
+func _mantel_lit() -> int:
+	if not _done or _mantel.is_empty():
+		return -1
+	return int(_mantel_t / MANTEL_NAME_EVERY) % _mantel.size()
 
 
 func _animate_hearth(delta: float) -> void:
 	var flick := 0.85 + roundf(sin(st * 9.0) + sin(st * 23.0) * 0.6) * 0.07
+	if actors.has("shelf"):
+		_mantel_t += delta if _done else 0.0
+		(actors["shelf"] as CanvasItem).queue_redraw()
+		(actors["caption"] as CanvasItem).queue_redraw()
 	(actors["glow34"] as CanvasItem).modulate.a = flick
 	(actors["glow70"] as CanvasItem).modulate.a = flick * 0.8
 	# A slow sip every few seconds; the rest of the time, the mug warms his hand.

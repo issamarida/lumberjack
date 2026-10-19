@@ -48,6 +48,11 @@ var music := "canopy"
 var opening := ""
 var backdrop: Shader = preload("res://shaders/backdrop.gdshader")
 var rays := true
+## The film look (FilmGrade presets), from the level's first light to its
+## last, e.g. ["storm", "dawn"]. sky() slides grade_mix 0..1 across them
+## where the light changes.
+var grade: Array = ["film"]
+var grade_mix := 0.0
 ## Pillar tops: "jungle" (the original ridge path) or "plains" (tufts and
 ## wildflowers).
 var ledge_style := "jungle"
@@ -86,6 +91,7 @@ func is_out(pos: Vector2, _checkpoint: Vector2) -> bool:
 func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, _view: Vector2) -> Color:
 	var day := Daylight.journey(p)
 	Daylight.apply(backdrop_mat, rays_mat, day.x, day.y, day.z)
+	grade_mix = day.x
 	return Daylight.tint_at(day.x)
 
 

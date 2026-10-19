@@ -3,16 +3,37 @@ extends LevelDef
 ## Level 1: Grassy Plains. A gentle tutorial over the original ridge path,
 ## re-themed as open plains on a golden afternoon. It opens on the riverbank
 ## where the crew washed up, teaches the chop-boost over one shallow gap at
-## the end, and closes as a black wall of storm cloud rolls in.
+## the end, and closes as a black wall of storm cloud rolls in: the Old
+## Squall, not done with them yet.
 ##
 ## The original route's lake-and-homestead stretch now ends Level 8.
 
 ## The last two screens grey over; the final one shows the storm front.
 const STORM_FROM := 3080.0
 const FRONT_FROM := 3380.0
+## The crew notices the sky once the first of them is past here.
+const FRONT_SAY := 3200.0
+
+## Everything said in this level (Story specs, see story.gd), on the move.
+const LINES := {
+	# On their feet on the riverbank.
+	"up": [
+		{"who": "barnaby", "solo": "STILL IN ONE PIECE. NORTH, THEN. MOSS WILL BE WANTING HIS SUPPER.",
+			"crew": "EVERYONE IN ONE PIECE? GOOD. NORTH, THEN. MOSS WILL BE WONDERING."},
+		{"who": "pip", "text": "SO AM I. MOSTLY ABOUT BREAKFAST!", "else": "drop"},
+	],
+	# The sky blackens behind the last hills: the Squall is not done with them.
+	"front": [
+		{"who": "hilde", "solo": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH ME YET.",
+			"crew": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH US YET.", "else": "barnaby"},
+		{"who": "otto", "text": "EVEN THE GRASS IS LYING DOWN.", "else": "drop"},
+		{"who": "pip", "text": "CAN WE OUTRUN A STORM? LET'S FIND OUT!", "else": "drop"},
+	],
+}
 
 var _flash := 0.0
 var _flashed := false
+var _said := {}
 
 
 func _init() -> void:
@@ -22,6 +43,7 @@ func _init() -> void:
 	width = 3760
 	start = Vector2(36, 132)
 	music = "canopy"
+	grade = ["golden", "stormfront"]
 	forest = false
 	ledge_style = "plains"
 	layout = LAYOUT
@@ -157,7 +179,12 @@ func begin(level: Level) -> float:
 	tw.tween_callback(func() -> void:
 		me.pose = ""
 		Fx.leaf_burst(level, me.global_position, 3))
-	return 0.7 + crew.size() * 0.9 + 1.2
+	var up := 0.7 + crew.size() * 0.9 + 1.2
+	if Net.is_host():
+		level.get_tree().create_timer(up + 0.3, false).timeout.connect(func() -> void:
+			if is_instance_valid(level) and Level.current == level:
+				_say("up"))
+	return up
 
 
 func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view: Vector2) -> Color:
@@ -166,20 +193,35 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view:
 	var tod := lerpf(0.02, 0.3, p)
 	Daylight.apply(backdrop_mat, rays_mat, tod, 0.0, 1.0 - smoothstep(0.0, 0.09, p))
 	backdrop_mat.set_shader_parameter("hills", 1.0)
+	grade_mix = grey
 	backdrop_mat.set_shader_parameter("storm", grey * 0.75)
 	backdrop_mat.set_shader_parameter("front", smoothstep(FRONT_FROM, width - 140.0, x))
 	backdrop_mat.set_shader_parameter("flash", roundf(_flash * 3.0) / 3.0)
-	rays_mat.set_shader_parameter("strength", lerpf(0.42, 0.04, grey))
+	rays_mat.set_shader_parameter("strength", lerpf(0.15, 0.03, grey))
 	return Daylight.tint_at(tod).lerp(Color(0.7, 0.72, 0.82), grey * 0.85).lerp(Color.WHITE, _flash * 0.6)
 
 
-func tick(_level: Level, delta: float) -> void:
+func tick(level: Level, delta: float) -> void:
 	_flash = maxf(_flash - delta * 3.0, 0.0)
 	var me := Lumberjack.local_player
 	if me and not _flashed and me.global_position.x > width - 300.0:
 		_flashed = true
 		_flash = 1.0
 		Audio.play("thunder", -2.0)
+	if Net.is_host() and not _said.has("front"):
+		for node in level.lumberjacks():
+			var j := node as Lumberjack
+			if j and not j.bubbled and j.global_position.x > FRONT_SAY:
+				_say("front")
+				break
+
+
+## Host: says a conversation once (a line waits while another is showing).
+func _say(key: String) -> void:
+	if DialogueBox.instance == null or DialogueBox.instance.is_open():
+		return
+	_said[key] = true
+	DialogueBox.instance.start("plains_" + key, LINES[key], {"pause": false})
 
 
 func make_ambient() -> Node2D:

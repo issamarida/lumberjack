@@ -1,17 +1,19 @@
 class_name EndTitles
 ## Playful titles for the welcome-home card, one per lumberjack in a crew,
 ## handed out from their tallies: the best chain, the most mangoes, and so
-## on. Anyone who joined partway gets that called out too.
+## on (the most chops is the busiest axe; the most floats as a dandelion
+## seed, the dandelion drifter). Anyone left over is good company, and
+## anyone who joined partway gets that called out too.
 
 ## [tally, first line, second line], in the order they are handed out.
 const AWARDS := [
 	["chain", "CHAIN", "CHAMPION"],
 	["mangoes", "MANGO", "MAGNET"],
 	["carvings", "CARVING", "KEEPER"],
-	["chopped", "COCONUT", "CRUSHER"],
-	["bubbles", "MOST", "BUBBLED"],
+	["chopped", "BUSIEST", "AXE"],
+	["bubbles", "DANDELION", "DRIFTER"],
 ]
-const FALLBACK := ["STEADY", "HAND"]
+const FALLBACK := ["GOOD", "COMPANY"]
 
 
 ## One PackedStringArray of lines per row, in row order.
@@ -34,6 +36,6 @@ static func pick(rows: Array) -> Array:
 		var joined := int((rows[i] as Dictionary).get("joined", 1))
 		if joined > 1:
 			var lines: PackedStringArray = titles[i]
-			lines.append("JOINED L%d" % joined)
+			lines.append("JOINED AT L%d" % joined)
 			titles[i] = lines
 	return titles

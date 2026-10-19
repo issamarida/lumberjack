@@ -3,16 +3,21 @@ extends LevelDef
 ## Level 6: Giants' Village. The crew comes round from the mushrooms in a
 ## misty morning wood where the stumps are the size of houses. Further on
 ## there is a village of friendly giants, and Barnaby, admiring their
-## stumps, says the wrong thing. Then the axes fly.
+## stumps, says the wrong thing. Then the spears fly.
 ##
-## A dodge-and-ride level. Spinning axes (red, tumbling) are to be dodged;
-## riding axes (golden handle, rope) are moving platforms that thud into a
-## trunk, hold for two seconds and are hauled back. It ramps up: single
-## spinning throws from one side, riding axes over gaps, both sides at once,
-## then a quick mix where you read the kind mid-jump. It ends in the chief's
-## clearing (see GiantChief), which is not a fight after all, and pays off
-## the carvings: one is traded, and the chief's whetstone sharpens every
-## axe in the crew for the rest of the journey.
+## A strike-and-ride level (see ThrownSpear). Red-banded war spears hurt,
+## but an airborne chop that meets one in the decisive frames of the swing
+## sends it glancing away and launches you, like any chop-boost (a PERFECT
+## launches a little higher). Golden riding spears on a rope are moving
+## platforms that bite into a trunk, hold, and are hauled back. It ramps up
+## gently: a long safe floor to learn the strike on (the high spears lift
+## you to a mango), a chasm only a strike carries you over, riding spears
+## over the gaps, war spears from both sides, then riding and striking at
+## once. It ends in the chief's clearing (see GiantChief), where a strike
+## off one of his own spears is a quicker way over to him than his ropes;
+## it is not a fight after all, and pays off the carvings: one is traded,
+## and his whetstone sharpens every axe in the crew for the rest of the
+## journey.
 
 ## The fight starts past here; the camera holds the clearing in one frame.
 const ARENA_X := 4180.0
@@ -33,6 +38,7 @@ func _init() -> void:
 	top = -110.0
 	start = Vector2(40, 132)
 	music = "giants"
+	grade = ["mist"]
 	forest = false
 	ledge_style = "jungle"
 	backdrop = preload("res://shaders/backdrops/giants.gdshader")
@@ -76,19 +82,26 @@ const LAYOUT := [
 	["mango", 1271, 34],
 	["stump", 1346, 92, 110, {"axe": true, "hinge": -1}],
 
-	# 3. Spinning axes, one at a time, from the giants ahead. Jump the low
-	#    ones; stay down under the high ones.
-	["bank", 1480, 120, 240],
+	# 3. War spears, gently. A long safe floor to learn the strike on: the
+	#    low ones come at your chest (jump them, or strike them), the high
+	#    ones fly over your hat and are there to be struck mid-jump (the boost
+	#    reaches the mango). Then a chasm too wide to jump, with spears flying
+	#    across it at jumping height: strike one in the air to fly over.
+	["bank", 1480, 120, 400],
 	["lantern", 1496, 120, false],
-	["bank", 1752, 120, 190],
-	["mango", 1846, 98],
-	["bank", 1972, 120, 200],
+	["sign", 1544, 120, "{CHOP} STRIKE IN THE AIR"],
+	["mango", 1660, 44],
+	["lantern", 1800, 120, false],
+	["sign", 1846, 120, "STRIKE TO FLY"],
+	["bank", 1960, 120, 212],
 	["bank", 2200, 120, 100],
-	["throws", 1470, 2300, "first"],
+	["throws", 1470, 1790, "lesson"],
+	["throws", 1790, 2240, "chasm"],
 
-	# 4. Riding axes over the gaps: drop onto the handle as it flies out from
-	#    under the ledge, ride, and hop up before it is hauled back. The first
-	#    gap has a floor; the second does not (and hides a carving mid-air).
+	# 4. Riding spears over the gaps: drop onto the shaft as it flies out
+	#    from under the ledge, ride, and hop up before it is hauled back. The
+	#    first gap has a floor; the second does not (and hides a carving
+	#    mid-air).
 	["bank", 2300, 120, 84],
 	["lantern", 2316, 120, false],
 	["bank", 2384, 164, 110],
@@ -98,19 +111,21 @@ const LAYOUT := [
 	["stump", 2734, 76, 56, {"hinge": -1}],
 	["throws", 2290, 2790, "gaps"],
 
-	# 5. Both sides at once, then the rope: a riding axe from the right
-	#    lodges below the stump; ride it back across when it is pulled home.
+	# 5. War spears from both sides at once (the high ones lift a striker to
+	#    a mango), then the rope: a riding spear from the right lodges below
+	#    the stump; ride it back across when it is pulled home.
 	["bank", 2790, 104, 430],
 	["lantern", 2806, 104, false],
-	["mango", 3000, 82],
+	["mango", 3000, 30],
 	["stump", 3250, 88, 56, {"hinge": 1}],
 	["bank", 3446, 104, 150],
 	["lantern", 3462, 104, false],
 	["throws", 2790, 3250, "both"],
 	["throws", 3200, 3600, "ferry"],
 
-	# 6. Everything at once: ride over the chasm into the old tree while
-	#    spinning axes come the other way at rider height. A riding axe
+	# 6. Riding and striking at once: ride over the chasm into the old tree
+	#    while war spears come the other way at rider height (hop over them
+	#    and land back on the shaft, or strike them and fly). A riding spear
 	#    lodged high in the tree's far side reaches a carving.
 	["bank", 3780, 120, 190],
 	["bigtrunk", 3790, 120, 36],
@@ -120,73 +135,88 @@ const LAYOUT := [
 	["mango", 4050, 78],
 	["throws", 3440, 4116, "final"],
 
-	# 7. The chief's clearing.
+	# 7. The chief's clearing. His chasm is a little too wide to jump; his
+	#    ropes are the slow way over, a strike off one of his own spears the
+	#    quick one.
 	["bank", 4116, 128, 214],
 	["lantern", 4136, 128, false],
 	["bigtrunk", 4196, 128, 28],
-	["bank", 4430, 128, 270],
+	["bank", 4416, 128, 284],
 	["chief", 4470, 128],
 	["exit", 4676, 128],
 ]
 
-## Lanes: a spinning axe's "y" is its centre (low = jump it, high = stay
-## down); a riding axe's "y" is the top of its handle.
+## A war spear's "y" is its shaft line where it leaves the hand ("y_to" where
+## it is going): low lanes come at a standing lumberjack's chest (feet - 8),
+## high lanes fly over his hat at the height of a jumper's chest. A riding
+## spear's "y" is the top of its shaft (where you stand). Arcs are gentle
+## (px of bow at the middle of the flight); see ThrownSpear for the rest.
 const THROWS := {
-	"first": {"zone": Vector2(1470, 2300), "armed": false, "start": 1.6, "throws": [
-		{"kind": "spin", "y": 113, "from": 2330, "to": 1456, "stick": 0.6, "speed": 125, "wait": 3.0},
-		{"kind": "spin", "y": 113, "from": 2330, "to": 1456, "stick": 0.6, "speed": 135, "wait": 2.8},
-		{"kind": "spin", "y": 93, "from": 2330, "to": 1456, "stick": 0.6, "speed": 135, "wait": 2.8},
-		{"kind": "spin", "y": 113, "from": 2330, "to": 1456, "stick": 0.6, "speed": 145, "wait": 2.4},
-		{"kind": "spin", "y": 93, "from": 2330, "to": 1456, "stick": 0.6, "speed": 145, "wait": 2.6},
-		{"kind": "spin", "y": 113, "from": 2330, "to": 1456, "stick": 0.6, "speed": 155, "wait": 2.2},
+	# The safe floor: slow, alternating low and high, all flying on past.
+	"lesson": {"zone": Vector2(1470, 1790), "armed": false, "start": 1.6, "throws": [
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 118, "wait": 3.0},
+		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 122, "wait": 2.8},
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 124, "wait": 2.6},
+		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 126, "wait": 2.6},
+		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 130, "wait": 2.4},
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 132, "wait": 2.6},
+	]},
+	# Across the chasm at jumping height, harmless to anyone standing.
+	"chasm": {"zone": Vector2(1790, 2240), "armed": false, "start": 1.0, "throws": [
+		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 135, "wait": 2.3},
+		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 140, "wait": 2.5},
 	]},
 	"gaps": {"zone": Vector2(2290, 2790), "armed": false, "start": 0.6, "throws": [
-		{"kind": "ride", "y": 124, "from": 2340, "to": 2494, "speed": 84, "back": 150, "wait": 2.6},
-		{"kind": "ride", "y": 100, "from": 2510, "to": 2734, "speed": 84, "back": 150, "wait": 4.0},
+		{"kind": "ride", "y": 128, "y_to": 124, "from": 2340, "to": 2494, "arc": 8, "speed": 84, "back": 150, "wait": 2.6},
+		{"kind": "ride", "y": 104, "y_to": 100, "from": 2510, "to": 2734, "arc": 8, "speed": 84, "back": 150, "wait": 4.0},
 	]},
 	"both": {"zone": Vector2(2790, 3250), "armed": false, "start": 1.2, "throws": [
-		{"kind": "spin", "y": 97, "from": 2800, "to": 3250, "stick": 0.6, "speed": 150, "wait": 2.6},
-		{"kind": "spin", "y": 84, "from": 3440, "to": 2790, "stick": 0.6, "speed": 150, "wait": 2.4},
-		{"kind": "spin", "y": 97, "from": 2800, "to": 3250, "stick": 0.6, "speed": 155, "wait": 0.0},
-		{"kind": "spin", "y": 84, "from": 3440, "to": 2790, "stick": 0.6, "speed": 155, "wait": 2.8},
-		{"kind": "spin", "y": 97, "from": 2800, "to": 3250, "stick": 0.6, "speed": 160, "wait": 0.7},
-		{"kind": "spin", "y": 84, "from": 3440, "to": 2790, "stick": 0.6, "speed": 160, "wait": 2.6},
+		{"kind": "war", "y": 96, "y_to": 97, "from": 2740, "to": 3300, "arc": 4, "stick": 0.0, "speed": 145, "wait": 2.6},
+		{"kind": "war", "y": 56, "y_to": 62, "from": 3440, "to": 2740, "arc": 8, "stick": 0.0, "speed": 145, "wait": 2.4},
+		{"kind": "war", "y": 96, "y_to": 97, "from": 2740, "to": 3300, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.0},
+		{"kind": "war", "y": 96, "y_to": 98, "from": 3440, "to": 2740, "arc": 4, "stick": 0.0, "speed": 150, "wait": 2.8},
+		{"kind": "war", "y": 56, "y_to": 62, "from": 2740, "to": 3300, "arc": 8, "stick": 0.0, "speed": 155, "wait": 0.8},
+		{"kind": "war", "y": 96, "y_to": 98, "from": 3440, "to": 2740, "arc": 4, "stick": 0.0, "speed": 155, "wait": 2.6},
 	]},
 	"ferry": {"zone": Vector2(3200, 3600), "armed": false, "start": 0.4, "throws": [
-		{"kind": "ride", "y": 102, "from": 3640, "to": 3306, "speed": 130, "back": 120, "home": 3530, "wait": 6.6},
+		{"kind": "ride", "y": 98, "y_to": 102, "from": 3640, "to": 3306, "arc": 6, "speed": 130, "back": 120, "home": 3530, "wait": 6.6},
 	]},
 	"final": {"zone": Vector2(3440, 4116), "armed": false, "start": 0.8, "throws": [
-		{"kind": "ride", "y": 108, "from": 3500, "to": 3790, "speed": 92, "back": 170, "wait": 1.4},
-		{"kind": "spin", "y": 100, "from": 3990, "to": 3420, "stick": 0.0, "speed": 170, "wait": 2.4},
-		{"kind": "ride", "y": 82, "from": 4070, "to": 3826, "speed": 96, "back": 150, "wait": 2.0},
-		{"kind": "spin", "y": 113, "from": 3990, "to": 3596, "stick": 0.6, "speed": 165, "wait": 2.4},
+		{"kind": "ride", "y": 110, "y_to": 108, "from": 3500, "to": 3790, "arc": 8, "speed": 92, "back": 170, "wait": 1.4},
+		{"kind": "war", "y": 99, "y_to": 100, "from": 3990, "to": 3420, "arc": 4, "stick": 0.0, "speed": 160, "wait": 2.4},
+		{"kind": "ride", "y": 84, "y_to": 82, "from": 4070, "to": 3826, "arc": 6, "speed": 96, "back": 150, "wait": 2.0},
+		{"kind": "war", "y": 110, "y_to": 113, "from": 3990, "to": 3596, "arc": 6, "stick": 1.6, "speed": 155, "wait": 2.4},
 	]},
 }
 
-## The chief's three waves, all thrown from his hand over the chasm.
+## The chief's three waves: single war spears (low ones from his hand at the
+## edge of his chasm, at your chest; high ones from his raised hand over it,
+## over your hat), then quicker pairs, then riding spears into the old tree
+## with war spears at rider height. A high one struck at the top of a jump
+## off the chasm's edge carries you over to him.
 const WAVES := [
 	[
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 135, "wait": 2.3},
-		{"kind": "spin", "y": 101, "from": 4330, "to": 4040, "stick": 0.0, "speed": 135, "wait": 2.3},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 145, "wait": 2.0},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 145, "wait": 1.5},
-		{"kind": "spin", "y": 101, "from": 4330, "to": 4040, "stick": 0.0, "speed": 150, "wait": 2.0},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 155, "wait": 1.6},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 135, "wait": 2.3},
+		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 135, "wait": 2.3},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 145, "wait": 2.0},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 145, "wait": 1.6},
+		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 150, "wait": 2.0},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 155, "wait": 1.6},
 	],
 	[
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 170, "wait": 0.65},
-		{"kind": "spin", "y": 101, "from": 4330, "to": 4040, "stick": 0.0, "speed": 170, "wait": 1.7},
-		{"kind": "spin", "y": 101, "from": 4330, "to": 4040, "stick": 0.0, "speed": 175, "wait": 0.65},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 175, "wait": 1.6},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 180, "wait": 0.9},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 180, "wait": 1.5},
-		{"kind": "spin", "y": 101, "from": 4330, "to": 4040, "stick": 0.0, "speed": 180, "wait": 0.65},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 180, "wait": 1.8},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 165, "wait": 0.7},
+		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 165, "wait": 1.7},
+		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 170, "wait": 0.7},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 170, "wait": 1.6},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 0.9},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 1.5},
+		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 175, "wait": 0.7},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 1.8},
 	],
 	[
-		{"kind": "ride", "y": 112, "from": 4446, "to": 4224, "speed": 100, "back": 105, "home": 4450, "wait": 4.9},
-		{"kind": "spin", "y": 104, "from": 4330, "to": 4040, "stick": 0.0, "speed": 150, "wait": 0.8},
-		{"kind": "spin", "y": 121, "from": 4330, "to": 4040, "stick": 0.0, "speed": 150, "wait": 0.8},
+		{"kind": "ride", "y": 112, "y_to": 112, "from": 4446, "to": 4224, "arc": 6, "speed": 100, "back": 105, "home": 4482, "wait": 4.9},
+		{"kind": "war", "y": 88, "y_to": 112, "from": 4405, "to": 4040, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.8},
+		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.8},
 	],
 ]
 
@@ -226,7 +256,7 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			_throwers.append(t)
 			return t
 		"chief":
-			chief = GiantChief.new({"arena": ARENA_X, "ledge": 4430.0, "waves": WAVES, "wheel": Vector2(4592, 106), "tunnel": 4630.0})
+			chief = GiantChief.new({"arena": ARENA_X, "ledge": 4416.0, "waves": WAVES, "wheel": Vector2(4592, 106), "tunnel": 4630.0})
 			chief.level = level
 			return chief
 	return null
@@ -298,7 +328,7 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view:
 	backdrop_mat.set_shader_parameter("clearing", clearing)
 	rays_mat.set_shader_parameter("sun", sun)
 	rays_mat.set_shader_parameter("ray_color", Vector3(1.0, 0.88, 0.64))
-	rays_mat.set_shader_parameter("strength", lerpf(0.27, 0.33, p) * (1.0 - 0.45 * clearing))
+	rays_mat.set_shader_parameter("strength", lerpf(0.2, 0.24, p) * (1.0 - 0.5 * clearing))
 	return Color(0.93, 0.95, 1.0).lerp(Color(1.0, 0.98, 0.94), p)
 
 
@@ -319,16 +349,13 @@ func make_ambient() -> Node2D:
 	return GiantsAir.new()
 
 
-## The giants' sounds, made once with the game's little synth. Level 8's
-## friendly giant throws with the same kit.
+## The giants' sounds, made once with the game's little synth (their spears
+## bring their own: ThrownSpear.ensure_sounds). Level 8's friendly giant
+## throws with the same kit.
 static func register_sounds() -> void:
-	if Audio.has_sfx("axe_whirl"):
+	ThrownSpear.ensure_sounds()
+	if Audio.has_sfx("giant_hm"):
 		return
-	Audio.register("axe_whirl", Audio._join([Audio._sweep("triangle", 0.12, 190.0, 120.0, 0.3), Audio._noise(0.1, 0.12, 3, true)]))
-	Audio.register("axe_throw", Audio._join([Audio._noise(0.35, 0.35, 2, true), Audio._sweep("triangle", 0.3, 300.0, 520.0, 0.18)]))
-	Audio.register("axe_ride", Audio._join([Audio._noise(0.45, 0.28, 5, true), Audio._sweep("triangle", 0.4, 150.0, 210.0, 0.2)]))
-	Audio.register("axe_thud", Audio._join([Audio._thump(0.28, 0.85), Audio._noise(0.14, 0.45, 6, false), Audio._sweep("square", 0.08, 140.0, 70.0, 0.2)]))
-	Audio.register("rope", Audio._sweep("triangle", 0.25, 230.0, 160.0, 0.32, 24.0))
 	Audio.register("giant_hm", Audio._join([Audio._sweep("square", 0.45, 84.0, 74.0, 0.18, 4.0), Audio._sweep("triangle", 0.45, 168.0, 148.0, 0.26, 4.0)]))
 	Audio.register("giant_roar", Audio._join([Audio._sweep("square", 0.9, 70.0, 98.0, 0.22, 7.0), Audio._noise(0.9, 0.22, 10, true)]))
 	var ho: Array = []

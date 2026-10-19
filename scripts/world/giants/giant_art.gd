@@ -70,10 +70,16 @@ static func folk(style: String, pose: String) -> Dictionary:
 	return art("folk/%s/%s" % [style, pose])
 
 
-## The chief, bigger than all of them. Poses: "idle", "windup", "throw",
-## "laugh", "hold", "grind", "point".
+## The chief, bigger than all of them. Poses: "idle", "windup" (a war spear
+## drawn back), "windupride" (a riding spear), "throw", "laugh", "hold",
+## "grind", "point".
 static func chief(pose: String) -> Dictionary:
 	return art("chief/" + pose)
+
+
+## The wind-up pose that holds a spear of this kind ("war" or "ride").
+static func windup_pose(spear_kind: String) -> String:
+	return "windupride" if spear_kind == "ride" else "windup"
 
 
 ## A tiny piece of a giant's face for the dialogue box: it does not fit.
@@ -88,7 +94,7 @@ static func portrait(style: String) -> Texture2D:
 
 
 ## The hazy giant that winds up at the edge of the screen before a throw:
-## rising, axe drawn back, letting fly, follow-through. Faces right (thrown
+## rising, spear drawn back, letting fly, follow-through. Faces right (thrown
 ## from the left) unless `from_left` is false.
 static func shadow_frames(from_left := true) -> Array:
 	return art("shadow/%s" % from_left)["frames"]
@@ -200,7 +206,7 @@ static func _paint_key(key: String) -> Dictionary:
 			s["head_r"] = Vector2(31, 33)
 			s["head"] = Vector2(160, 76)
 			s["pose"] = parts[1]
-			s["face"] = {"laugh": "laugh", "hold": "squint", "throw": "grin", "windup": "grin"}.get(parts[1], "calm")
+			s["face"] = {"laugh": "laugh", "hold": "squint", "throw": "grin", "windup": "grin", "windupride": "grin"}.get(parts[1], "calm")
 			s["fade_from"] = 200
 			s["haze"] = 0.04
 			s["big"] = true
@@ -333,7 +339,7 @@ static func _pose_arms(pose: String, cx: float, sh_y: float, k: float) -> Array:
 			return [[sL, sL + Vector2(-16, 40) * k, sL + Vector2(6, 18) * k], [sR, sR + Vector2(16, 40) * k, sR + Vector2(-6, 18) * k]]
 		"wave":
 			return [[sL, sL + Vector2(-26, -20) * k, sL + Vector2(-28, -58) * k], [sR, sR + Vector2(10, 46) * k, sR + Vector2(4, 92) * k]]
-		"windup":
+		"windup", "windupride":
 			return [[sL, sL + Vector2(-30, -26) * k, sL + Vector2(-6, -66) * k], [sR, sR + Vector2(14, 40) * k, Vector2(cx + 40 * k, sh_y + 70 * k)]]
 		"throw":
 			return [[sL, sL + Vector2(-40, 8) * k, sL + Vector2(-72, 18) * k], [sR, sR + Vector2(14, 40) * k, Vector2(cx + 40 * k, sh_y + 70 * k)]]
@@ -629,33 +635,67 @@ static func _props(img: Image, pose: String, arms: Array, _s: Dictionary, k: flo
 							c = Color("6e7282")
 						_put(img, x, y, c)
 			_ball(img, hand, Vector2(11, 10) * k, SKIN)
-		"windup":
-			# The axe drawn back behind his head.
+		"windup", "windupride":
+			# A spear drawn back over his head, its point toward the crew: a
+			# red-banded war spear, or a golden riding spear with its rope.
 			var hand: Vector2 = arms[0][2]
-			_giant_axe(img, hand, hand + Vector2(34, -30) * k, k)
+			var d := Vector2(-0.85, 0.53).normalized()
+			_giant_spear(img, hand, d, 44.0 * k if k > 1.0 else 30.0, 96.0 * k if k > 1.0 else 80.0, pose == "windupride")
 			_ball(img, hand, Vector2(11, 10) * k, SKIN)
 		"grind":
 			pass
 
 
-## A giant hand axe from `grip` to `head_at`, the blade facing outward.
-static func _giant_axe(img: Image, grip: Vector2, head_at: Vector2, _k: float) -> void:
-	_capsule(img, grip, head_at, 4.0, func(x: int, y: int, v: float) -> void:
-		_put(img, x, y, _tone(_ramp(Color("b07a42")), v, x, y) if v >= 0.0 else INK))
-	var dir := (head_at - grip).normalized()
-	var side := dir.orthogonal()
-	for i in range(-6, 22):
-		for j in range(-8, 9):
-			var p := head_at + side * i + dir * j * 0.9
-			var u := (i + 6) / 28.0
-			if absf(j) > 4.0 + u * 6.0:
-				continue
-			var c := Color("9da1b2")
-			if u > 0.86:
+## A giant's spear through `grip`, pointing along `d`: `fwd` px of it ahead
+## of the hand (the point), `back` px behind (the butt). War spears are ash
+## wrapped in red bands with a red tassel; riding spears are golden, with
+## leather wraps and a coil of rope at the butt.
+static func _giant_spear(img: Image, grip: Vector2, d: Vector2, fwd: float, back: float, ride: bool) -> void:
+	var head_len := 22.0 if ride else 18.0
+	var tip := grip + d * fwd
+	var neck := tip - d * head_len
+	var butt := grip - d * back
+	var r := 3.5 if ride else 2.6
+	var wood := Color("d9a36a") if ride else Color("b07a42")
+	_capsule(img, butt, neck, r, func(x: int, y: int, v: float) -> void:
+		_put(img, x, y, _tone(_ramp(wood), v, x, y) if v >= 0.0 else INK))
+	var side := d.orthogonal()
+	var length := butt.distance_to(neck)
+	for i in int(length):
+		if i < 8 or i > length - 6 or i % 16 >= 4:
+			continue
+		for j in range(-int(r) + 1, int(r)):
+			var p := butt + d * i + side * j
+			var band := Color("5e3a22") if ride else Color("d0463b")
+			_put(img, int(p.x), int(p.y), band.lightened(0.18) if j < 0 else band)
+	# The point: a leaf of steel, bright along its upper edge.
+	var widest := 6.0 if ride else 4.8
+	for i in int(head_len * 2.0) + 1:
+		var q := i / (head_len * 2.0)
+		var w := maxf(widest * pow(sin(PI * q), 0.7), 0.8)
+		for j2 in int(w * 4.0) + 1:
+			var j := -w + j2 * 0.5
+			var p := neck + d * (q * head_len) + side * j
+			var c := Color("c9ccd8")
+			if j < -w + 1.2:
 				c = Color("ffffff")
-			elif u > 0.7:
+			elif j < 0.0:
 				c = Color("e3e4ea")
+			elif j > w * 0.5:
+				c = Color("8b8fa3")
 			_put(img, int(p.x), int(p.y), c)
+	if ride:
+		# A coil of rope at the butt, trailing off.
+		for i in 26:
+			var a := i * 0.7
+			var p := butt + Vector2(cos(a), sin(a)) * 5.0 + d * (i * 0.15)
+			_put(img, int(p.x), int(p.y), Color("c9a27a") if i % 2 == 0 else Color("7a5233"))
+	else:
+		# A red horsehair tassel, swinging back from the butt.
+		for i in 10:
+			for j in range(-2 - i / 3, 3 + i / 3):
+				var p := butt - d * i + side * j + Vector2(0, i * 0.4)
+				_put(img, int(p.x), int(p.y), Color("ef5a3c") if (i + j) % 3 != 0 else Color("a33236"))
 
 
 # --- the silhouettes ------------------------------------------------------------
@@ -700,43 +740,42 @@ static func _paint_shadow(frame: int, from_left: bool) -> Image:
 	var other := Vector2(cx - 48, sh_y + 6)
 	var elbow: Vector2
 	var hand: Vector2
-	var axe_to: Vector2
+	# Which way the spear points (toward the screen it is thrown into).
+	var aim: Vector2
 	match frame:
 		0:
 			elbow = shoulder + Vector2(18, 40)
 			hand = shoulder + Vector2(16, 82)
-			axe_to = hand + Vector2(22, -36)
+			aim = Vector2(0.35, -1.0)
 		1:
 			elbow = shoulder + Vector2(14, -42)
 			hand = shoulder + Vector2(-2, -84)
-			axe_to = hand + Vector2(-30, -22)
+			aim = Vector2(1.0, -0.3)
 		2:
 			elbow = shoulder + Vector2(40, -22)
 			hand = shoulder + Vector2(78, -30)
-			axe_to = hand + Vector2(34, -6)
+			aim = Vector2(1.0, 0.12)
 		_:
 			elbow = shoulder + Vector2(40, 20)
 			hand = shoulder + Vector2(60, 60)
-			axe_to = hand
+			aim = Vector2.ZERO
 	_capsule_mask(mask, other, other + Vector2(-10, 46), 14.0)
 	_capsule_mask(mask, other + Vector2(-10, 46), other + Vector2(-6, 92), 11.0)
 	_capsule_mask(mask, shoulder, elbow, 14.0)
 	_capsule_mask(mask, elbow, hand, 11.0)
 	ell.call(hand, Vector2(12, 11))
-	# The axe: a long haft and a broad crescent of a blade.
+	# The spear: a long haft through the fist and a leaf-shaped point.
 	if frame < 3:
-		_capsule_mask(mask, hand, axe_to, 3.5)
-		var along := (axe_to - hand).normalized()
+		var along := aim.normalized()
 		var side := along.orthogonal()
-		for y in range(int(axe_to.y) - 40, int(axe_to.y) + 41):
-			for x in range(int(axe_to.x) - 40, int(axe_to.x) + 41):
-				if x < 0 or y < 0 or x >= w or y >= h:
-					continue
-				var d := Vector2(x, y) - axe_to
-				var i := d.dot(side)
-				var j := d.dot(along)
-				if i >= -4.0 and i <= 32.0 and absf(j) <= 4.0 + i * 0.45 - (0.0 if i < 26.0 else (i - 26.0) * 0.6):
-					mask.set_pixel(x, y, Color.WHITE)
+		var tip := hand + along * 48.0
+		_capsule_mask(mask, hand - along * 78.0, tip - along * 14.0, 2.5)
+		for i in 15:
+			var wide := 5.0 * pow(sin(PI * i / 14.0), 0.7) + 0.6
+			for j in range(-int(wide), int(wide) + 1):
+				var p := tip - along * (14 - i) + side * j
+				if p.x >= 0.0 and p.y >= 0.0 and p.x < w and p.y < h:
+					mask.set_pixel(int(p.x), int(p.y), Color.WHITE)
 	if not from_left:
 		mask.flip_x()
 	# Colour: flat haze, a rim of warm light on the top and on the side facing

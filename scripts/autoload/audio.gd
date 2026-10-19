@@ -6,10 +6,14 @@ extends Node
 ## blips synthesised once at boot, so there are no sample files to ship and
 ## every sound shares the music's 8-bit voice. Levels can add their own with
 ## register() and the little synth below (_sweep, _arp, _noise, _thump, _join).
+## Characters' chiptune voices (ChipVoice) have their own few players on a
+## Voices bus (the VOICES setting) that feeds the SFX bus.
 
 const MUSIC := preload("res://assets/music/canopy_lofi.ogg")
 const SR := 22050
 const VOICES := 12
+## Syllables of speech: a few, so one can ring out while the next starts.
+const SPEECH := 3
 ## name -> file and tempo. Missing files fall back to the canopy theme.
 const TRACKS := {
 	"canopy": {"path": "res://assets/music/canopy_lofi.ogg", "bpm": 76.0},
@@ -20,6 +24,7 @@ const TRACKS := {
 	"giants": {"path": "res://assets/music/giants.ogg", "bpm": 100.0},
 	"cave": {"path": "res://assets/music/cave.ogg", "bpm": 70.0},
 	"finale": {"path": "res://assets/music/finale.ogg", "bpm": 76.0},
+	"squall": {"path": "res://assets/music/squall.ogg", "bpm": 138.0},
 }
 
 var track := ""
@@ -31,12 +36,16 @@ var _sfx := {}
 var _loop: AudioStreamPlayer
 var _music_bus := 0
 var _sfx_bus := 0
+var _voice_bus := 0
+var _speech: Array[AudioStreamPlayer] = []
+var _next_speech := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_music_bus = _make_bus("Music")
 	_sfx_bus = _make_bus("SFX")
+	_voice_bus = _make_bus("Voices", "SFX")
 	var muffle := AudioEffectLowPassFilter.new()
 	muffle.cutoff_hz = 700.0
 	AudioServer.add_bus_effect(_music_bus, muffle)
@@ -61,6 +70,11 @@ func _ready() -> void:
 	_loop = AudioStreamPlayer.new()
 	_loop.bus = "SFX"
 	add_child(_loop)
+	for i in SPEECH:
+		var s := AudioStreamPlayer.new()
+		s.bus = "Voices"
+		add_child(s)
+		_speech.append(s)
 
 	_build_sfx()
 	Settings.changed.connect(_apply_volume)
@@ -91,6 +105,17 @@ func play_note(sfx_name: String, semitones: float, volume_db := 0.0) -> void:
 	p.stream = stream
 	p.volume_db = volume_db
 	p.pitch_scale = pow(2.0, semitones / 12.0)
+	p.play()
+
+
+## One syllable of someone talking (see ChipVoice).
+func play_voice(stream: AudioStream, volume_db := 0.0) -> void:
+	if stream == null or Settings.sounds == 0 or Settings.voices == 0:
+		return
+	var p := _speech[_next_speech]
+	_next_speech = (_next_speech + 1) % SPEECH
+	p.stream = stream
+	p.volume_db = volume_db
 	p.play()
 
 
@@ -169,19 +194,20 @@ func muffle(on: bool) -> void:
 	AudioServer.set_bus_effect_enabled(_music_bus, 0, on)
 
 
-func _make_bus(bus_name: String) -> int:
+func _make_bus(bus_name: String, send := "Master") -> int:
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx == -1:
 		AudioServer.add_bus()
 		idx = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, bus_name)
-		AudioServer.set_bus_send(idx, "Master")
+		AudioServer.set_bus_send(idx, send)
 	return idx
 
 
 func _apply_volume() -> void:
 	_set_bus_level(_music_bus, Settings.music)
 	_set_bus_level(_sfx_bus, Settings.sounds)
+	_set_bus_level(_voice_bus, Settings.voices)
 
 
 func _set_bus_level(bus: int, level: int) -> void:

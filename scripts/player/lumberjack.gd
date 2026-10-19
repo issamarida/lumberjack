@@ -11,6 +11,32 @@ extends CharacterBody2D
 ## Chop-boost: an airborne chop that meets something falling (the
 ## "choppable_falling" group) launches him upward. The velocity is replaced,
 ## not added to, so every boost in a chain is the same height.
+##
+## Every press of chop is a swing, and none is ever lost: a press during the
+## freeze frames of a boost is kept, a press during a swing waits for its
+## live part to end (or goes at once if that swing already connected, or is
+## only recovering), and talking to someone only happens with both boots on
+## the ground. A swing that launched him leaves the next falling thing for
+## the next press (and its boost). Each frame the blade is swept along its
+## path and checked against each target's path, so nothing slips between two
+## frames, and a live swing always beats a falling thing that reaches him in
+## the same frame. A boost that landed on his own screen is his to keep.
+##
+## War spears (ThrownSpear) are struck only in the decisive frames of a
+## swing (STRIKE_AIR, STRIKE_GROUND); on the sweet frame (give or take
+## PERFECT_WINDOW) it is a PERFECT, which launches him a little higher.
+##
+## The chop contract, for anything that can be chopped: be in the
+## "choppable" group (and "choppable_falling" to launch an airborne chop),
+## have chop(by: Lumberjack, facing: int) -> bool, and optionally a
+## `chop_radius` (extra reach around it). Something that judges contact for
+## itself (a thrown spear only meets the decisive frames of a swing) also has
+## meets_blade(by: Lumberjack, blade: Dictionary) -> bool; see _blade().
+##
+## Moving floors that report their own exact motion carry him exactly, pixel
+## for pixel (riding spears: carry(point) -> how far that point moved this
+## frame, carry_velocity(), supports(point), and local_of()/world_of() so
+## puppets in rooms are drawn on the same floor at this machine's own clock).
 
 signal landed(impact: float)
 signal hurt(hp: int)
@@ -52,6 +78,28 @@ const HITSTOP_FRAMES := 2
 const TIMED_BOUNCE := 1.18
 ## Rising notes (semitones) for each boost in a chain before landing.
 const CHAIN_NOTES := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+## A press waits at most this long for the swing before it to free up.
+const CHOP_QUEUE := 0.32
+## The decisive part of a swing, in frames from the press (1 = the press
+## frame): only here can the edge strike something that judges its own
+## contact (a war spear). The rest of the swing still chops falling things.
+const STRIKE_AIR := Vector2i(3, 6)
+const STRIKE_GROUND := Vector2i(4, 8)
+## The frame the blade sweeps level through the strike zone: a strike whose
+## spear passes nearest the edge on this frame (give or take PERFECT_WINDOW
+## seconds) is a PERFECT.
+const SWEET_AIR := 5
+const SWEET_GROUND := 7
+const PERFECT_WINDOW := 0.021
+## A PERFECT strike launches him this much higher (-206 px/s, about 33 px).
+const PERFECT_LIFT := 1.075
+## The decisive sweep, relative to the boots (facing right): from over his
+## hat to the front of his belt, this far around it. A sharp axe reaches
+## further.
+const STRIKE_FROM := Vector2(4, -18)
+const STRIKE_TO := Vector2(10, -6)
+const STRIKE_REACH := 7.0
+const SHARP_STRIKE_REACH := 9.0
 
 ## Physics layer for the one-way platform on top of every head.
 const HEAD_LAYER := 4
@@ -70,8 +118,8 @@ const B_LIE := 64
 const B_SIT := 128
 const B_SHAKE := 256
 
-## Developer flying (debug builds only, V to toggle): no gravity, no walls,
-## no harm. Move left/right, jump to rise, down to sink; hold chop to go faster.
+## Developer flying (V to toggle; see dev_tools()): no gravity, no walls, no
+## harm. Move left/right, jump to rise, down to sink; hold chop to go faster.
 const FLY_SPEED := 120.0
 const FLY_FAST := 3.0
 
@@ -97,6 +145,9 @@ var fly := false
 var chain := 0
 ## How far this puppet moved this frame, for anyone standing on its head.
 var frame_motion := Vector2.ZERO
+## Where he stood when this frame began (things that sweep a hit along his
+## path this frame read it).
+var prev_position := Vector2.ZERO
 var head: StaticBody2D
 
 ## Synced state: written by the owner, read on every other machine.
@@ -106,19 +157,41 @@ var ns_bits := 0
 var ns_chop := -1.0
 var ns_hp := MAX_HP
 var ns_t := 0.0
+## The net id of the moving floor he stands on ("" if none) and his boots in
+## its own frame, so puppets can be drawn riding it without lag.
+var ns_ride := ""
+var ns_ride_at := Vector2.ZERO
 
 var _coyote := 0.0
 var _buffer := 0.0
 var _chop_t := -1.0
 var _chop_len := CHOP_TIME
-var _chop_buffer := 0.0
+var _chop_queue := 0.0
+## Presses seen this frame (kept through the freeze frames of a boost).
+var _chop_pressed := false
+var _jump_pressed := false
+## Frames since the press that started this swing (1 = the press frame),
+## and the level clock on that frame.
+var _swing_f := 0
+var _press_clock := 0.0
+## This swing has chopped something: a new press may cut it short.
+var _swing_hit := false
 var _mercy := 0
 var _boosted_swing := false
 var _hitstop := 0
 var _boost_fx_at := Vector2.ZERO
 var _boost_from: Node
-var _boost_time := -10.0
-var _pre_boost_vy := 0.0
+var _boost_perfect := false
+var _since_boost := 10.0
+## Where each nearby choppable was at the end of last frame ({instance id:
+## [physics frame, position]}), to sweep its path.
+var _seen := {}
+## Where his boots were at the end of each of the last few frames.
+var _history := PackedVector2Array()
+## The moving floor carrying him (a riding spear), if any.
+var _carrier: Node2D
+var _ride_w := 0.0
+var _ride_last := Vector2.ZERO
 var _invuln := 0.0
 var _knock := 0.0
 var _anim_t := 0.0
@@ -198,9 +271,18 @@ func _exit_tree() -> void:
 		local_player = null
 
 
+## Developer tools (flying) are on when running from the editor or a debug
+## export, or in any build started with `-- --dev`. Off for players.
+static func dev_tools() -> bool:
+	return OS.is_debug_build() or "--dev" in OS.get_cmdline_user_args()
+
+
 func _physics_process(delta: float) -> void:
 	if is_local:
 		_drive(delta)
+		_history.append(global_position)
+		if _history.size() > 12:
+			_history.remove_at(0)
 		_publish()
 	else:
 		_puppet()
@@ -210,8 +292,12 @@ func _physics_process(delta: float) -> void:
 # --- the local lumberjack -------------------------------------------------------
 
 func _drive(delta: float) -> void:
+	prev_position = global_position
 	if _hitstop > 0:
-		# A beat of stillness sells the hit. Only this lumberjack stops.
+		# A beat of stillness sells the hit. Only this lumberjack stops, and
+		# a press in the meantime is kept for the moment it ends.
+		_read_presses()
+		_track_choppables()
 		_hitstop -= 1
 		if _hitstop == 0:
 			_boost_burst()
@@ -220,11 +306,13 @@ func _drive(delta: float) -> void:
 		_drift(delta)
 		_animate(delta)
 		return
-	if OS.is_debug_build() and Input.is_action_just_pressed("dev_fly"):
+	if dev_tools() and Input.is_action_just_pressed("dev_fly"):
 		set_fly(not fly)
 	if fly:
 		_fly(delta)
 		return
+	_read_presses()
+	_since_boost += delta
 	var on_floor := is_on_floor()
 	var can_move := controllable and not paused and _knock <= 0.0 and pose == ""
 	var input_x := Input.get_axis("move_left", "move_right") if can_move else 0.0
@@ -242,7 +330,8 @@ func _drive(delta: float) -> void:
 	_coyote = COYOTE if on_floor else _coyote - delta
 	_buffer -= delta
 	var acting := controllable and not paused and pose == ""
-	if acting and Input.is_action_just_pressed("jump"):
+	if _jump_pressed:
+		_jump_pressed = false
 		_buffer = BUFFER
 	if _buffer > 0.0 and _coyote > 0.0:
 		_buffer = 0.0
@@ -253,7 +342,7 @@ func _drive(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_squash = Vector2(0.8, 1.2)
 			Audio.play("jump", -4.0)
-	if acting and Input.is_action_just_released("jump") and velocity.y < 0.0 and Time.get_ticks_msec() / 1000.0 - _boost_time > 0.25:
+	if acting and Input.is_action_just_released("jump") and velocity.y < 0.0 and _since_boost > 0.25:
 		velocity.y *= JUMP_CUT
 
 	var accel := ACCEL if on_floor else AIR_ACCEL
@@ -263,31 +352,17 @@ func _drive(delta: float) -> void:
 	if absf(input_x) > 0.01 and _knock <= 0.0:
 		facing = 1 if input_x > 0.0 else -1
 
-	_chop_buffer -= delta
-	if acting and Input.is_action_just_pressed("chop"):
-		if not _try_interact():
-			_chop_buffer = 0.12
-	if _chop_buffer > 0.0 and _chop_t < 0.0:
-		_chop_buffer = 0.0
-		_start_chop(on_floor)
-	if _chop_t >= 0.0:
-		_chop_t += delta
-		var airborne := _chop_len < CHOP_TIME
-		if _chop_t >= (0.02 if airborne else 0.04) and _chop_t <= (_chop_len if airborne else 0.2):
-			_chop_hit(false)
-		if _chop_t >= _chop_len:
-			_chop_t = -1.0
-			if airborne and not _boosted_swing:
-				_mercy = MERCY_FRAMES
-	elif _mercy > 0:
-		_mercy -= 1
-		if not is_on_floor():
-			_chop_hit(true)
+	_swing(on_floor, delta)
 
 	# Riding on a teammate's head: move with them.
 	if _riding and is_instance_valid(_riding):
 		global_position += _riding.frame_motion
 	_riding = null
+	# Riding a moving floor that reports its own motion (a riding spear):
+	# first move exactly as the point under his boots moved, then walk.
+	var carried := _carrier if _carrier and is_instance_valid(_carrier) and _was_floor else null
+	if carried:
+		_ride(carried, carried.call("carry", global_position))
 
 	var vy_before := velocity.y
 	move_and_slide()
@@ -298,16 +373,87 @@ func _drive(delta: float) -> void:
 			_land(maxf(_air_vy, vy_before))
 		_air_vy = 0.0
 		_notify_floor(just_landed)
+	else:
+		_carrier = null
+	if carried and _carrier != carried and not is_on_floor():
+		# Off the end or jumped: keep the floor's sideways speed (never its
+		# rise or fall, so a jump off it is always a full jump).
+		velocity.x += (carried.call("carry_velocity") as Vector2).x
 	_was_floor = is_on_floor()
 	_animate(delta)
 
 
+## Notes this frame's presses; they are kept until they can be used (through
+## the freeze frames of a boost, or until the swing before frees up).
+func _read_presses() -> void:
+	if not controllable or paused or pose != "":
+		return
+	if Input.is_action_just_pressed("jump"):
+		_jump_pressed = true
+	if Input.is_action_just_pressed("chop"):
+		# Talking needs both boots on the ground: in the air it is a swing.
+		if not (_hitstop == 0 and is_on_floor() and _try_interact()):
+			_chop_pressed = true
+
+
+## Starts a waiting press as soon as the swing before allows, runs the swing
+## and the mercy frames after it, and keeps track of what is in reach.
+func _swing(on_floor: bool, delta: float) -> void:
+	_chop_queue -= delta
+	if _chop_pressed:
+		_chop_pressed = false
+		_chop_queue = CHOP_QUEUE
+	if _chop_queue > 0.0 and _swing_free():
+		_chop_queue = 0.0
+		_start_chop(on_floor)
+	if _chop_t >= 0.0:
+		_chop_t += delta
+		_swing_f += 1
+		var airborne := _chop_len < CHOP_TIME
+		if _falls_live(_swing_f):
+			_chop_hit(false)
+		if _swing_f >= _swing_len():
+			_chop_t = -1.0
+			if airborne and not _boosted_swing:
+				_mercy = MERCY_FRAMES
+	elif _mercy > 0:
+		_mercy -= 1
+		if not is_on_floor():
+			_chop_hit(true)
+	_track_choppables()
+
+
 func _start_chop(on_floor: bool) -> void:
 	_chop_t = 0.0
+	_swing_f = 0
 	_chop_len = CHOP_TIME if on_floor else AIR_CHOP_TIME
 	_boosted_swing = false
+	_swing_hit = false
 	_mercy = 0
+	_press_clock = Level.current.clock if Level.current else 0.0
 	Audio.play("swish", -3.0)
+
+
+## Frames in this swing.
+func _swing_len() -> int:
+	return roundi(_chop_len * Engine.physics_ticks_per_second)
+
+
+## Swing frame `f` chops falling things: an airborne swing from its second
+## frame to its last; a grounded one through its sweep and follow-through.
+## (The levels' chains are tuned to these: a boost a frame after the press.)
+func _falls_live(f: int) -> bool:
+	if _chop_len >= CHOP_TIME:
+		return f >= 3 and f <= 12
+	return f >= 2 and f <= _swing_len()
+
+
+## True when a new press may start a swing now: none is running, the one
+## running already chopped something, or it is only recovering.
+func _swing_free() -> bool:
+	if _chop_t < 0.0 or _swing_hit:
+		return true
+	return _chop_len >= CHOP_TIME and _swing_f >= 12
 
 
 ## Talk instead of swinging when someone nearby has something to say.
@@ -319,29 +465,133 @@ func _try_interact() -> bool:
 	return false
 
 
+## Where the blade reaches for falling things, with his boots at `at`.
+func _reach_point(at: Vector2) -> Vector2:
+	return at + Vector2(facing * 10, -13)
+
+
+## The blade this frame, from where he stands to where he is heading by the
+## end of it. Things that judge contact for themselves get this:
+##   reach_from, reach_to   the reach point at both ends of the frame
+##   radius                 reach around it (wider with a sharp axe)
+##   pos, move              his boots now, and this frame's motion
+##   facing                 1 or -1
+##   strike                 true in the decisive frames of the swing
+##   strike_a, strike_b     the decisive sweep, relative to the boots (a
+##                          segment from over his hat to his belt, in front)
+##   strike_r               reach around that sweep
+##   sweet_at               the clock time of the swing's sweet frame
+##   air                    airborne
+##   track, track_t0        his boots frame by frame around now (the last
+##                          few frames, then on as he will fall or rise),
+##                          the first at clock track_t0 (to time a PERFECT)
+func _blade(falling_only: bool) -> Dictionary:
+	var dt := get_physics_process_delta_time()
+	var ground_swing := _chop_len >= CHOP_TIME
+	var frames := STRIKE_GROUND if ground_swing else STRIKE_AIR
+	var sweet := SWEET_GROUND if ground_swing else SWEET_AIR
+	var move := velocity * dt
+	var air := not is_on_floor()
+	var now := Level.current.clock if Level.current else 0.0
+	var track := PackedVector2Array()
+	if not _history.is_empty() and _history[-1].distance_to(global_position) < 0.01:
+		track = _history.duplicate()
+	else:
+		track.append(global_position)
+	var track_t0 := now - dt * track.size()
+	var p := global_position
+	var v := velocity
+	for i in 10:
+		p += v * dt
+		track.append(p)
+		if air:
+			v.y = minf(v.y + GRAVITY * (1.2 if v.y > 0.0 else 1.0) * dt, MAX_FALL)
+	return {
+		"reach_from": _reach_point(global_position),
+		"reach_to": _reach_point(global_position + move),
+		"radius": REACH * (1.5 if Run.sharp_axe else 1.0),
+		"pos": global_position,
+		"move": move,
+		"facing": facing,
+		"strike": not falling_only and _chop_t >= 0.0 and _swing_f >= frames.x and _swing_f <= frames.y,
+		"strike_a": Vector2(STRIKE_FROM.x * facing, STRIKE_FROM.y),
+		"strike_b": Vector2(STRIKE_TO.x * facing, STRIKE_TO.y),
+		"strike_r": SHARP_STRIKE_REACH if Run.sharp_axe else STRIKE_REACH,
+		"sweet_at": _press_clock + (sweet - 1) * dt,
+		"air": air,
+		"track": track,
+		"track_t0": track_t0,
+	}
+
+
 func _chop_hit(falling_only: bool) -> void:
-	var reach := global_position + Vector2(facing * 10, -13)
-	var radius := REACH * (1.5 if Run.sharp_axe else 1.0)
-	var airborne := not is_on_floor()
+	var blade := _blade(falling_only)
+	var airborne: bool = blade["air"]
 	for node in get_tree().get_nodes_in_group("choppable"):
 		var falling := node.is_in_group("choppable_falling")
 		if falling_only and not falling:
 			continue
 		var n2 := node as Node2D
-		if n2 == null or n2.global_position.distance_to(reach) >= radius + float(node.get("chop_radius") if "chop_radius" in node else 0.0):
+		if n2 == null:
 			continue
-		if not node.call("chop", self, facing):
+		# A swing that already launched him is spent for falling things: the
+		# next one in a chain waits for the next press (and its boost).
+		if falling and _boosted_swing:
 			continue
+		var judges := node.has_method("meets_blade")
+		var met: bool = node.call("meets_blade", self, blade) if judges else _reaches(n2, blade)
+		if not met or not node.call("chop", self, facing):
+			continue
+		_swing_hit = true
 		chopped.emit(node)
-		Audio.play("tok")
+		if not judges:
+			Audio.play("tok")
 		if airborne and falling and not _boosted_swing:
-			_boost(node)
+			_boost(node, bool(node.get("perfect")) if "perfect" in node else false)
 
 
-func _boost(from: Node) -> void:
+## The plain contact test: the target's path this frame against the reach
+## point's path, as one relative segment, so a fast pass between two frames
+## still counts.
+func _reaches(n: Node2D, blade: Dictionary) -> bool:
+	var r: float = float(blade["radius"]) + (float(n.get("chop_radius")) if "chop_radius" in n else 0.0)
+	var now := n.global_position
+	var before := now
+	var rec: Array = _seen.get(n.get_instance_id(), [])
+	if rec.size() == 2 and int(rec[0]) == Engine.get_physics_frames() - 1:
+		before = rec[1]
+	var a := before - (blade["reach_from"] as Vector2)
+	var b := now - (blade["reach_to"] as Vector2)
+	return Geometry2D.get_closest_point_to_segment(Vector2.ZERO, a, b).length() < r
+
+
+## Remembers where everything choppable nearby is this frame.
+func _track_choppables() -> void:
+	var frame := Engine.get_physics_frames()
+	if _seen.size() > 96:
+		_seen.clear()
+	for node in get_tree().get_nodes_in_group("choppable"):
+		var n2 := node as Node2D
+		if n2 and n2.global_position.distance_squared_to(global_position) < 160.0 * 160.0:
+			_seen[n2.get_instance_id()] = [frame, n2.global_position]
+
+
+## True if his swing chops `node` this frame. Anything about to hurt him
+## asks first (it moves before he does), so a live swing wins a tie.
+func blade_covers(node: Node2D) -> bool:
+	if not is_local or fly or bubbled or _hitstop > 0:
+		return false
+	var live := (_chop_t >= 0.0 and _falls_live(_swing_f + 1)) or (_mercy > 0 and not is_on_floor())
+	if not live or (_mercy > 0 and not node.is_in_group("choppable_falling")):
+		return false
+	if _boosted_swing and node.is_in_group("choppable_falling"):
+		return false
+	return _reaches(node, _blade(true))
+
+
+func _boost(from: Node, perfect := false) -> void:
 	_boosted_swing = true
-	_pre_boost_vy = velocity.y
-	velocity.y = BOOST_VELOCITY
+	velocity.y = BOOST_VELOCITY * (PERFECT_LIFT if perfect else 1.0)
 	_coyote = 0.0
 	_buffer = 0.0
 	_air_vy = 0.0
@@ -349,31 +599,43 @@ func _boost(from: Node) -> void:
 	chain += 1
 	_hitstop = HITSTOP_FRAMES
 	_boost_from = from
-	_boost_time = Time.get_ticks_msec() / 1000.0
+	_boost_perfect = perfect
+	_since_boost = 0.0
 	_boost_fx_at = (from as Node2D).global_position if from is Node2D else global_position
-	_squash = Vector2(0.75, 1.25)
+	_squash = Vector2(0.75, 1.25) if not perfect else Vector2(0.7, 1.3)
 	Audio.play_note("boost", CHAIN_NOTES[mini(chain - 1, CHAIN_NOTES.size() - 1)], -2.0)
+	if perfect:
+		Audio.play("perfect", -3.0, 0.0)
+		Run.add(jack, "perfects")
 	Run.add(jack, "boosts")
 	Run.best(jack, "chain", chain)
 	boosted.emit(chain)
 
 
-## The host gave that falling object to someone else first: take the boost back.
-func undo_boost(from: Node) -> void:
-	if from != _boost_from or Time.get_ticks_msec() / 1000.0 - _boost_time > 0.6:
-		return
-	_boost_from = null
-	if not is_on_floor():
-		velocity.y = maxf(velocity.y, _pre_boost_vy)
-	chain = maxi(chain - 1, 0)
-
-
 func _boost_burst() -> void:
 	var parent := get_parent()
-	Fx.chips(parent, _boost_fx_at, Vector2(3, 2))
-	Fx.leaf_burst(parent, _boost_fx_at, 4)
-	if chain >= 2:
-		ChainPop.show_over(self, chain)
+	# Wood chips and leaves off a falling thing; a spear throws its own sparks.
+	var own := is_instance_valid(_boost_from) and _boost_from.has_method("meets_blade")
+	if not own:
+		Fx.chips(parent, _boost_fx_at, Vector2(3, 2))
+		Fx.leaf_burst(parent, _boost_fx_at, 4)
+	if _boost_perfect:
+		var at := global_position + Vector2(facing * 6, -10)
+		Fx.burst(parent, at, "plus", 10, 0.6, ["ffffff", "fff2b0", "ffd76a", "ffb050"], {"spread": 180.0, "speed": Vector2(30, 70), "gravity": Vector2(0, 40), "damping": Vector2(40, 80)})
+		Fx.burst(parent, at, "dot", 12, 0.45, ["ffffff", "ffd76a"], {"dir": Vector2(facing, -0.6), "spread": 70.0, "speed": Vector2(60, 130), "gravity": Vector2(0, 260)})
+	if chain >= 2 or _boost_perfect:
+		ChainPop.show_over(self, chain, _boost_perfect)
+
+
+## Moves him with the floor under his boots: up and down exactly, sideways
+## unless a wall is in the way (the floor slides out from under him then).
+func _ride(floor_node: Node2D, d: Vector2) -> void:
+	if d.y != 0.0:
+		global_position.y += d.y
+	if d.x != 0.0:
+		add_collision_exception_with(floor_node)
+		move_and_collide(Vector2(d.x, 0.0))
+		remove_collision_exception_with(floor_node)
 
 
 ## A bounce pad launched him. Jumping just as he lands on it (a well-timed
@@ -435,6 +697,11 @@ func respawn(at: Vector2, refill: bool) -> void:
 	velocity = Vector2.ZERO
 	_knock = 0.0
 	_chop_t = -1.0
+	_chop_queue = 0.0
+	_chop_pressed = false
+	_mercy = 0
+	_carrier = null
+	_history.clear()
 	_air_vy = 0.0
 	_invuln = 1.0
 	chain = 0
@@ -473,18 +740,28 @@ func _land(impact: float) -> void:
 func _notify_floor(just_landed: bool) -> void:
 	var seen := {}
 	_on_hanging_log = false
+	# Snapped down onto the floor without sliding into it, nothing reports it:
+	# still on the same moving floor if his boots are still on it.
+	var kept: Node2D = _carrier if _carrier and is_instance_valid(_carrier) and _carrier.call("supports", global_position) else null
+	_carrier = null
+	var floors := 0
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var other := c.get_collider()
 		if other == null or seen.has(other) or c.get_normal().y > -0.5:
 			continue
 		seen[other] = true
+		floors += 1
 		if other is StaticBody2D and (other as Node).has_meta("carrier"):
 			_riding = (other as Node).get_meta("carrier")
 			continue
+		if other.has_method("carry"):
+			_carrier = other as Node2D
 		_on_hanging_log = _on_hanging_log or other is MovingBranch
 		if other.has_method("on_stood"):
 			other.call("on_stood", self, just_landed)
+	if floors == 0 and kept:
+		_carrier = kept
 
 
 # --- bubbles (rooms only) -------------------------------------------------------
@@ -499,6 +776,7 @@ func become_bubble() -> void:
 	_bubble_wait = 0.0
 	velocity = Vector2.ZERO
 	_chop_t = -1.0
+	_carrier = null
 	chain = 0
 	Audio.play("seed", -2.0)
 	Run.add(jack, "bubbles")
@@ -563,7 +841,7 @@ func _nearest_teammate() -> Lumberjack:
 
 func _make_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop: String in ["ns_pos", "ns_vel", "ns_bits", "ns_chop", "ns_hp", "ns_t"]:
+	for prop: String in ["ns_pos", "ns_vel", "ns_bits", "ns_chop", "ns_hp", "ns_t", "ns_ride", "ns_ride_at"]:
 		var path := NodePath(".:" + prop)
 		cfg.add_property(path)
 		cfg.property_set_spawn(path, false)
@@ -598,12 +876,18 @@ func _publish() -> void:
 		"sit": bits |= B_SIT
 		"shake": bits |= B_SHAKE
 	ns_bits = bits
+	ns_ride = ""
+	if _carrier and is_instance_valid(_carrier) and is_on_floor() and Level.current:
+		var id: Variant = Level.current.id_of(_carrier)
+		if typeof(id) == TYPE_STRING:
+			ns_ride = id
+			ns_ride_at = _carrier.call("local_of", global_position)
 
 
 func _on_synced() -> void:
 	if _snaps.size() > 0 and ns_t <= float(_snaps[-1][0]):
 		return
-	_snaps.append([ns_t, ns_pos, ns_vel, ns_bits, ns_chop, ns_hp])
+	_snaps.append([ns_t, ns_pos, ns_vel, ns_bits, ns_chop, ns_hp, ns_ride, ns_ride_at])
 	if _snaps.size() > 30:
 		_snaps.pop_front()
 
@@ -627,7 +911,7 @@ func _puppet() -> void:
 			a = b
 	elif t > float(a[0]):
 		pos += (a[2] as Vector2) * minf(t - float(a[0]), 0.1)
-	global_position = pos.round()
+	global_position = _riding_pos(a, pos).round()
 	frame_motion = global_position - before
 	velocity = a[2]
 	var bits: int = a[3]
@@ -642,6 +926,23 @@ func _puppet() -> void:
 		_set_bubbled(bits & B_BUBBLE != 0)
 	(head.get_child(0) as CollisionShape2D).disabled = bubbled or _hidden or pose != ""
 	_animate_puppet(bits)
+
+
+## A puppet standing on a moving floor (a riding spear) is drawn on it as it
+## is on this screen now, not where it was a tenth of a second ago (the floor
+## runs on the shared clock, so it is in the same place everywhere). It eases
+## in and out of the lagged replay as its owner boards and leaves.
+func _riding_pos(snap: Array, lagged: Vector2) -> Vector2:
+	var dt := get_physics_process_delta_time()
+	var on: Variant = null
+	if snap.size() > 7 and str(snap[6]) != "" and Level.current:
+		on = Level.current.entities.get(str(snap[6]))
+	if on != null and is_instance_valid(on) and (on as Node).has_method("world_of"):
+		_ride_last = (on as Node).call("world_of", snap[7])
+		_ride_w = minf(_ride_w + dt / 0.12, 1.0)
+	else:
+		_ride_w = maxf(_ride_w - dt / 0.12, 0.0)
+	return lagged.lerp(_ride_last, _ride_w) if _ride_w > 0.0 else lagged
 
 
 func _animate_puppet(bits: int) -> void:

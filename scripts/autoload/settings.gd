@@ -9,12 +9,14 @@ signal changed
 signal device_changed
 
 const PATH := "user://settings.cfg"
-const KEYS := ["music", "sounds", "sun_rays", "leaves", "shake", "fullscreen"]
+const KEYS := ["music", "sounds", "voices", "sun_rays", "leaves", "cinematic", "shake", "fullscreen"]
 
 var music := 7          ## 0..10
 var sounds := 8         ## 0..10
+var voices := 7         ## 0..10: the chiptune voices under the text (part of sounds)
 var sun_rays := true    ## god rays + floating motes
 var leaves := true      ## ambience: drifting leaves and dusk fireflies (landing bursts always play)
+var cinematic := true   ## the film look: colour grade, vignette, a little grain (FilmGrade)
 var shake := true       ## camera shake on hits and hard landings
 var fullscreen := false
 ## Not a setting: whether the last input came from a gamepad, so signs and
@@ -83,6 +85,7 @@ func _load() -> void:
 			set(key, value)
 	music = clampi(music, 0, 10)
 	sounds = clampi(sounds, 0, 10)
+	voices = clampi(voices, 0, 10)
 
 
 func _setup_input() -> void:

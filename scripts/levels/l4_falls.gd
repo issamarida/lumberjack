@@ -5,7 +5,8 @@ extends LevelDef
 ## the campaign: rocks jutting from a huge waterfall, spouts that gush on a
 ## steady beat, snapping logs wedged in the face and twigs washed over the
 ## edge for a chop-boost or two. At the top, the crew sees home for the first
-## time: far across the valley, a tiny cabin by the lake with its lamp lit.
+## time: far across the valley, a tiny cabin by the lake with its lamp lit,
+## and a dark cloud sitting squat over the water where no cloud should be.
 ##
 ## The camera climbs with the crew (camera = "vertical"): the level is one
 ## screen wide and eight tall. Progress is height, so the gorge drops away,
@@ -22,14 +23,17 @@ const OPEN_SWEEP := 3.4
 const LINES := {
 	"arrive": [
 		{"who": "barnaby", "text": "THE OLD PATH ENDS AT THE FALLS. ONLY WAY ON IS UP."},
-		{"who": "otto", "text": "UP THERE? BESIDE ALL THAT WATER?", "else": "drop", "only": "crew"},
+		{"who": "pip", "text": "A PROPER CLIMB! LAST ONE UP'S A WET SOCK!", "else": "drop", "only": "crew"},
 		{"who": "hilde", "text": "MIND THE SPOUTS. THEY DRIP BEFORE THEY GUSH.", "else": "barnaby"},
 	],
 	"summit": [
 		{"who": "barnaby", "text": "THERE IT IS. HOME. MOSS WILL HAVE THE KETTLE ON."},
+		# The first sight of the Old Squall, settled over the lake (the giants'
+		# chief says so in Level 6).
+		{"who": "hilde", "text": "THAT BLACK CLOUD, SQUATTING OVER THE LAKE. NO CLOUD SITS THAT STILL.", "else": "barnaby"},
 		# The first hint of the hunger that drives Level 5. Pip's line; if Pip
 		# isn't in the run, whichever crewmate is here says it (see _hungry()).
-		{"who": "pip", "text": "KETTLE'S NO USE TO US UP HERE. I'M STARVING.", "only": "crew"},
+		{"who": "pip", "text": "CLOUD OR NO CLOUD, I'M STARVING. WHEN'S SUPPER?", "only": "crew"},
 	],
 }
 
@@ -53,6 +57,7 @@ func _init() -> void:
 	camera_x = 160.0
 	leash = 180.0
 	music = "falls"
+	grade = ["midday"]
 	backdrop = preload("res://shaders/backdrops/falls.gdshader")
 	forest = false
 	foreground = "none"
@@ -245,7 +250,8 @@ func _prop(level: Level, tex: Texture2D, at: Vector2, z: int) -> void:
 func begin(level: Level) -> float:
 	if Net.is_host():
 		level.get_tree().create_timer(OPEN_HOLD + OPEN_SWEEP - 0.6, false).timeout.connect(func() -> void:
-			if DialogueBox.instance and level.active and level.clock < OPEN_HOLD + OPEN_SWEEP + 1.0:
+			# The crew may have left the level before the sweep ended.
+			if DialogueBox.instance and is_instance_valid(level) and level.active and level.clock < OPEN_HOLD + OPEN_SWEEP + 1.0:
 				DialogueBox.instance.start("arrive", LINES["arrive"], {"pause": false}))
 	return OPEN_HOLD + OPEN_SWEEP
 

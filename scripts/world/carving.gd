@@ -1,10 +1,12 @@
 class_name Carving
 extends Area2D
-## One of Barnaby's carvings, scattered when the raft broke up: a little
-## wooden bear, owl, fish or cat, three to a level. They carry over from
-## level to level, get traded with the giants in Level 6, and stand in a
-## row on the mantel at the end. Found ones stay found (a replay shows a
-## faint outline instead).
+## One of the carvings Barnaby and Otto made for the southern market,
+## scattered when the Old Squall broke up the raft: a little wooden bear,
+## owl, fish or cat, three to a level. They carry over from level to level,
+## one gets traded with the giants in Level 6, and the rest stand in a row
+## on the mantel at the end. Found ones stay found (a replay shows a faint
+## outline instead). Each has a name and a memory (CarvingLore), shown on
+## every screen as it is found.
 
 signal found(jack: int, index: int)
 
@@ -85,6 +87,8 @@ func on_granted(what: String, peer: int) -> void:
 		Run.carvings[Run.carving_key(level_no, index)] = jack
 		Run.add(jack, "carvings")
 	found.emit(jack, index)
+	if Hud.instance:
+		Hud.instance.toast_carving(level_no, index, jack)
 
 
 func _take() -> void:

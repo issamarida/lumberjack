@@ -19,8 +19,9 @@ export_credentials.cfg
 data_*/
 mono_crash.*.json
 
-# Export outputs
+# Export outputs (tools/release.sh builds into build/)
 *.exe
+/build/
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
 
@@ -28,4 +29,5 @@ mono_crash.*.json
 CLAUDE.md
 CLAUDE.local.md
 V*.md
+AGENTS.md
 .claude/

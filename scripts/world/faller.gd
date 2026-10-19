@@ -10,9 +10,10 @@ extends Node2D
 ##
 ## The host decides when one appears (Level.spawn_faller). Every machine
 ## then simulates the same fall from the same seed and checks it only
-## against its own lumberjack. A chop is claimed from the host; the first
-## chopper wins (same host frame: both win), and anyone who boosted off it
-## too late has the boost taken back.
+## against its own lumberjack. A chop is claimed from the host, who credits
+## the first chopper (same host frame: both); a boost that landed on a
+## chopper's own screen is never taken back, so a chop in time always flies.
+## A live swing also wins a tie: it is not hurt by what it is about to chop.
 
 signal gone
 
@@ -130,9 +131,10 @@ func on_granted(what: String, peer: int) -> void:
 	Run.add(Net.jack_of(peer), "chopped")
 
 
-func on_denied(what: String) -> void:
-	if what == "chop" and Lumberjack.local_player:
-		Lumberjack.local_player.undo_boost(self)
+## Someone else chopped it first: they get the credit, this machine keeps
+## the boost it already gave.
+func on_denied(_what: String) -> void:
+	pass
 
 
 ## Someone else's lumberjack took the hit: crack it here too.
@@ -145,7 +147,7 @@ func _check_player() -> void:
 	if not harmful:
 		return
 	var p := Lumberjack.local_player
-	if p == null or not p.can_be_hit():
+	if p == null or not p.can_be_hit() or p.blade_covers(self):
 		return
 	var body := p.global_position + Vector2(0, -8)
 	if position.distance_to(body) < 5.5 + _radius():

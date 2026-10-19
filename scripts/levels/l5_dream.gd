@@ -63,6 +63,7 @@ func _init() -> void:
 	death_y = 250.0
 	start = Vector2(36, 120)
 	music = "dream"
+	grade = ["dream"]
 	opening = "mushrooms"
 	backdrop = preload("res://shaders/backdrops/dream.gdshader")
 	rays = false

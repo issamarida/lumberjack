@@ -124,7 +124,8 @@ void fragment() {
 	float ang = atan(rel.y, rel.x);
 	float fan = noise(ang * 26.0 + floor(c.x * 0.02) * 0.37) * noise(ang * 61.0 + 3.0);
 	float reach = smoothstep(320.0, 20.0, d) * smoothstep(-10.0, 20.0, rel.y);
-	float shaft = smoothstep(0.32, 0.55, fan) * reach;
+	// Softer in the open clearing, where nothing frames them and they glare.
+	float shaft = smoothstep(0.32, 0.55, fan) * reach * (1.0 - 0.4 * clearing);
 
 	// --- the far rank: tall ghosts of trunks in the haze (0.05x) -------------
 	vec2 fp = vec2(px.x + floor(c.x * 0.05), px.y + floor(c.y * 0.04));

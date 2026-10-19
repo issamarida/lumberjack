@@ -2,9 +2,9 @@ class_name StageDoor
 extends Node2D
 ## The way back to the village square from a task's stage: a gap in the
 ## hedge between two posts, a lantern hung over it and a little sign
-## pointing home. It stays dark until the task's goal is in hand; then the
-## lantern lights, an arrow bobs over it, and anyone who steps through
-## brings the whole crew home (the host decides, once).
+## pointing back to the VILLAGE. It stays dark until the task's goal is in
+## hand; then the lantern lights, an arrow bobs over it, and anyone who
+## steps through brings the whole crew back (the host decides, once).
 
 const SIZE := Vector2(26, 34)
 
@@ -86,7 +86,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-15, -28, 30, 1), wood_hi)
 	draw_rect(Rect2(0, -25, 1, 2), Color("2b1a17"))
 	draw_texture(Sprites.tex("lantern_lit" if _ready_to_go() else "lantern_dark"), Vector2(-3, -24))
-	var label := "HOME" if task != 0 else ""
+	var label := "VILLAGE" if task != 0 else ""
 	if label != "":
 		var w := PixelFont.width(label) + 4
 		draw_rect(Rect2(-w / 2.0, -38, w, 8), Color("d9a36a"))
