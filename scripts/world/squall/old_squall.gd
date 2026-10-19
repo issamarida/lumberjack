@@ -232,11 +232,11 @@ func _ready() -> void:
 	top.layer = WHITE_LAYER
 	add_child(top)
 	_white = ColorRect.new()
-	_white.size = Vector2(320, 180)
 	_white.color = Color(0.95, 0.94, 1.0, 0.9)
 	_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_white.visible = false
 	top.add_child(_white)
+	View.cover(_white)
 	_howl = AudioStreamPlayer.new()
 	_howl.stream = SquallSounds.howl
 	_howl.bus = "SFX"

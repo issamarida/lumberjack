@@ -13,7 +13,6 @@ extends CanvasLayer
 ## One per level, made on first use by ThrowSigns.of(level).
 
 const WARN := 0.75
-const VIEW := Vector2(320, 180)
 const INK := Color("2b1a17")
 
 const ARROW_WAR := [
@@ -93,7 +92,7 @@ func _process(_delta: float) -> void:
 			_shadow_art[i] = GiantArt.peek("shadow/%s" % (i == 0))
 	var cam := get_viewport().get_camera_2d()
 	if cam:
-		_top_left = (cam.get_screen_center_position() - VIEW / 2.0).round()
+		_top_left = (cam.get_screen_center_position() - View.size / 2.0).round()
 	if is_instance_valid(_shadows):
 		_shadows.position = _top_left
 		_shadows.queue_redraw()
@@ -106,7 +105,7 @@ func _process(_delta: float) -> void:
 func enters_view(spear: ThrownSpear) -> float:
 	var t := INF
 	var left := _top_left.x
-	var right := _top_left.x + VIEW.x
+	var right := _top_left.x + View.size.x
 	if spear.from_pt.x >= left and spear.from_pt.x <= right:
 		t = spear.t0
 	elif spear.dir > 0 and spear.from_pt.x < left:
@@ -116,7 +115,7 @@ func enters_view(spear: ThrownSpear) -> float:
 	if is_inf(t):
 		return INF
 	var sy := spear.tip_at(t).y - _top_left.y
-	return t if sy > -12.0 and sy < VIEW.y + 6.0 else INF
+	return t if sy > -12.0 and sy < View.size.y + 6.0 else INF
 
 
 func _draw_ui() -> void:
@@ -129,9 +128,9 @@ func _draw_ui() -> void:
 			continue
 		var k := clampf((now - (t_in - WARN)) / WARN, 0.0, 1.0)
 		var war := spear.kind == "war"
-		var y := clampf(roundf(spear.tip_at(t_in).y - _top_left.y), 22.0, VIEW.y - 8.0)
+		var y := clampf(roundf(spear.tip_at(t_in).y - _top_left.y), 22.0, View.size.y - 8.0)
 		var from_left := spear.dir > 0
-		var edge_x := 0.0 if from_left else VIEW.x - 1.0
+		var edge_x := 0.0 if from_left else View.size.x - 1.0
 		# The glint: the point catching the light just out of sight.
 		var since := now - (t_in - WARN)
 		var big := since < 0.14
@@ -142,7 +141,7 @@ func _draw_ui() -> void:
 			continue
 		var tex := _arrow(war, from_left, spear.style == "ice")
 		var nudge := roundf(k * 3.0)
-		var ax := 4.0 + nudge if from_left else VIEW.x - 4.0 - nudge - tex.get_width()
+		var ax := 4.0 + nudge if from_left else View.size.x - 4.0 - nudge - tex.get_width()
 		_ui.draw_texture(tex, Vector2(ax, y - floorf(tex.get_height() / 2.0)))
 
 
@@ -212,5 +211,5 @@ func _draw_shadows() -> void:
 		# Head just inside the edge, the rest of him out of sight and in the mist.
 		var head := GiantArt.SHADOW_HEAD
 		var y := roundf(44.0 - head.y + (1.0 - rise) * 80.0 + sink * 90.0)
-		var x := 4.0 - head.x + shake if side < 0 else VIEW.x - 4.0 - (w - head.x) + shake
+		var x := 4.0 - head.x + shake if side < 0 else View.size.x - 4.0 - (w - head.x) + shake
 		_shadows.draw_texture(tex, Vector2(x, y), Color(1, 1, 1, rise * (1.0 - sink)))

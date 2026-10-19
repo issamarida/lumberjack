@@ -11,9 +11,9 @@ const SQUALL := "THE OLD SQUALL"
 
 # --- the approach (dialogue bar, on the move) ------------------------------------
 
-## Out of the tunnel: not sunshine, a black sky.
+## Out of the avalanche's snow at the foot of the crag, under a black sky.
 const ENTER := [
-	{"who": "barnaby", "solo": "THAT'S NOT THE AFTERNOON THE CHIEF PROMISED ME.", "crew": "THAT'S NOT THE AFTERNOON THE CHIEF PROMISED US."},
+	{"who": "barnaby", "solo": "OFF THE MOUNTAIN IN ONE PIECE. ONE RIDGE LEFT.", "crew": "EVERYONE OUT OF THE SNOW? GOOD. ONE RIDGE LEFT."},
 	{"who": "hilde", "text": "THAT'S NO CLOUD. THAT'S THE OLD SQUALL, SITTING SQUAT ON OUR LAKE.", "else": "barnaby"},
 ]
 
@@ -31,7 +31,7 @@ const ICE := [
 ## The last stretch before its face.
 const PLAN := [
 	{"who": "hilde", "text": "THE CHIEF SAID IT: WAIT FOR IT TO STOOP, THEN GO FOR ITS EYE.", "else": "barnaby"},
-	{"who": "barnaby", "solo": "RIGHT. ONE OLD LUMBERJACK AGAINST ONE OLD STORM.", "crew": "RIGHT. FOUR AXES AGAINST ONE OLD STORM. STAY CLOSE."},
+	{"who": "barnaby", "solo": "RIGHT. ONE OLD LUMBERJACK AGAINST ONE OLD STORM.", "crew": "RIGHT. EVERY AXE WE'VE GOT AGAINST ONE OLD STORM. STAY CLOSE."},
 ]
 
 # --- waking it (dialogue bar, the fight waits for it) -------------------------------

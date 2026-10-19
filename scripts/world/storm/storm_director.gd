@@ -70,24 +70,24 @@ func _ready() -> void:
 	top.layer = 6
 	add_child(top)
 	_white = ColorRect.new()
-	_white.size = Vector2(320, 180)
 	_white.color = Color(1.0, 0.97, 0.9, 0.9)
 	_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_white.visible = false
 	top.add_child(_white)
+	View.cover(_white)
 	# The wall's dust darkening the left edge of the screen when it is close
 	# behind but out of view.
 	var under := CanvasLayer.new()
 	under.layer = 4
 	add_child(under)
 	_edge = ColorRect.new()
-	_edge.size = Vector2(320, 180)
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var edge_mat := ShaderMaterial.new()
 	edge_mat.shader = EDGE_SHADER
 	_edge.material = edge_mat
 	_edge.visible = false
 	under.add_child(_edge)
+	View.cover(_edge)
 	_rumble = AudioStreamPlayer.new()
 	_rumble.stream = StormSounds.rumble
 	_rumble.bus = "SFX"

@@ -22,7 +22,8 @@ const TRACKS := {
 	"falls": {"path": "res://assets/music/falls.ogg", "bpm": 96.0},
 	"dream": {"path": "res://assets/music/dream.ogg", "bpm": 90.0},
 	"giants": {"path": "res://assets/music/giants.ogg", "bpm": 100.0},
-	"cave": {"path": "res://assets/music/cave.ogg", "bpm": 70.0},
+	"frost": {"path": "res://assets/music/frost.ogg", "bpm": 80.0},
+	"avalanche": {"path": "res://assets/music/avalanche.ogg", "bpm": 160.0},
 	"finale": {"path": "res://assets/music/finale.ogg", "bpm": 76.0},
 	"squall": {"path": "res://assets/music/squall.ogg", "bpm": 138.0},
 }
@@ -39,6 +40,8 @@ var _sfx_bus := 0
 var _voice_bus := 0
 var _speech: Array[AudioStreamPlayer] = []
 var _next_speech := 0
+var _duck: AudioEffectAmplify
+var _duck_tween: Tween
 
 
 func _ready() -> void:
@@ -50,6 +53,9 @@ func _ready() -> void:
 	muffle.cutoff_hz = 700.0
 	AudioServer.add_bus_effect(_music_bus, muffle)
 	AudioServer.set_bus_effect_enabled(_music_bus, 0, false)
+	# Steps the music back while someone talks or a card is up (duck()).
+	_duck = AudioEffectAmplify.new()
+	AudioServer.add_bus_effect(_music_bus, _duck)
 
 	var song: AudioStreamOggVorbis = MUSIC
 	song.loop = true
@@ -192,6 +198,17 @@ func stop_loop() -> void:
 ## Pausing tucks the music behind a warm low-pass, like hearing it from inside.
 func muffle(on: bool) -> void:
 	AudioServer.set_bus_effect_enabled(_music_bus, 0, on)
+
+
+## Brings the music to `db` (0 = full) over `time` seconds: a step back
+## for a conversation or a level's last moments, and up again after.
+func duck(db: float, time := 0.5) -> void:
+	if _duck == null:
+		return
+	if _duck_tween:
+		_duck_tween.kill()
+	_duck_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_duck_tween.tween_property(_duck, "volume_db", db, time)
 
 
 func _make_bus(bus_name: String, send := "Master") -> int:

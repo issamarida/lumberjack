@@ -1,7 +1,8 @@
 class_name Foreground
 extends Node2D
 ## Dark silhouettes right up against the "lens", scrolling faster than the
-## world: ferns along the bottom edge, leafy curtains hanging from the top.
+## world: ferns along the bottom edge, leafy curtains hanging from the top
+## (only under a canopy: out on open plains they would hang from nothing).
 ## Pure depth candy; they stay at the edges, clear of the path.
 
 const PARALLAX := 0.3
@@ -9,12 +10,14 @@ const PARALLAX := 0.3
 var _items: Array = []   # [Texture2D, Vector2]
 
 
-func _init(w := 3440) -> void:
+func _init(w := 3440, with_curtains := true) -> void:
 	z_index = 20
 	width = w
+	curtains = with_curtains
 
 
 var width := 3440
+var curtains := true
 
 
 func _ready() -> void:
@@ -25,7 +28,7 @@ func _ready() -> void:
 		_items.append([_bake_fern(rng), Vector2(x, rng.randi_range(166, 178))])
 		x += rng.randf_range(170.0, 300.0)
 	x = 140.0
-	while x < width * (1.0 + PARALLAX) + 200.0:
+	while curtains and x < width * (1.0 + PARALLAX) + 200.0:
 		_items.append([_bake_curtain(rng), Vector2(x, -128 + rng.randi_range(0, 10))])
 		x += rng.randf_range(240.0, 420.0)
 	queue_redraw()

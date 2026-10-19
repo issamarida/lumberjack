@@ -20,6 +20,9 @@ uniform float lamp = 1.0;              // the cabin lamp's flicker, 0..1
 uniform float tilt = 0.0;              // 0..1: the summit view tips down over the valley
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 // The far lake, in valley space: x (the valley pans at 0.9x), rows below
 // the horizon, and its half-width.
 const vec3 LAKE = vec3(392.0, 12.0, 50.0);
@@ -84,7 +87,7 @@ float pines(vec2 p, float cell, float base, float hmin, float hmax, float seed) 
 }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 c = floor(cam);
 	// Height climbed: 0 at the foot of the falls.
 	float alt = clamp(20.0 - c.y, 0.0, 1700.0);

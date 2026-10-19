@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Homeward Bough"
+config/name="Lumber Journey"
 config/description="A cozy pixel platformer for one to four lumberjacks: a storm with a will of its own, nine levels of the long way north, and a cabin waiting at the end of it."
 config/version="1.0.0"
 run/main_scene="res://scenes/main.tscn"

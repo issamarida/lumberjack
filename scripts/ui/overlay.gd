@@ -11,6 +11,7 @@ signal solo_requested(fresh: bool)
 signal chapter_requested(level: int)
 signal start_requested(fresh: bool)
 signal resume_requested
+signal checkpoint_requested
 signal title_requested
 signal lobby_requested
 
@@ -32,6 +33,8 @@ const PIP_W := 3
 const PROFILE := "user://player.cfg"
 const ADDRESS_LEN := 64
 const RECENT_MAX := 3
+
+static var instance: Overlay
 
 var screen := Screen.NONE
 var _items: Array[Dictionary] = []
@@ -57,6 +60,20 @@ var _typed_join := false
 ## Which address C copies next in the lobby (0 home, 1 online).
 var _copy_next := 0
 var _check: NetCheck
+
+
+func _init() -> void:
+	instance = self
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
+
+
+## A menu or card is up (it has the keys).
+func is_open() -> bool:
+	return screen != Screen.NONE
 
 
 func _ready() -> void:
@@ -139,6 +156,7 @@ func _rebuild() -> void:
 			_items.append(_button("BACK", func() -> void: open(Screen.JOIN)))
 		Screen.PAUSE:
 			_items.append(_button("RESUME", func() -> void: resume_requested.emit()))
+			_items.append(_button("LAST CHECKPOINT", func() -> void: checkpoint_requested.emit()))
 			_items.append(_button("SETTINGS", func() -> void: _open_settings(Screen.PAUSE)))
 			_items.append(_button("LEAVE ROOM" if Net.online else "TITLE", func() -> void: title_requested.emit()))
 		Screen.SETTINGS:
@@ -678,7 +696,7 @@ func _draw() -> void:
 			var sub := "A LUMBERJACK'S LONG WAY HOME"
 			_panel(Rect2(160 - PixelFont.width(sub) / 2 - 5, 55, PixelFont.width(sub) + 10, 11), 0.6)
 			_panel(Rect2(108, _first_row_y() - 6, 104, _items.size() * ROW_H + 6), 0.6)
-			PixelFont.draw_wavy(self, "HOMEWARD BOUGH", 160, 34, TEXT, 3, SHADOW, _t)
+			PixelFont.draw_wavy(self, "LUMBER JOURNEY", 160, 34, TEXT, 3, SHADOW, _t)
 			PixelFont.draw_centered(self, sub, 160, 58, TEXT, 1, SHADOW)
 			_draw_rows()
 			if OS.has_feature("web"):
@@ -689,27 +707,27 @@ func _draw() -> void:
 				PixelFont.draw_centered(self, Net.SAY_WEB, 160, note_y, MUTED, 1, SHADOW)
 			PixelFont.draw_centered(self, Settings.fill("{MOVE} MOVE   {JUMP} JUMP   {CHOP} CHOP"), 160, 166, MUTED, 1, SHADOW)
 		Screen.SOLO:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			PixelFont.draw_centered(self, "PLAY SOLO", 160, 52, TEXT, 2, SHADOW)
 			var where := "THE CREW MADE IT TO " + _saved_title() + " LAST TIME" if Run.has_save() else "THE WHOLE ROAD HOME, FROM THE RIVERBANK"
 			PixelFont.draw_centered(self, where, 160, 74, MUTED, 1, SHADOW)
 			_draw_rows()
 		Screen.CHAPTERS:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			PixelFont.draw_centered(self, "CHAPTERS", 160, 14, TEXT, 2, SHADOW)
 			_draw_rows()
 			PixelFont.draw_centered(self, "A CHAPTER PLAYS ON FROM THERE. YOUR CAMPAIGN SAVE IS KEPT.", 160, 166, MUTED, 1, SHADOW)
 		Screen.NAME, Screen.ADDRESS:
 			_draw_text_entry()
 		Screen.JOIN:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			PixelFont.draw_centered(self, "JOIN ROOM", 160, 20, TEXT, 2, SHADOW)
 			var note := "ROOMS ON YOUR NETWORK" if Net.rooms.size() > 0 else ("LOOKING FOR ROOMS NEARBY" + ".".repeat(int(_t * 2.0) % 4) if _lan_ok else "CANNOT LISTEN FOR ROOMS. TYPE AN ADDRESS")
 			PixelFont.draw_centered(self, note, 160, 40, MUTED, 1, SHADOW)
 			_draw_rows()
 			PixelFont.draw_centered(self, "A ROOM ON THE INTERNET NEEDS ITS HOST TO FORWARD PORT %d" % Net.PORT, 160, 166, PIP_OFF, 1, SHADOW)
 		Screen.CONNECTING:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			var doing := "KNOCKING ON THE DOOR"
 			match Net.join_stage:
 				"looking":
@@ -724,13 +742,14 @@ func _draw() -> void:
 		Screen.LOBBY:
 			_draw_lobby()
 		Screen.PAUSE:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			PixelFont.draw_centered(self, "PAUSED", 160, 52, TEXT, 2, SHADOW)
 			if Net.online:
 				PixelFont.draw_centered(self, "THE ROOM KEEPS PLAYING. YOU ARE SAFE HERE", 160, 68, MUTED, 1, SHADOW)
 			_draw_rows()
+			PixelFont.draw_centered(self, Settings.fill("{CHECKPOINT} TAKES YOU BACK TO THE LAST CHECKPOINT ANY TIME"), 160, 166, MUTED, 1, SHADOW)
 		Screen.SETTINGS:
-			_panel(Rect2(0, 0, 320, 180))
+			_panel(View.rect())
 			PixelFont.draw_centered(self, "SETTINGS", 160, 28, TEXT, 2, SHADOW)
 			_draw_rows()
 			PixelFont.draw_centered(self, Settings.fill("< > ADJUST   {PAUSE} BACK"), 160, 166, MUTED, 1, SHADOW)
@@ -788,7 +807,7 @@ func _draw_rows() -> void:
 
 
 func _draw_text_entry() -> void:
-	_panel(Rect2(0, 0, 320, 180))
+	_panel(View.rect())
 	var heading := "YOUR NAME"
 	var hint := "TYPE, THEN ENTER"
 	if _text_for == "address":
@@ -828,7 +847,7 @@ func _recent_row_at(p: Vector2) -> int:
 
 ## Four stumps, a lumberjack waving from each one that's taken.
 func _draw_lobby() -> void:
-	_panel(Rect2(0, 0, 320, 180), 0.82)
+	_panel(View.rect(), 0.82)
 	var host := Net.name_of(1) if Net.roster.has(1) else Net.room_name
 	PixelFont.draw_centered(self, "%s'S ROOM" % host, 160, 8, TEXT, 2, SHADOW)
 	if Net.is_host():
@@ -918,7 +937,7 @@ func _draw_room_check(y: int) -> void:
 ## The network check, live: a tick, a cross or a "!" for each test in two
 ## columns, a line on how it went, and a hint for anything that needs one.
 func _draw_check() -> void:
-	_panel(Rect2(0, 0, 320, 180), 0.86)
+	_panel(View.rect(), 0.86)
 	PixelFont.draw_centered(self, "NETWORK CHECK", 160, 6, TEXT, 2, SHADOW)
 	if _check == null:
 		_draw_rows()
@@ -1077,4 +1096,4 @@ func _panel(rect: Rect2, alpha := 0.72) -> void:
 func _dim(level: int, alpha: float) -> void:
 	if level <= 0:
 		return
-	draw_texture_rect(_dither[level], Rect2(0, 0, 320, 180), true, Color(DIM, alpha))
+	draw_texture_rect(_dither[level], View.rect(), true, Color(DIM, alpha))

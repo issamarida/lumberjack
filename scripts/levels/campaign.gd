@@ -7,8 +7,8 @@ class_name Campaign
 ##   4 Waterfall Cliffside  bright midday
 ##   5 Mushroom Trip        endless purple night
 ##   6 Giants' Village      misty morning
-##   7 Crystal Cave         underground, dark
-##   8 The Old Squall       Stormcrag, storm-dark late afternoon (the boss)
+##   7 First Frost Pass     night, the first snow, the northern lights
+##   8 The Old Squall       Stormcrag, a storm-dark morning (the boss)
 ##   9 Sunny Forest         afternoon to sunset to violet dusk, and home
 
 const LEVELS := 9
@@ -21,7 +21,7 @@ static func make(n: int) -> LevelDef:
 		4: return LevelFalls.new()
 		5: return LevelDream.new()
 		6: return LevelGiants.new()
-		7: return LevelCave.new()
+		7: return LevelFrost.new()
 		8: return LevelSquall.new()
 		9: return LevelHome.new()
 	return LevelPlains.new()

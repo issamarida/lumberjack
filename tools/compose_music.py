@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Composes the Homeward Bough soundtrack: one lo-fi chiptune loop per level.
+"""Composes the Lumber Journey soundtrack: one lo-fi chiptune loop per level.
 
 Everything is synthesised from scratch with NES-flavoured voices (pulse waves,
 a 4-bit triangle bass, LFSR-style noise drums), then run through a little
@@ -9,14 +9,16 @@ Every loop grows from one theme, the canopy tune in F major (its two
 progressions and two melodies below). Each level re-arranges it: the storm
 sings it a diatonic third lower, which turns F major into D minor; the village
 plays it as folk triads; the waterfall climbs it in octaves; the dream drifts
-it through echoes; the squall, the boss, gallops through the storm's D minor;
-and the finale brings it home with everything at once.
+it through echoes; the frost pass rings it on a music box under the northern
+lights, then the avalanche sleds its head downhill at twice the speed; the
+squall, the boss, gallops through the storm's D minor; and the finale brings
+it home with everything at once.
 
 The loops are rendered once, offline, so the game spends zero CPU on music.
 Names and tempos must match Audio.TRACKS in scripts/autoload/audio.gd.
 
     python3 tools/compose_music.py               # every campaign loop
-    python3 tools/compose_music.py dream cave    # just these
+    python3 tools/compose_music.py dream frost   # just these
     python3 tools/compose_music.py canopy        # the original theme
     python3 tools/compose_music.py all --out /tmp/music
 
@@ -72,13 +74,14 @@ CHORDS = {
     # D minor: the storm.
     "A7": ([57, 61, 64, 67], 45),
     "Em7b5": ([64, 67, 70, 74], 40),
-    # Colours: the falls' open chords, the dream's and the cave's.
+    # Colours: the falls' open chords, the dream's and the frost's.
     "Fadd9": ([65, 67, 69, 72], 41),
     "Bbadd9": ([58, 60, 62, 65], 46),
     "Csus": ([60, 65, 67, 72], 36),
     "Dm9": ([62, 65, 69, 76], 38),
     "Dbmaj7": ([61, 65, 68, 72], 37),
     "Bbm6": ([58, 61, 65, 67], 46),
+    "Bbmaj7/F": ([58, 62, 65, 69], 41),  # Bbmaj7 over a held F: the frost's wide-open night
 }
 PROG_A = ["Fmaj7", "Em7", "Dm7", "Cmaj7", "Bbmaj7", "Am7", "Gm7", "C7sus"]
 PROG_B = ["Dm7", "Bbmaj7", "Fmaj7", "Cmaj7", "Dm7", "Bbmaj7", "Gm7", "C7"]
@@ -107,7 +110,7 @@ MELODY_B = [
     [(0.0, 1.0, 64), (1.0, 1.0, 67), (2.0, 1.0, 70), (3.0, 1.0, 72)],
 ]
 # The counter-melody under MELODY_A: each chord's seventh, falling a step a bar.
-# The cave hums it; the finale gives it a horn.
+# The frost's campfire hums it; the finale gives it a horn.
 COUNTER_A = [
     [(0.0, 2.0, 64), (2.0, 1.0, 60), (3.0, 1.0, 62)],
     [(0.0, 2.0, 62), (2.0, 1.0, 59), (3.0, 1.0, 60)],
@@ -156,7 +159,8 @@ PLUCK = (0.004, 0.06, 0.16, 0.35)  # the canopy arp
 LEAD = (0.01, 0.09, 0.5, 0.6)      # the canopy lead
 SWELL = (0.45, 0.6, 0.0, 1.0)      # the canopy pad
 STAB = (0.003, 0.04, 0.07, 0.15)   # strums, grace notes
-BELL = (0.002, 0.08, 0.35, 0.0)    # music box, crystals: a strike that rings away
+BELL = (0.002, 0.08, 0.35, 0.0)    # music box, harp, stars: a strike that rings away
+TINE = (0.002, 0.1, 0.7, 0.0)      # the frost's music box: a strike that rings twice as long
 
 
 def midi_hz(m: float) -> float:
@@ -358,6 +362,39 @@ def chirp(hz: float) -> np.ndarray:
         s = sweep(hz * (1.0 + 0.04 * k), hz * 1.45, 0.05, kind="pulse", duty=0.25)
         parts += [s * envelope(len(s), 0.004, 0.02), np.zeros(int(0.035 * SR))]
     return np.concatenate(parts)
+
+
+def crunch(dur: float = 0.16) -> np.ndarray:
+    """A boot in fresh snow: noise chopped into sparse grains, so it crunches rather than hisses."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    grains = lfsr_noise(n, 2) * np.repeat(rng.random(n // 40 + 1) ** 4, 40)[:n]
+    return (lowpass(grains, 3200, 31) - lowpass(grains, 600, 31)) * np.clip(t / 0.015, 0.0, 1.0) * np.exp(-t * 18.0)
+
+
+def jingle(dur: float = 0.22) -> np.ndarray:
+    """Sleigh bells shaken once: four tiny bells, never quite in tune, over a rattle."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    bells = sum(np.sin(2 * np.pi * hz * t) for hz in rng.uniform(2400.0, 4200.0, 4)) / 4
+    shake = sum(np.where(t >= d, np.exp(-(t - d) * 45.0), 0.0) for d in (0.0, 0.016, 0.035))
+    return 0.8 * bells * shake + 0.5 * shaker(dur)
+
+
+def gust(dur: float) -> np.ndarray:
+    """A gust off the snowfields: a rush that swells and dies away, brightening as it peaks."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    swell = np.sin(np.pi * t / dur) ** 2
+    x = colored_noise(n, 140.0, 1100.0) * swell + 0.4 * colored_noise(n, 1800.0, 6000.0) * swell ** 3
+    return x / np.max(np.abs(x))
+
+
+def pop() -> np.ndarray:
+    """A log popping in a campfire."""
+    n = int(0.025 * SR)
+    t = np.arange(n) / SR
+    return lowpass(lfsr_noise(n, 1), 3000, 15) * np.exp(-t * 180.0)
 
 
 # --------------------------------------------------------------------------
@@ -1114,79 +1151,287 @@ def giants(song: Song) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------
-# Level 7, cave: the theme as crystal plinks ringing in the dark.
+# Level 7, frost: the crew racing the first snow of winter over a high pass
+# at night, under the northern lights Barnaby watches from his porch. The
+# theme rings on a music box, as if home were calling from very far off; a
+# campfire joins halfway with a warm, low counter-line. The pass runs at 80
+# BPM and the avalanche at its end at exactly twice that (a beat is 24000 and
+# 12000 samples), so the game can cut from one to the other on the beat.
 # --------------------------------------------------------------------------
-CAVE_DRIFT = ["Dm9", "Dm9", "Bbmaj7", "Bbmaj7", "Fmaj7", "Fmaj7", "C7sus", "C7sus"]
-CAVE_HEADS = {  # the theme's opening (A C E D) struck on crystals, in the canopy's own rhythm
-    "Dm9": (81, 84, 88, 86), "Bbmaj7": (81, 84, 88, 86), "Fmaj7": (81, 84, 88, 86), "C7sus": (79, 82, 86, 84),
+FROST_NIGHT = ["Fmaj7", "Bbmaj7/F", "Fmaj7", "Bbmaj7/F", "Dm9", "Bbmaj7", "Gm7", "C7sus"]
+FROST_B = ["Dm9"] + PROG_B[1:4] + ["Dm9"] + PROG_B[5:]
+FROST_SNOW = ((5, 3, 4, 2, 3, 1, 2, 0), (4, 2, 3, 1, 5, 3, 2, 1))  # the arp's eighths, drifting down the chord like flakes
+FROST_STEPS = (0, 0, 12, 0, 0, 0, 7, 0)  # the bass's steps above the root, one per eighth: boots in the snow
+FROST_GLASS = (0.04, 0.15, 0.6, 0.7)     # a glassy flute that breathes in
+FROST_WARM = (0.03, 0.12, 0.6, 0.7)      # the campfire's square, soft at the front
+FROST_BEATS = {
+    "steps": {"crunch": "x...x...x...x..."},
+    "far": {"kick": "x.........x.....", "crunch": "x...x...x...x...", "hand": "..............o."},
+    "aurora": {"kick": "x.........x.....", "brush": "........x.......", "crunch": "x...x...x...x...", "hand": "......o.......o."},
+    "lights": {"kick": "x.........x.....", "brush": "....x.......x...", "crunch": "x...x...x...x...", "hand": "..o...o...o..o.o"},
+    "fire": {"kick": "x...............", "crunch": "x...x...x...x...", "hand": "...x..o....x..o."},
+    "crest": {"kick": "x.........x.....", "brush": "....x.......x...", "crunch": "x...x...x...x...", "hand": "......o.......o.",
+              "jingle": "..x...x...x...x."},
+    "hush": {"kick": "x...............", "crunch": "x...x..........."},  # the loop's last bar, letting the wind in
 }
-CAVE_RHYTHM = ((1.0, 0.5), (1.5, 0.5), (2.0, 1.5), (3.5, 0.5))
-CAVE_DRIPS = 14
+FROST_DRUMS = {"night": "steps", "far": "far", "aurora": "aurora", "lights": "lights", "fire": "fire",
+               "hearth": "aurora", "crest": "crest", "homeward": "crest"}
+FROST_GUSTS = [(4, 3, 0.15), (10, 2, 0.1), (15, 3, 0.12), (22, 2, 0.1), (28, 4, 0.15), (36, 2, 0.1),
+               (42, 3, 0.12), (49, 2, 0.1), (54, 3, 0.12), (62, 4, 0.17)]  # (bar, bars, gain): the last blows over the seam
 
 
-def crystal(song: Song, beat: float, length: float, m: int, gain: float) -> None:
-    """A struck crystal: a sine with a glassy 12.5% pulse on top, left to ring a beat past the note."""
-    song.note("crystal", beat, length + 1.0, m, gain, kind="sine", env=BELL)
-    song.note("crystal", beat, length + 1.0, m, gain * 0.4, duty=0.125, env=BELL)
+def tine(song: Song, bus: str, beat: float, length: float, m: float, gain: float) -> None:
+    """A music-box tine: a sine with a glassy 12.5% pulse on top, left to ring a beat past the note."""
+    song.note(bus, beat, length + 1.0, m, gain, kind="sine", env=TINE)
+    song.note(bus, beat, length + 1.0, m, gain * 0.3, duty=0.125, env=BELL)
 
 
-def cave(song: Song) -> np.ndarray:
-    """Level 7: a dark crystal cave lit by pulses of light. Sparse and echoing, but cozy."""
-    form = [  # 24 bars
-        ("drift", CAVE_DRIFT, None),
-        ("song", PROG_B, MELODY_B),
-        ("crystals", PROG_A, MELODY_A),
+def frost(song: Song) -> np.ndarray:
+    """Level 7: racing the first snow over a high pass at night, under the aurora. Hushed and wide, never still."""
+    form = [  # 64 bars: the night settles, then A B A; then the campfire half, A B A B
+        ("night", FROST_NIGHT, None),
+        ("far", PROG_A, MELODY_A),
+        ("aurora", FROST_B, MELODY_B),
+        ("lights", PROG_A, MELODY_A),
+        ("fire", PROG_A, MELODY_A),
+        ("hearth", FROST_B, MELODY_B),
+        ("crest", PROG_A, MELODY_A),
+        ("homeward", FROST_B, MELODY_B),
     ]
+    kit = {
+        "kick": (lambda: kick(0.3, low=46.0, sweep_hz=55.0, bend=26.0, decay=9.0), 0.45),  # muffled, as if under snow
+        "brush": (brush, 0.1),
+        "hand": (lambda: tom(233.0, 0.22), 0.08),
+        "crunch": (crunch, 0.07),
+        "jingle": (jingle, 0.03),
+    }
+    bar = 0
+    for part, chords, tune in form:
+        for i, name in enumerate(chords):
+            notes, root = CHORDS[name]
+            b0 = bar * BAR_BEATS
+            settling = part == "night" and i < 4
+
+            # The aurora: wide pads that bloom across the bar line, and a veil of the chord's third and
+            # seventh up high on two sines that beat slowly against each other. Both glow and dim below.
+            pad_chord(song, "pad", b0, notes, 0.013, count=4, beats=BAR_BEATS + 1.5,
+                      voices=((0.125, -0.08), (0.5, 0.0), (0.25, 0.08)), env=(1.4, 1.6, 0.0, 1.0))
+            for m in notes[1::2]:
+                for det in (-0.03, 0.03):
+                    song.note("veil", b0, BAR_BEATS + 1.5, m + 12 + det, 0.017, kind="sine", env=(1.8, 1.8, 0.0, 1.0))
+
+            # Bass: a long low F while the night settles, then a soft eighth pulse, like boots in the snow.
+            if settling:
+                if i % 2 == 0:
+                    song.note("bass", b0, 2 * BAR_BEATS, root, 0.3, kind="tri", env=(0.4, 1.2, 0.0, 1.0))
+            else:
+                for k, step in enumerate(FROST_STEPS):
+                    song.note("bass", b0 + k * 0.5, 0.5, root + step, 0.32 if k % 2 == 0 else 0.22, kind="tri",
+                              env=(0.006, 0.05, 0.2, 0.5), gate=0.75)
+
+            # Snow: a soft triangle drifting down the chord. Quarters while the night settles,
+            # sixteenths while the lights are brightest, eighths the rest of the way.
+            if settling:
+                pattern, step = FROST_SNOW[i % 2][::2], 1.0
+            elif part in ("lights", "crest"):
+                pattern, step = FROST_SNOW[0] + FROST_SNOW[1], 0.25
+            else:
+                pattern, step = FROST_SNOW[i % 2], 0.5
+            arpeggiate(song, "arp", b0, notes, pattern, step, 0.06, kind="tri", length=step * 1.5, env=BELL, accent=0.75)
+
+            # Tunes.
+            if part == "night":  # home, calling from far off: the theme's first notes, echoing over the pass
+                if i in (1, 3, 5):
+                    for beat, length, m in MELODY_A[0]:
+                        tine(song, "call", b0 + beat, length, m + 12, 0.08)
+            elif part in ("far", "fire"):  # the music box alone; then softer, over the campfire
+                for beat, length, m in tune[i]:
+                    tine(song, "box", b0 + beat, length, m + 12, 0.13 if part == "far" else 0.12)
+            elif part in ("aurora", "homeward"):  # the B tune on a glass flute; the music box catches its long notes
+                sing(song, "glass", b0, tune[i], 0.085, shift=12, duty=0.125, vibrato=0.008, env=FROST_GLASS)
+                for beat, length, m in tune[i]:
+                    if length >= 2.0:
+                        tine(song, "box", b0 + beat + 1.0, 1.0, m + 24, 0.045)
+            elif part == "hearth":  # the campfire sings the B tune, the music box a sixth above it
+                sing(song, "warm", b0, tune[i], 0.11, vibrato=0.008, env=FROST_WARM)
+                for beat, length, m in HARMONY_B[i]:
+                    tine(song, "box", b0 + beat, length, m + 12, 0.07)
+            else:  # lights, crest: the music box in thirds, a glass flute holding the long notes
+                for beat, length, m in tune[i]:
+                    tine(song, "box", b0 + beat, length, m + 12, 0.12)
+                for beat, length, m in HARMONY_A[i]:
+                    tine(song, "box", b0 + beat, length, m + 12, 0.06)
+                sing(song, "glass", b0, tune[i], 0.045, shift=12, duty=0.125, vibrato=0.008, env=FROST_GLASS)
+
+            # The campfire: a warm, low square on the counter-line, then under the last B tune in tenths.
+            if part in ("fire", "crest"):
+                sing(song, "warm", b0, COUNTER_A[i], 0.08, vibrato=0.008, env=FROST_WARM)
+            elif part == "homeward":
+                sing(song, "warm", b0, HARMONY_B[i], 0.065, vibrato=0.008, env=FROST_WARM)
+            if part in ("fire", "hearth"):  # and the logs popping while the crew warms up
+                for _ in range(2):
+                    song.hit("fire", b0 + 0.25 * int(rng.integers(0, 16)), pop(), float(rng.uniform(0.05, 0.12)))
+
+            # Drums: just boots at first, then a muffled kick, brushes, a hand drum and, near the top, sleigh bells.
+            if not settling:
+                beat = "hush" if part == "homeward" and i == len(chords) - 1 else FROST_DRUMS[part]
+                groove(song, b0, FROST_BEATS[beat], kit)
+            if i == 0 and part in ("lights", "crest"):
+                song.hit("drums", b0, crash(), 0.035)
+            bar += 1
+
+    # Wind: gusts that rise and fall every few bars. The last one swells over the seam into the night.
+    for b, bars, gain in FROST_GUSTS:
+        song.hit("wind", b * BAR_BEATS, gust(bars * BAR_BEATS * song.beat), gain)
+
+    # The curtains: the pads' upper half and the veil brighten and dim in slow, uneven swells
+    # (whole cycles per loop, so they wrap with it). A long filter, so the split is clean.
+    t = np.arange(song.total) / song.loop_n
+    glow = np.clip(0.5 + 0.32 * np.sin(2 * np.pi * 8 * t) + 0.18 * np.sin(2 * np.pi * 13 * t + 1.3), 0.0, 1.0)
+    pad = song.buf("pad")
+    low = lowpass(pad, 700.0, 255)
+    song.bus("pad").buf = low + (pad - low) * (0.35 + 1.1 * glow)
+    song.bus("veil").buf *= 0.2 + 1.2 * glow
+
+    # Snow falling on snow: the faintest hiss, breathing slowly.
+    n = song.loop_n
+    song.bed += colored_noise(n, 400.0, 3000.0) * (0.8 + 0.2 * np.sin(2 * np.pi * 4 * np.arange(n) / n)) * 0.004
+
+    return mixdown(song, {
+        "pad": {"cut": 3200, "room": True, "verb": 0.5},
+        "veil": {"cut": 4000, "verb": 0.8},
+        "arp": {"cut": 3000, "room": True, "verb": 0.35},
+        "bass": {"cut": 1400},
+        "box": {"cut": 5000, "echo": (0.75, (0.32, 0.16, 0.07)), "verb": 0.45},
+        "call": {"cut": 2200, "echo": (1.5, (0.55, 0.38, 0.25, 0.15)), "verb": 1.0},
+        "glass": {"cut": 3600, "echo": (0.75, (0.3, 0.14)), "verb": 0.5},
+        "warm": {"cut": 1500, "room": True, "verb": 0.15},
+        "fire": {"cut": 3500},
+        "drums": {"cut": 6000, "squash": 1.5, "verb": 0.12},
+        "wind": {"cut": 6000},
+    }, reverb_s=3.2, wet=0.55)
+
+
+# --------------------------------------------------------------------------
+# Level 7's finish, avalanche: the pass lets go behind the crew and they sled
+# down it on a split log. The frost's theme at exactly twice its tempo, in
+# bright octaves over a galloping bass and the rumble of the snow behind.
+# --------------------------------------------------------------------------
+AVALANCHE_SLIP = ["Dm", "Dm", "Bb", "C7"]       # the slab lets go
+AVALANCHE_SLALOM = ["F", "Gm", "Bb", "C7"]
+AVALANCHE_CALLS = [MELODY_A[0], [], MELODY_A[0], MELODY_B[7]]  # the head, shouted twice, then the climb into the theme
+AVALANCHE_HEADS = [  # the head (A C E-D) a step lower every bar, downhill; the last one turns up into the theme
+    shifted(MELODY_A[:1], -k)[0] for k in range(3)
+] + [[(1.0, 0.5, 64), (1.5, 0.5, 67), (2.0, 1.5, 70), (3.5, 0.5, 72)]]
+AVALANCHE_GALLOP = ((0.0, 0.5, 0), (0.5, 0.25, 12), (0.75, 0.25, 12))  # (beat, length, step), on every beat: dum da-da
+AVALANCHE_BEATS = {
+    "slip": {"low": "x..x..x.x..x..x."},
+    "slip2": {"kick": "x.......x.......", "low": "x..x..x.x..x..x.", "hat": "x.x.x.x.x.x.x.x."},
+    "run": {"kick": "x.......x.x.....", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x."},
+    "jump": {"kick": "x.....x...x.....", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x.", "jingle": "..x...x...x...x."},
+    "slalom": {"kick": "x...x...x...x...", "snare": "....x.......x...", "hat": "..x...x...x...x.", "low": "x..x..x.x..x..x."},
+    "rush": {"kick": "x.xx....x.xx....", "snare": "....x..o....x..o", "hat": "x.x.x.x.x.x.x.x.", "jingle": "..x...x...x...x."},
+    "roll": {"kick": "x...x...x...x..."},                                                   # plus a snare roll
+    "fill": {"kick": "x.......x.......", "snare": "....x...xoxoxxxx", "hat": "x.x.x.x........."},
+    "turn": {"kick": "x.......x.......", "snare": "....x...........", "hat": "x.x.x.x........."},  # plus a tom run
+}
+AVALANCHE_DRUMS = {  # the groove each bar plays
+    "slip": ["slip", "slip", "slip2", "fill"],
+    "run": ["run"] * 7 + ["fill"],
+    "jump": ["jump"] * 7 + ["fill"],
+    "slalom": ["slalom"] * 3 + ["roll"],
+    "rush": ["rush"] * 7 + ["turn"],
+}
+
+
+def avalanche(song: Song) -> np.ndarray:
+    """Level 7's finish: sledding down the pass on a split log, an avalanche behind. Fast and bright, still cozy."""
+    form = [  # 32 bars: the slip, the theme, the B tune in thirds, a slalom, the theme at full tilt
+        ("slip", AVALANCHE_SLIP, AVALANCHE_CALLS),
+        ("run", TRIADS_A, MELODY_A),
+        ("jump", TRIADS_B, MELODY_B),
+        ("slalom", AVALANCHE_SLALOM, AVALANCHE_HEADS),
+        ("rush", TRIADS_A, MELODY_A),
+    ]
+    kit = {
+        "kick": (lambda: kick(0.2, low=52.0, sweep_hz=120.0, bend=34.0, decay=14.0), 0.48),
+        "snare": (lambda: snare(0.16, tone=210.0, snap=5200.0), 0.24),
+        "hat": (lambda: hat(0.035, 85.0), 0.04),
+        "low": (lambda: tom(98.0, 0.3), 0.26),
+        "jingle": (jingle, 0.045),
+    }
     bar = 0
     for part, chords, tune in form:
         for i, name in enumerate(chords):
             notes, root = CHORDS[name]
             b0 = bar * BAR_BEATS
 
-            song.note("bass", b0, 4, root, 0.22, kind="tri", env=(0.08, 0.6, 0.0, 1.0))
-            pad_chord(song, "pad", b0, notes, 0.022, env=(1.0, 1.2, 0.0, 1.0))
+            # Bass: a held D as the slab lets go, then a gallop on every beat, out to the fifth on beat 3.
+            if part == "slip" and i < 2:
+                if i == 0:
+                    song.note("bass", b0, 2 * BAR_BEATS, root, 0.4, kind="tri", env=(0.004, 0.4, 0.0, 1.0))
+            else:
+                for beat in range(BAR_BEATS):
+                    low = fifth_of(root) if beat == 2 else root
+                    for off, length, step in AVALANCHE_GALLOP:
+                        song.note("bass", b0 + beat + off, length, low + step, 0.4 if off == 0 else 0.3, kind="tri", gate=0.8)
 
-            if part == "drift" and i % 2 == 0:
-                for (beat, length), m in zip(CAVE_RHYTHM, CAVE_HEADS[name]):
-                    crystal(song, b0 + beat, length, m, 0.15)
-            elif part == "song":  # an ocarina sings the B tune; crystals catch each phrase's last note
-                sing(song, "ocarina", b0, tune[i], 0.17, kind="tri", vibrato=0.008)
-                beat, length, m = tune[i][-1]
-                crystal(song, b0 + beat + 0.5, length, m + 12, 0.1)
-            elif part == "crystals":  # the A tune, every note a crystal; the ocarina hums the counter-line
-                for beat, length, m in tune[i]:
-                    crystal(song, b0 + beat, length, m + 12, 0.13)
-                sing(song, "ocarina", b0, COUNTER_A[i], 0.13, shift=12, kind="tri", vibrato=0.006)
+            # Brass under the tunes, and snow spray: sixteenths on a thin pulse.
+            if part in ("run", "jump", "rush"):
+                pad_chord(song, "pad", b0, notes, 0.02, voices=((0.25, 0.0), (0.5, 0.06)), env=(0.1, 0.3, 0.0, 1.0))
+            if part != "slip" or i >= 2:
+                pattern = (0, 1, 2, 3, 4, 3, 2, 1) * 2 if part in ("jump", "rush") else (0, 2, 1, 2) * 4
+                arpeggiate(song, "arp", b0, notes, pattern, 0.25, 0.045 if part == "slip" else 0.055, duty=0.125)
 
-            # A heartbeat once the song starts; very soft.
-            if part != "drift":
-                song.hit("drums", b0, kick(0.3, low=44.0, sweep_hz=60.0, bend=30.0, decay=9.0), 0.35)
-                song.hit("drums", b0 + 0.5, kick(0.3, low=44.0, sweep_hz=60.0, bend=30.0, decay=9.0), 0.2)
-                song.hit("drums", b0 + 2, block(1700.0, 0.05), 0.035)
+            # Tunes.
+            if part in ("slip", "run", "slalom"):  # the theme in bright octaves
+                sing(song, "lead", b0, tune[i], 0.11, duty=0.25, gate=0.85)
+                sing(song, "lead", b0, tune[i], 0.07, shift=12, duty=0.125, gate=0.85)
+            elif part == "jump":  # the B tune up high, in thirds, over off-beat stabs
+                sing(song, "lead", b0, tune[i], 0.1, shift=12, duty=0.25)
+                sing(song, "harmony", b0, HARMONY_B[i], 0.06, shift=12, duty=0.125)
+                for beat in (0.5, 1.5, 2.5, 3.5):
+                    strum(song, "stab", b0 + beat, notes[:3], 0.25, 0.03, spread=0.0)
+            else:  # rush: high, low and in thirds
+                sing(song, "lead", b0, tune[i], 0.1, shift=12, duty=0.125)
+                sing(song, "lead", b0, tune[i], 0.09, gate=0.85)
+                sing(song, "harmony", b0, HARMONY_A[i], 0.06, shift=12, duty=0.25)
 
-            # Every other bar the crystals glow: a swell that blooms into the downbeat.
-            if bar % 2 == 1:
-                for m in notes[:3]:
-                    song.note("glow", b0 + 2.5, 1.5, m + 24, 0.025, kind="sine", env=(1.1, 0.12, 0.0, 1.0))
+            # Drums, the crack of the slab, the log swooshing round the bends.
+            beat = AVALANCHE_DRUMS[part][i]
+            groove(song, b0, AVALANCHE_BEATS[beat], kit)
+            if beat == "turn":  # a tom run down into the next downbeat (the loop's last one runs back to the top)
+                for k in range(8):
+                    song.hit("drums", b0 + 2 + k * 0.25, tom(FALLS_TOMS[k // 2]), 0.28)
+            elif beat == "roll":  # a snare roll swelling into the last run
+                for k in range(16):
+                    song.hit("drums", b0 + k * 0.25, snare(0.1, tone=210.0, snap=5200.0), 0.04 + 0.16 * k / 15)
+            if part == "slip" and i == 0:
+                song.hit("fx", b0, thunder(), 0.45)
+            if i == 0:
+                song.hit("drums", b0, crash(), 0.065)
+            if part == "jump" and i == 0:  # off a drift and into the air
+                song.hit("fx", b0 - 1, whoosh(0.6), 0.2)
+            elif part == "slalom":
+                song.hit("fx", b0 + 2, whoosh(0.4), 0.14)
             bar += 1
 
-    beats = len(form) * 8 * BAR_BEATS
-    for _ in range(CAVE_DRIPS):
-        song.hit("drips", 0.5 * int(rng.integers(0, beats * 2)), drip(float(rng.uniform(900.0, 2200.0))), 0.06)
-
-    # Cave air: a low, slow rumble.
+    # The avalanche behind: a low rumble that surges, and the hiss of the log on the snow.
     n = song.loop_n
-    song.bed += colored_noise(n, 60.0, 400.0) * (0.8 + 0.2 * np.sin(2 * np.pi * 2 * np.arange(n) / n)) * 0.01
+    t = np.arange(n) / n
+    song.bed += colored_noise(n, 30.0, 160.0) * (0.75 + 0.25 * np.sin(2 * np.pi * 8 * t)) * 0.035
+    song.bed += colored_noise(n, 1500.0, 6000.0) * (0.8 + 0.2 * np.sin(2 * np.pi * 16 * t + 0.5)) * 0.004
 
     return mixdown(song, {
-        "bass": {"cut": 900},
-        "pad": {"cut": 900, "verb": 0.5},
-        "crystal": {"cut": 5000, "echo": (1.5, (0.45, 0.28, 0.16, 0.09)), "verb": 0.7},
-        "ocarina": {"cut": 1800, "echo": (0.75, (0.3, 0.15)), "verb": 0.6},
-        "glow": {"cut": 4000, "verb": 0.8},
-        "drums": {"cut": 4000, "verb": 0.3},
-        "drips": {"cut": 5000, "verb": 1.0},
-    }, reverb_s=3.5, wet=0.7)
+        "pad": {"cut": 1500, "room": True},
+        "arp": {"cut": 3000, "room": True},
+        "stab": {"cut": 2200, "room": True},
+        "harmony": {"cut": 3000, "room": True},
+        "lead": {"cut": 3800, "echo": (0.75, (0.22, 0.08))},
+        "bass": {"cut": 1800},
+        "drums": {"cut": 6500, "squash": 1.8},
+        "fx": {"cut": 3000, "squash": 1.5},
+    })
 
 
 # --------------------------------------------------------------------------
@@ -1450,7 +1695,8 @@ SONGS = {
     "falls": Loop(falls, 96.0, 32, seed=4),
     "dream": Loop(dream, 90.0, 32, rate=48000, seed=5),
     "giants": Loop(giants, 100.0, 32, seed=6),
-    "cave": Loop(cave, 70.0, 24, seed=7),
+    "frost": Loop(frost, 80.0, 64, seed=7),
+    "avalanche": Loop(avalanche, 160.0, 32, seed=10),
     "squall": Loop(squall, 138.0, 32, seed=9),
     "finale": Loop(finale, 76.0, 32, swing=0.085, seed=8),
 }

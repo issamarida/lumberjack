@@ -8,8 +8,8 @@ extends Node2D
 ## one of his war spears mid-jump at the edge and fly. Whoever reaches his
 ## ledge ends it, and it turns out it was never a fight: he roars with
 ## laughter, takes a carving in trade, owns up to the ragged stumps, and
-## sharpens the crew's axes on his great whetstone. Then he points them to
-## the tunnel home.
+## sharpens the crew's axes on his great whetstone. Then he points them up
+## the high pass, the shortest way home.
 ##
 ## The host runs the waves and the scene and tells everyone; each machine
 ## animates its own copy. Origin: the top of his ledge, under his middle.
@@ -40,7 +40,7 @@ var ledge_x := 4416.0
 ## The three waves: throw tables (see GiantThrower).
 var waves: Array = []
 var wheel_at := Vector2(4592, 106)
-var tunnel_x := 4630.0
+var trail_x := 4630.0
 var exit_node: LevelExit
 var phase := Phase.WAITING
 var wave := 0
@@ -63,7 +63,7 @@ var _carving_look := ""
 var _grind := 0.0
 var _wheel_frames: Array[Texture2D] = []
 var _frame_tex: Texture2D
-var _tunnel_tex: Texture2D
+var _trail_tex: Texture2D
 var _sparks_t := 0.0
 ## Each pose once painted (picked up in _process, never while drawing).
 var _art := {}
@@ -74,13 +74,13 @@ func _init(opts := {}) -> void:
 	ledge_x = float(opts.get("ledge", ledge_x))
 	waves = opts.get("waves", [])
 	wheel_at = opts.get("wheel", wheel_at)
-	tunnel_x = float(opts.get("tunnel", tunnel_x))
+	trail_x = float(opts.get("trail", trail_x))
 	z_index = -3
 
 
 func _ready() -> void:
 	GiantArt.prefetch.call_deferred(POSES.map(func(p: String) -> String: return "chief/" + p))
-	_thrower = GiantThrower.new({"zone": Vector2(arena_x - 120.0, tunnel_x + 60.0), "shadow": false, "armed": false,
+	_thrower = GiantThrower.new({"zone": Vector2(arena_x - 120.0, trail_x + 60.0), "shadow": false, "armed": false,
 		"throws": waves[0] if waves.size() > 0 else [], "loop": false, "start": 1.0})
 	_thrower.level = level
 	level.register(_thrower, "%s/throws" % str(level.id_of(self)))
@@ -90,7 +90,7 @@ func _ready() -> void:
 	_thrower.winding.connect(_on_winding)
 	_wheel_frames = GiantChief.bake_wheel()
 	_frame_tex = GiantChief.bake_wheel_frame()
-	_tunnel_tex = GiantChief.bake_tunnel()
+	_trail_tex = GiantChief.bake_trailhead()
 	if DialogueBox.instance:
 		DialogueBox.instance.closed.connect(on_closed)
 
@@ -384,8 +384,8 @@ func _origin(d: Dictionary) -> Vector2:
 # --- drawing ----------------------------------------------------------------------
 
 func _draw() -> void:
-	# The mountain and the old tunnel mouth at the end of the ledge.
-	draw_texture(_tunnel_tex, Vector2(tunnel_x - global_position.x, -_tunnel_tex.get_height() + 2))
+	# The mountain and the foot of the high pass at the end of the ledge.
+	draw_texture(_trail_tex, Vector2(trail_x - global_position.x, -_trail_tex.get_height() + 2))
 	# Each pose is painted in the background; until it is ready he holds
 	# the last one he has.
 	var d: Dictionary = _art.get(_pose, _art.get("idle", {}))
@@ -488,10 +488,12 @@ static func bake_wheel_frame() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## The foot of the mountain at the end of the ledge, and the old mine tunnel
-## that runs right under it (Level 7's shortcut): a timber frame, a lantern,
-## and a faint blue glow of crystals somewhere inside.
-static func bake_tunnel() -> ImageTexture:
+## The foot of the mountain at the end of the ledge, where the high pass
+## begins (Level 7's way north): giant-sized steps cut into the rock,
+## climbing out of sight toward the snow line, one of their old spears
+## planted as a trail post with a rag on it, and the first flakes of the
+## winter's snow already lying on the ledges up there.
+static func bake_trailhead() -> ImageTexture:
 	var w := 110
 	var h := 230
 	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
@@ -506,28 +508,35 @@ static func bake_tunnel() -> ImageTexture:
 			if x < edge + 2:
 				c = Ledge.STONE_LIT
 			img.set_pixel(x, y, c)
-	# The tunnel mouth: a dark arch, a few crystal glints deep inside.
-	var mouth := Rect2i(30, h - 46, 40, 44)
-	for y in range(mouth.position.y, h - 2):
-		for x in range(mouth.position.x, mouth.end.x):
-			var arch := Vector2((x - 50) / 20.0, (y - (h - 26)) / 20.0)
-			if y > h - 26 or arch.length() < 1.0:
-				var depth := clampf((y - mouth.position.y) / 40.0, 0.0, 1.0)
-				img.set_pixel(x, y, Color("120c0b").lerp(Color("1c1a2a"), depth * 0.5))
-	for i in 6:
-		var gx := rng.randi_range(38, 62)
-		var gy := rng.randi_range(h - 30, h - 8)
-		img.set_pixel(gx, gy, Color("7fd1e8"))
-		Branch.put(img, gx, gy - 1, Color("3f6f9c"))
-	# The timber frame and a lantern on a nail.
-	var wood := Color("8a5a34")
-	for x: int in [27, 70]:
-		img.fill_rect(Rect2i(x, h - 46, 4, 44), wood)
-		img.fill_rect(Rect2i(x, h - 46, 1, 44), Color("b77a43"))
-	img.fill_rect(Rect2i(24, h - 50, 52, 5), wood)
-	img.fill_rect(Rect2i(24, h - 50, 52, 1), Color("b77a43"))
-	img.fill_rect(Rect2i(80, h - 40, 6, 8), Color("2b1a17"))
-	img.fill_rect(Rect2i(81, h - 39, 4, 6), Color("ffd76a"))
+	# Steps cut for giants, zigzagging up the face and out of sight.
+	var step_x := 34
+	var step_y := h - 4
+	var dir := 1
+	while step_y > 20:
+		var run := 22
+		for k in run:
+			var x := step_x + k * dir
+			if x < 20 or x >= w - 4:
+				break
+			img.fill_rect(Rect2i(x, step_y - 9, 1, 9), Color("5c564e"))
+			img.set_pixel(x, step_y - 9, Ledge.STONE_LIT)
+			img.set_pixel(x, step_y - 1, Color("3e3830"))
+		step_x += (run - 2) * dir
+		step_y -= 10
+		if step_x > w - 26 or step_x < 30:
+			dir = -dir
+	# The snow line: new snow lying on every ledge high up.
+	for y in range(0, 90):
+		for x in w:
+			if img.get_pixel(x, y).a > 0.0 and img.get_pixel(x, maxi(y - 1, 0)).a > 0.0 and rng.randf() < 0.16 * (1.0 - y / 90.0) + (0.5 if y % 10 == 1 and y < 60 else 0.0):
+				img.set_pixel(x, y, Color("f4f8ff") if rng.randf() < 0.7 else Color("c3d0ee"))
+	# An old spear planted as a trail post, a blue rag streaming from it.
+	img.fill_rect(Rect2i(14, h - 60, 3, 58), Color("6b4a35"))
+	img.fill_rect(Rect2i(14, h - 60, 1, 58), Color("8f6a4c"))
+	img.fill_rect(Rect2i(12, h - 70, 7, 10), Color("8b8fa3"))
+	img.fill_rect(Rect2i(14, h - 76, 3, 6), Color("e3e4ea"))
+	for k in 12:
+		img.fill_rect(Rect2i(17 + k, h - 56 + (k % 3), 1, 4), Color("4a6a94") if (k / 2) % 2 == 0 else Color("33486a"))
 	# Moss and grass along the foot.
 	for x in w:
 		if rng.randf() < 0.5:

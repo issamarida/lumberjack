@@ -26,10 +26,10 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = RAIN_SHADER
 	_rect = ColorRect.new()
-	_rect.size = Vector2(320, 180)
 	_rect.material = _mat
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_rect)
+	View.cover(_rect)
 
 	_splashes = Splashes.new()
 	_splashes.top_level = true
@@ -98,9 +98,9 @@ class Splashes extends Node2D:
 		_acc += delta * 70.0 * rain
 		while _acc >= 1.0:
 			_acc -= 1.0
-			var x := roundf(left.x + randf() * 320.0)
-			var y := level.surface_below(x, left.y)
-			if not is_inf(y) and y < left.y + 180.0:
+			var x := roundf(left.x - View.margin.x + randf() * View.size.x)
+			var y := level.surface_below(x, left.y - View.margin.y)
+			if not is_inf(y) and y < left.y + 180.0 + View.margin.y:
 				_drops.append([Vector2(x, y), 0.0])
 		for d: Array in _drops:
 			d[1] += delta

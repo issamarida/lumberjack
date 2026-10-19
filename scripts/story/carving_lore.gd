@@ -65,12 +65,15 @@ const LORE := {
 		[{"name": "THE TALL-TALE BEAR", "memory": "BARNABY MET IT ONCE, HE SAYS. IT GROWS WITH EVERY TELLING."}],
 	],
 	7: [
-		[{"name": "THE LAMP-WATCHER", "memory": "MOSS, STARING AT THE LAMP AS IF IT MIGHT RUN OFF."}],
+		[{"name": "MOSS AND THE LIGHTS", "memory": "MOSS ON THE PORCH RAIL, EARS UP AT THE NORTHERN LIGHTS."}],
 		[
-			{"needs": ["otto"], "name": "THE BEAR IN THE LOG", "memory": "OTTO SAYS IT WAS IN THERE ALL ALONG. HE JUST LET IT OUT."},
-			{"name": "THE SLEEPING BEAR", "memory": "CURLED UP FOR WINTER, LIKE ANY SENSIBLE BEAR."},
+			{"needs": ["otto"], "name": "THE SNOWBOUND BEAR", "memory": "OTTO CARVED IT WHILE SNOWED IN UP HERE. IT HAS HIS FROWN."},
+			{"name": "THE SNOWBOUND BEAR", "memory": "CARVED WHILE SNOWED IN AT THE TOP OF THE PASS. IT LOOKS COLD."},
 		],
-		[{"name": "THE WHISTLE OWL", "memory": "BLOW IN ITS TAIL AND IT HOOTS. THE REAL OWLS HOOT BACK."}],
+		[
+			{"needs": ["hilde"], "name": "THE FIRST-FROST OWL", "memory": "PUFFED UP AGAINST THE COLD. HILDE KNITTED IT A SCARF."},
+			{"name": "THE FIRST-FROST OWL", "memory": "FEATHERS PUFFED UP AGAINST THE COLD, LIKE EVERY OWL ON THE FIRST FROSTY NIGHT."},
+		],
 	],
 	8: [
 		[

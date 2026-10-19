@@ -1,8 +1,8 @@
 class_name LevelSquall
 extends LevelDef
-## Level 8: The Old Squall. The old tunnel under the mountain comes out not
-## onto sunshine but onto Stormcrag, the last high ridge above the crew's
-## lake, under a black sky. Far below are their own woods, the lake, and the
+## Level 8: The Old Squall. The avalanche off the high pass drops the crew
+## at the foot of Stormcrag, the last high ridge above their lake, on a
+## storm-dark morning. Far below are their own woods, the lake, and the
 ## cabin with its window lit. Hunkered over all of it is the Old Squall, the
 ## autumn storm that wrecked their raft: a mountain of cloud with a knot of
 ## lightning at its heart.
@@ -27,7 +27,7 @@ extends LevelDef
 ##   ["bolt", x, y]             a scorch mark the lightning comes down on
 ##   ["drip", x, y, [lanes]]    icicles letting go of an overhang
 ##   ["gift", x, y, index]      the carving the Squall drops at the end
-##   ["tunnel"|"pine"|"cairn"|"overhang", x, y]   scenery (SquallScenery)
+##   ["slide"|"pine"|"cairn"|"overhang", x, y]   scenery (SquallScenery)
 ##   ["squall", x0, floor]      the Old Squall over the arena at x0..x0+320
 
 ## The arena: where it starts, the crag top, and the fight's frame.
@@ -48,8 +48,9 @@ const TEMPEST := Color(0.15, 0.13, 0.25)
 const SUNBREAK := Color(1.0, 0.9, 0.76)
 
 const LAYOUT := [
-	# 0. Out of the old tunnel onto the crag, under a black sky.
-	["tunnel", 0, 120],
+	# 0. Dug out of the avalanche's snow at the foot of the crag, under a
+	#    black sky.
+	["slide", 0, 120],
 	["crag", 0, 120, 236],
 	["lantern", 100, 120, true],
 	["pine", 186, 120],
@@ -136,7 +137,7 @@ func _init() -> void:
 	layout = LAYOUT
 
 
-## The crew queue up inside the tunnel, a step apart.
+## The crew come to rest in the snow at the foot of the slide, a step apart.
 func start_offset(i: int) -> Vector2:
 	return Vector2(i * 11, 0)
 
@@ -174,7 +175,7 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			_gift.visible = false
 			_gift.monitoring = false
 			return _gift
-		"tunnel", "pine", "cairn", "overhang":
+		"slide", "pine", "cairn", "overhang":
 			return SquallScenery.new(kind, s)
 		"squall":
 			squall = OldSquall.new({
@@ -202,30 +203,36 @@ func build(level: Level) -> void:
 	CragRock.wet = 1.0
 
 
-## The crew walk out of the tunnel one after another into the storm.
+## The crew dig themselves out of the snow one after another and shake it
+## off, under the storm.
 func begin(level: Level) -> float:
 	_said.clear()
 	var me := Lumberjack.local_player
 	var crew := Net.crew()
-	var out := 0.6 + crew.size() * 0.45 + 0.9
+	var up := 0.7 + crew.size() * 0.5 + 1.1
 	if Net.is_host():
-		level.get_tree().create_timer(out + 0.2, false).timeout.connect(func() -> void:
+		level.get_tree().create_timer(up + 0.2, false).timeout.connect(func() -> void:
 			if is_instance_valid(level) and level.is_inside_tree() and Level.current == level:
 				_say("enter", SquallText.ENTER))
 	if me == null:
 		return 0.0
 	var order := maxi(crew.find(me.jack), 0)
-	me.auto_walk_to = INF
+	me.pose = "lie"
 	var tw := me.create_tween()
-	tw.tween_interval(0.3 + order * 0.45)
+	tw.tween_interval(0.5 + order * 0.5)
 	tw.tween_callback(func() -> void:
-		if me.global_position.x < SquallScenery.MOUTH + 10:
-			me.auto_walk_to = 92.0 + (crew.size() - 1 - order) * 14.0)
-	tw.tween_interval(1.3)
+		me.pose = "sit"
+		Fx.burst(level, me.global_position + Vector2(0, -6), "puff", 8, 0.8, ["f4f8ff", "dfe8f8"], {
+			"spread": 120.0, "speed": Vector2(15, 35), "gravity": Vector2(0, 120)}))
+	tw.tween_interval(0.5)
 	tw.tween_callback(func() -> void:
-		if not is_inf(me.auto_walk_to):
-			me.auto_walk_to = INF)
-	return out
+		me.pose = "shake"
+		Fx.burst(level, me.global_position + Vector2(0, -10), "dot", 10, 0.6, ["f4f8ff", "dfe8f8"], {
+			"spread": 180.0, "speed": Vector2(15, 40), "gravity": Vector2(0, 240)}))
+	tw.tween_interval(0.5)
+	tw.tween_callback(func() -> void:
+		me.pose = "")
+	return up
 
 
 ## Host: the crew's lines on the way up and the way down, each said once

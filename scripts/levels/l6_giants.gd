@@ -256,7 +256,7 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			_throwers.append(t)
 			return t
 		"chief":
-			chief = GiantChief.new({"arena": ARENA_X, "ledge": 4416.0, "waves": WAVES, "wheel": Vector2(4592, 106), "tunnel": 4630.0})
+			chief = GiantChief.new({"arena": ARENA_X, "ledge": 4416.0, "waves": WAVES, "wheel": Vector2(4592, 106), "trail": 4630.0})
 			chief.level = level
 			return chief
 	return null

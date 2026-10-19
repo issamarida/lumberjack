@@ -7,6 +7,8 @@ extends Node
 signal changed
 ## The last button pressed came from a different kind of device.
 signal device_changed
+## The window changed shape or size, and the game's pixel grid with it (View).
+signal view_changed
 
 const PATH := "user://settings.cfg"
 const KEYS := ["music", "sounds", "voices", "sun_rays", "leaves", "cinematic", "shake", "fullscreen"]
@@ -23,15 +25,45 @@ var fullscreen := false
 ## hints can show each player their own buttons.
 var pad := false
 
-const KEY_LABELS := {"JUMP": "W", "CHOP": "SPACE", "CONFIRM": "ENTER", "PAUSE": "ESC", "MOVE": "A D", "DOWN": "S"}
-const PAD_LABELS := {"JUMP": "A", "CHOP": "X", "CONFIRM": "A", "PAUSE": "START", "MOVE": "STICK", "DOWN": "DOWN"}
+const KEY_LABELS := {"JUMP": "W", "CHOP": "SPACE", "CONFIRM": "ENTER", "PAUSE": "ESC", "MOVE": "A D", "DOWN": "S", "CHECKPOINT": "R"}
+const PAD_LABELS := {"JUMP": "A", "CHOP": "X", "CONFIRM": "A", "PAUSE": "START", "MOVE": "STICK", "DOWN": "DOWN", "CHECKPOINT": "SELECT"}
+## Where saves lived before the game was called Lumber Journey (Godot keeps
+## each project's files in a folder named after it).
+const OLD_NAME := "Homeward Bough"
+const OLD_FILES := ["settings.cfg", "campaign.cfg", "player.cfg"]
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_carry_over_saves()
 	_setup_input()
 	_load()
 	apply()
+
+
+## The game was called Homeward Bough, and its saves sit in a folder of that
+## name. The first time Lumber Journey runs, it copies them across (the
+## campaign, the settings, the player's name and rooms), so nobody loses a
+## journey to a new name. The old folder is left as it was.
+func _carry_over_saves() -> void:
+	if OS.has_feature("web") or ProjectSettings.get_setting("application/config/use_custom_user_dir", false):
+		return  # the browser keeps one store for the page; a custom folder is its own
+	var here := OS.get_user_data_dir()
+	var old := here.get_base_dir().path_join(OLD_NAME)
+	if old == here or not DirAccess.dir_exists_absolute(old):
+		return
+	for file: String in OLD_FILES:
+		var from := old.path_join(file)
+		var to := here.path_join(file)
+		if FileAccess.file_exists(from) and not FileAccess.file_exists(to):
+			DirAccess.make_dir_recursive_absolute(here)
+			DirAccess.copy_absolute(from, to)
+
+
+## The window is checked every frame (a resize, fullscreen on or off).
+func _process(_delta: float) -> void:
+	if View.refresh(get_tree()):
+		view_changed.emit()
 
 
 func _input(event: InputEvent) -> void:
@@ -96,6 +128,8 @@ func _setup_input() -> void:
 	_bind("chop", [KEY_SPACE], [JOY_BUTTON_X, JOY_BUTTON_B])
 	_bind("confirm", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_A])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+	# Back to the last checkpoint, any time (also in the pause menu).
+	_bind("checkpoint", [KEY_R], [JOY_BUTTON_BACK])
 	# Developer tool (debug builds only): fly anywhere. See Lumberjack.fly.
 	_bind("dev_fly", [KEY_V], [])
 	# Menus follow the same keys as the game.

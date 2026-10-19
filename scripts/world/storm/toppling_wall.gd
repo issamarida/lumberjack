@@ -101,7 +101,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	var cam := get_viewport().get_camera_2d()
 	var left := (cam.get_screen_center_position() - Vector2(160, 90)).round() if cam else Vector2.ZERO
-	_dust.global_position = left
+	_dust.global_position = left - View.margin
+	_dust.size = View.size
+	_mat.set_shader_parameter("margin", View.margin)
 	_dust.visible = not is_inf(front) and front > left.x - 12.0
 	_mat.set_shader_parameter("cam", left)
 	_mat.set_shader_parameter("front", front if not is_inf(front) else -99999.0)

@@ -1,7 +1,7 @@
 class_name Faller
 extends Node2D
 ## Anything that drops out of the sky to meet the axe: coconuts, storm-torn
-## debris, twigs, stalactites, shooting stars. Each wiggles a warning, falls
+## debris, twigs, stalactites, shooting stars, icicles. Each wiggles a warning, falls
 ## (coconuts bounce once and crack), and casts a dithered shadow on the
 ## ground below so you can see exactly where it will land.
 ##
@@ -27,6 +27,7 @@ const KINDS := {
 	"twig": {"sprite": "twig", "gravity": 150.0, "max": 56.0, "hang": 0.35, "radius": 4.0, "bounce": false, "harm": false, "flutter": 13.0},
 	"stalactite": {"sprite": "stalactite", "gravity": 430.0, "max": 250.0, "hang": 0.9, "radius": 4.0, "bounce": false, "harm": true, "flutter": 0.0},
 	"star": {"sprite": "plus", "gravity": 120.0, "max": 60.0, "hang": 0.2, "radius": 4.0, "bounce": false, "harm": false, "flutter": 18.0},
+	"icicle": {"sprite": "icicle", "gravity": 440.0, "max": 260.0, "hang": 0.85, "radius": 4.0, "bounce": false, "harm": true, "flutter": 0.0},
 }
 
 var level: Level
@@ -67,7 +68,13 @@ func _ready() -> void:
 	# Only lumberjacks nearby hear it come loose.
 	var me := Lumberjack.local_player
 	if me == null or me.global_position.distance_to(global_position) < 260.0:
-		Audio.play("rustle" if kind != "stalactite" else "crack", -6.0 if kind != "stalactite" else -12.0)
+		match kind:
+			"stalactite":
+				Audio.play("crack", -12.0)
+			"icicle":
+				Audio.play("ice_creak", -8.0)
+			_:
+				Audio.play("rustle", -6.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +85,9 @@ func _physics_process(delta: float) -> void:
 			_sprite.rotation = sin(_hang * 38.0) * 0.4
 			if kind == "stalactite" and fmod(_t, 0.15) < delta:
 				Fx.burst(get_parent(), position + Vector2(_rng.randf_range(-3, 3), 3), "dot", 1, 0.6, ["b5a38c", "d8c4a3"], {"dir": Vector2.DOWN, "spread": 10.0, "speed": Vector2(5, 15), "gravity": Vector2(0, 200)})
+			elif kind == "icicle" and fmod(_t, 0.18) < delta:
+				# Frost sifting off it, and a drip off the point.
+				Fx.burst(get_parent(), position + Vector2(_rng.randf_range(-2, 2), -2), "dot", 1, 0.5, ["ffffff", "c8ecff"], {"dir": Vector2.DOWN, "spread": 20.0, "speed": Vector2(4, 12), "gravity": Vector2(0, 160)})
 			if _hang <= 0.0:
 				state = State.FALL
 		State.FALL:
@@ -165,6 +175,8 @@ func _split(dir: int) -> void:
 			Fx.coconut_split(parent, position, dir)
 		"stalactite":
 			Fx.rubble(parent, position, Vector2(3, 2))
+		"icicle":
+			Faller.shatter(parent, position)
 		"star":
 			Fx.sparkle(parent, position)
 		_:
@@ -181,6 +193,10 @@ func _crack(sound := true) -> void:
 			Fx.coconut_crack(parent, position)
 		"stalactite":
 			Fx.rubble(parent, position, Vector2(3, 1))
+		"icicle":
+			Faller.shatter(parent, position)
+			sound = false
+			Audio.play("ice_shatter", -6.0)
 		"star":
 			Fx.sparkle(parent, position)
 		_:
@@ -188,6 +204,13 @@ func _crack(sound := true) -> void:
 	if sound:
 		Audio.play("crack", -4.0)
 	_finish()
+
+
+## Ice bursting into glittering shards.
+static func shatter(parent: Node, pos: Vector2) -> void:
+	Fx.burst(parent, pos, "dot", 12, 0.6, ["ffffff", "c8ecff", "86c2ec"], {
+		"spread": 160.0, "speed": Vector2(25, 70), "gravity": Vector2(0, 320)})
+	Fx.burst(parent, pos, "plus", 2, 0.35, ["ffffff"], {"spread": 180.0, "speed": Vector2(5, 15), "gravity": Vector2.ZERO})
 
 
 ## Out of play at once, but kept (hidden) a moment longer so the host's ruling

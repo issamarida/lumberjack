@@ -45,6 +45,7 @@ func _init() -> void:
 	music = "canopy"
 	grade = ["golden", "stormfront"]
 	forest = false
+	foreground = "ferns"
 	ledge_style = "plains"
 	layout = LAYOUT
 

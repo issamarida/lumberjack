@@ -22,6 +22,9 @@ uniform float village : hint_range(0.0, 1.0) = 0.0;
 uniform float clearing : hint_range(0.0, 1.0) = 0.0;
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -90,7 +93,7 @@ float bough(vec2 p, float cell, float seed) {
 }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 c = floor(cam);
 	float t = tod;
 

@@ -9,7 +9,12 @@ extends Node2D
 ##     7  the film grade (FilmGrade: colour, vignette, grain), over everything
 ##        drawn so far and under all text
 ##     8  cutscenes and dialogue
-##    10  HUD and menus
+##    10  HUD, the cinema letterbox and menus
+##
+## The picture is drawn on a 320x180 grid at a whole-number scale (View); a
+## window of another shape shows a little more world instead of black bars.
+## The camera only ever stands on whole pixels, so the world, the backdrop
+## and every sprite move together, one game pixel at a time.
 ##
 ## Solo play is a room of one that never touches the network. In a room the
 ## host runs the flow: it tells every machine which level to load, waits
@@ -20,8 +25,17 @@ enum State { TITLE, LOADING, CUTSCENE, PLAYING, PAUSED, CARD, HOME }
 
 const BACKDROP := preload("res://shaders/backdrop.gdshader")
 const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
-const VIEW := Vector2(320, 180)
 const LOOK := Vector2(22, -26)
+## How quickly the camera catches up, across and up and down (per second).
+const CAM_EASE := Vector2(6.0, 4.2)
+## Turning around pans the look-ahead across at this speed (px/s).
+const LOOK_TURN := 64.0
+## In the air the camera keeps its height while he stays within this band
+## of it (px above, px below), so a hop doesn't bob the whole world. Falls
+## and big launches still carry it along.
+const AIR_BAND := Vector2(30, 14)
+## A level opens on the way ahead, then settles on the crew.
+const ESTABLISH := 2.2
 ## Rooms: everyone a seed this long means the crew regroups at the checkpoint.
 const REGROUP_AFTER := 0.5
 
@@ -58,6 +72,14 @@ var _loaded := {}
 var _opening_done := true
 var _finishing := false
 var _all_bubbled := 0.0
+## The camera: where it is (smoothed, before rounding), its eased look-ahead,
+## the height it settles at, and the establishing move at a level's start.
+var _cam := Vector2.ZERO
+var _look_x := 0.0
+var _cam_y := 0.0
+var _establish := 0.0
+var _establish_from := Vector2.ZERO
+var _cinema: Cinema
 ## The idle Barnaby on the title screen belongs to no run; a run starts
 ## with a fresh crew (he was built before any room existed).
 var _title_crew := false
@@ -76,9 +98,10 @@ func _ready() -> void:
 	_crew_root.name = "Crew"
 	add_child(_crew_root)
 
+	View.refresh(get_tree())
 	camera = Camera2D.new()
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
+	# Smoothed here instead (see _follow_camera), so it can land on whole pixels.
+	camera.position_smoothing_enabled = false
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	add_child(camera)
 	_fireflies = _make_fireflies()
@@ -100,14 +123,19 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.visible = false
 	_ui.add_child(hud)
+	_cinema = Cinema.new()
+	_ui.add_child(_cinema)
 	overlay = Overlay.new()
 	_ui.add_child(overlay)
 	add_child(DialogueBox.new())
+	Settings.view_changed.connect(_on_window)
+	_on_window()
 
 	overlay.solo_requested.connect(_on_solo_requested)
 	overlay.chapter_requested.connect(_on_chapter_requested)
 	overlay.start_requested.connect(_host_start)
 	overlay.resume_requested.connect(_resume)
+	overlay.checkpoint_requested.connect(_back_to_checkpoint)
 	overlay.title_requested.connect(_back_to_title)
 	overlay.lobby_requested.connect(_back_to_lobby)
 	Net.message.connect(_on_message)
@@ -122,7 +150,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_follow_camera()
+	_follow_camera(delta)
 	if _shake > 0.0:
 		_shake = maxf(_shake - delta * 6.0, 0.0)
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * ceilf(_shake)
@@ -135,7 +163,9 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if level == null:
 		return
-	var top_left := camera.get_screen_center_position() - VIEW / 2.0
+	# Every place is laid out on the 320x180 design frame around the camera's
+	# centre; a larger window just sees past its edges (View.margin).
+	var top_left := camera.get_screen_center_position() - View.DESIGN / 2.0
 	_backdrop.set_shader_parameter("cam", top_left)
 	_rays.set_shader_parameter("cam_x", top_left.x)
 	if _foreground:
@@ -155,6 +185,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.PLAYING and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_pause()
+	elif state == State.PLAYING and event.is_action_pressed("checkpoint") and not (player and player.paused):
+		get_viewport().set_input_as_handled()
+		_back_to_checkpoint()
+
+
+## The window changed shape or size: the grid follows it (View), and the
+## layers that are laid out on the design frame stay centred.
+func _on_window() -> void:
+	View.refresh(get_tree())
+	_ui.offset = View.margin
+	hud.queue_redraw()
+	overlay.queue_redraw()
+	_cinema.queue_redraw()
+	if level:
+		_snap_camera()
 
 
 func _notification(what: int) -> void:
@@ -272,6 +317,7 @@ func _on_go() -> void:
 	level.clock = 0.0
 	level.active = true
 	_checkpoint = level.start_for(_crew_index())
+	_open_shot()
 	var wait := def.begin(level)
 	if wait > 0.0:
 		get_tree().create_timer(wait, false).timeout.connect(func() -> void:
@@ -285,9 +331,23 @@ func _on_finish() -> void:
 	state = State.CARD
 	if player:
 		player.controllable = false
+		# A few more steps on the way out, as the frame closes in (only where
+		# there is ground to walk on).
+		var ahead := player.global_position.x + 36.0 * player.facing
+		var ground := level.surface_below(ahead, player.global_position.y - 4.0)
+		if player.is_on_floor() and not player.bubbled and absf(ground - player.global_position.y) < 3.0:
+			player.auto_walk_to = ahead
 	hud.visible = false
-	Audio.play("card")
+	_cinema.close_level()
+	Audio.duck(-6.0, 1.0)
 	var n := def.number
+	get_tree().create_timer(0.8, false).timeout.connect(func() -> void:
+		if state == State.CARD and def and def.number == n:
+			_show_card(n))
+
+
+func _show_card(n: int) -> void:
+	Audio.play("card")
 	overlay.show_card({
 		"number": n, "title": def.title,
 		"carvings": "%d/%d" % [Run.carvings_in(n), level.carving_total],
@@ -296,7 +356,7 @@ func _on_finish() -> void:
 	})
 	if Net.is_host():
 		Run.save_progress(n)
-		get_tree().create_timer(3.6, false).timeout.connect(func() -> void:
+		get_tree().create_timer(3.4, false).timeout.connect(func() -> void:
 			if state == State.CARD and n < Campaign.LEVELS:
 				_host_load(n + 1, ""))
 
@@ -335,15 +395,18 @@ func _build_level(n: int) -> void:
 	level.exit_reached.connect(func() -> void: Net.to_host("exit", [_serial]))
 	level.home_reached.connect(func(x: float) -> void: Net.broadcast("home", [_serial, x]))
 	level.crew_moved.connect(_on_crew_moved)
-	if def.foreground == "jungle":
-		_foreground = Foreground.new(level.width)
+	if def.foreground in ["jungle", "ferns"]:
+		_foreground = Foreground.new(level.width, def.foreground == "jungle")
 		add_child(_foreground)
 	_backdrop.shader = def.backdrop
 	_reset_backdrop_params()
+	_backdrop.set_shader_parameter("margin", View.margin)
 	_grade.snap()
 	_set_ambient()
 	_apply_settings()
 	Audio.play_music(def.music)
+	Audio.duck(0.0, 0.6)
+	_cinema.reset()
 	camera.limit_left = int(level.bounds.position.x)
 	camera.limit_right = int(level.bounds.end.x)
 	camera.limit_top = int(level.bounds.position.y)
@@ -436,10 +499,7 @@ func _watch_crew(delta: float) -> void:
 	if player == null or level == null:
 		return
 	if state == State.PLAYING and not _busy and not player.bubbled and not player.fly and def.is_out(player.global_position, _checkpoint):
-		if Net.is_solo():
-			_respawn(false)
-		else:
-			player.become_bubble()
+		_fell()
 	# Rooms: straying too far behind the crew makes you a seed that floats to them.
 	if Net.online and def.leash > 0.0 and state == State.PLAYING and not player.bubbled and not player.fly and player.controllable:
 		var mine := def.distance_along(player.global_position)
@@ -477,6 +537,31 @@ func _regroup() -> void:
 		_snap_camera()
 		_all_bubbled = 0.0
 		_busy = false)
+
+
+## Out of the level (into the void, the river, the falling forest): it
+## costs a heart, and back he goes to the last checkpoint (in a room, as a
+## seed to the crew). The last heart is a faint, as from any other hurt.
+func _fell() -> void:
+	_add_shake(2.5)
+	if player.lose_heart():
+		return  # fainted: _on_fainted takes it from here
+	if Net.is_solo():
+		_respawn(false)
+	else:
+		player.become_bubble()
+
+
+## Back to the last checkpoint on request (the pause menu, or R / Select):
+## no heart lost, nothing else reset. For a lumberjack who is stuck, lost or
+## just wants another run at a jump.
+func _back_to_checkpoint() -> void:
+	if state == State.PAUSED or (player and player.paused):
+		_resume()
+	if state != State.PLAYING or _busy or player == null or player.bubbled or player.fly or not player.controllable:
+		return
+	Audio.play("seed", -6.0)
+	_respawn(false)
 
 
 func _respawn(refill: bool) -> void:
@@ -641,7 +726,11 @@ func _on_left_room(reason: String) -> void:
 
 # --- camera, light, odds and ends -------------------------------------------------
 
-func _follow_camera() -> void:
+## The camera eases after its target and then stands on the nearest whole
+## pixel. It looks ahead the way he faces (turning pans across rather than
+## jumping), holds its height through ordinary hops and settles on each new
+## footing, and at a level's start opens on the way ahead (_open_shot).
+func _follow_camera(delta: float) -> void:
 	if level == null:
 		return
 	var b := level.bounds
@@ -649,21 +738,64 @@ func _follow_camera() -> void:
 	camera.limit_right = int(b.end.x)
 	camera.limit_top = int(b.position.y)
 	camera.limit_bottom = int(b.end.y)
+	var target := _camera_target(delta)
+	if _establish > 0.0:
+		_establish = maxf(_establish - delta / ESTABLISH, 0.0)
+		target = target.lerp(_establish_from, smoothstep(0.0, 1.0, _establish))
+	var k := Vector2(1.0 - exp(-CAM_EASE.x * delta), 1.0 - exp(-CAM_EASE.y * delta))
+	if delta <= 0.0:
+		_cam = target
+	else:
+		_cam += (target - _cam) * k
+	_cam = _clamp_to_bounds(_cam)
+	camera.position = _cam.round()
+
+
+func _camera_target(delta: float) -> Vector2:
 	var at := player.position if player else level.start
 	var focus: Variant = def.camera_focus(level)
 	if focus != null:
-		camera.position = focus
-		return
+		return focus
 	if def.camera == "vertical":
-		camera.position = Vector2(def.camera_x, at.y - 30.0)
-	else:
-		var facing := player.facing if player else 1
-		camera.position = at + Vector2(LOOK.x * facing, LOOK.y - 52.0 * def.camera_tilt(_progress))
+		return Vector2(def.camera_x, at.y - 30.0)
+	var facing := player.facing if player else 1
+	_look_x = move_toward(_look_x, LOOK.x * facing, LOOK_TURN * delta) if delta > 0.0 else LOOK.x * facing
+	var y := at.y + LOOK.y
+	var grounded := player == null or player.is_on_floor() or player.bubbled or delta <= 0.0
+	if grounded:
+		_cam_y = y
+	elif y < _cam_y - AIR_BAND.x:
+		_cam_y = y + AIR_BAND.x
+	elif y > _cam_y + AIR_BAND.y:
+		_cam_y = y - AIR_BAND.y
+	return Vector2(at.x + _look_x, _cam_y - 52.0 * def.camera_tilt(_progress))
+
+
+## Keeps the view inside the level's bounds (centred if it is the wider).
+func _clamp_to_bounds(c: Vector2) -> Vector2:
+	var b := level.bounds
+	var half := View.size / 2.0
+	var x := b.get_center().x if b.size.x <= View.size.x else clampf(c.x, b.position.x + half.x, b.end.x - half.x)
+	var y := b.get_center().y if b.size.y <= View.size.y else clampf(c.y, b.position.y + half.y, b.end.y - half.y)
+	return Vector2(x, y)
 
 
 func _snap_camera() -> void:
-	_follow_camera()
-	camera.reset_smoothing()
+	_establish = 0.0
+	_follow_camera(0.0)
+
+
+## A level opens on the way ahead and settles on the crew over a couple of
+## seconds, under the letterbox and the level's name.
+func _open_shot() -> void:
+	_snap_camera()
+	var ahead := Vector2(0, -70) if def.camera == "vertical" else Vector2(96, -34)
+	if def.camera_focus(level) == null:
+		_establish_from = _clamp_to_bounds(_cam + ahead)
+		_establish = 1.0
+		_cam = _establish_from
+		camera.position = _cam.round()
+	_cinema.open_level(def.number, def.title, def.subtitle)
 
 
 func _update_hud() -> void:
@@ -678,8 +810,9 @@ func _update_hud() -> void:
 	for j: Lumberjack in crew.values():
 		if j == player or not j.visible:
 			continue
-		var rel := j.global_position + Vector2(0, -9) - (center - VIEW / 2.0)
-		if Rect2(Vector2.ZERO, VIEW).grow(-4).has_point(rel):
+		# In the HUD's own frame: the 320x180 design, centred on the screen.
+		var rel := j.global_position + Vector2(0, -9) - (center - View.DESIGN / 2.0)
+		if View.rect().grow(-4).has_point(rel):
 			continue
 		marks.append([rel, Crew.color_of(j.jack)])
 	hud.marks = marks
@@ -710,7 +843,7 @@ func _set_ambient() -> void:
 
 
 func _reset_backdrop_params() -> void:
-	for p: String in ["storm", "flash", "hills", "front"]:
+	for p: String in ["storm", "flash", "hills", "front", "aurora"]:
 		_backdrop.set_shader_parameter(p, 0.0)
 
 
@@ -719,12 +852,12 @@ func _fullscreen_layer(layer_index: int, shader: Shader) -> ColorRect:
 	canvas.layer = layer_index
 	add_child(canvas)
 	var rect := ColorRect.new()
-	rect.size = VIEW
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	rect.material = mat
 	canvas.add_child(rect)
+	View.cover(rect)
 	return rect
 
 

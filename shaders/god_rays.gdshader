@@ -19,7 +19,10 @@ uniform vec2 sun = vec2(70.0, 26.0); // screen pixels (shared with the backdrop)
 uniform float strength : hint_range(0.0, 1.0) = 0.42;
 uniform vec3 ray_color : source_color = vec3(1.0, 0.82, 0.48);
 
-const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame (View.margin):
+// `sun` and the dither are in design pixels, the march in screen pixels.
+uniform vec2 margin = vec2(0.0);
+
 const int SAMPLES = 36;
 const float REACH = 0.85;   // how far toward the sun each pixel looks (0..1)
 const float DECAY = 0.972;
@@ -38,20 +41,22 @@ float sky(vec2 uv) {
 }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
-	vec2 uv = (px + 0.5) / RES;
-	vec2 sun_uv = sun / RES;
-	vec2 step_uv = (uv - sun_uv) * (REACH / float(SAMPLES));
+	vec2 view = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 sp = floor(SCREEN_UV * view);
+	vec2 px = sp - margin;
+	vec2 uv = (sp + 0.5) / view;
+	vec2 sun_s = sun + margin;
+	vec2 step_px = (sp + 0.5 - sun_s) * (REACH / float(SAMPLES));
 
 	float light = 0.0;
 	float weight = 1.0;
-	vec2 s = uv;
+	vec2 s = sp + 0.5;
 	for (int i = 0; i < SAMPLES; i++) {
-		s -= step_uv;
+		s -= step_px;
 		// Sky glows brightest around the sun, so whatever stands in front of
 		// the sun slices that glow into distinct beams.
-		float near_sun = length(s * RES - sun);
-		light += sky(s) * (0.08 + 1.3 * exp(-near_sun * near_sun / 7200.0)) * weight;
+		float near_sun = length(s - sun_s);
+		light += sky(s / view) * (0.08 + 1.3 * exp(-near_sun * near_sun / 7200.0)) * weight;
 		weight *= DECAY;
 	}
 	light /= float(SAMPLES) * 0.3;

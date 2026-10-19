@@ -15,9 +15,12 @@ extends CanvasLayer
 ## beat at commas and full stops, with a soft caret where the next letter
 ## will land.
 ##
-## Enter: finish the line / next line.  Hold Enter (or Esc): skip.
-## In a room the host runs the film: anyone's tap moves everyone on, and only
-## the host can skip.
+## Enter: the next line, straight away.  Hold Enter (or press Esc): skip.
+## In a room the host runs the film: anyone's tap moves everyone on, and
+## anyone's hold skips it for everyone.
+##
+## The film is framed on the 320x180 design, centred; on a window of another
+## shape the letterbox (and pillars at the sides) reach the screen's edges.
 
 signal finished
 
@@ -75,6 +78,7 @@ const ENDING := [
 			"HOME AT LAST.",
 			{"solo": "THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.", "crew": "THE FIRE CRACKLED, AND MOSS CURLED UP IN BARNABY'S LAP."},
 			{"solo": "THE HOT CHOCOLATE WAS JUST RIGHT.", "crew": "THERE WAS HOT CHOCOLATE ALL ROUND, AND IT WAS JUST RIGHT."},
+			"OUTSIDE, THE NORTHERN LIGHTS CAME OUT OVER THE LAKE, JUST FOR THEM.",
 			"AS FOR THE OLD SQUALL, IT RAINED ITSELF OUT OVER THE LAKE, SOFT AND WARM.",
 			"AND WHEN IT CAME BY NEXT AUTUMN, IT CAME BY GENTLE.",
 		],
@@ -112,12 +116,17 @@ var _flash := 0.0
 var _thunder_in := 1.2
 var _skipping := false
 var _skip_hold := 0.0
+## Enter is held since a press made during the film (a hold skips it; a key
+## still held from the menu that started it does not).
+var _holding := false
 var _dither: Array[Texture2D] = []
 var _script: Script
 
 
 func _exit_tree() -> void:
 	Audio.stop_loop()
+	if Settings.view_changed.is_connected(_fit):
+		Settings.view_changed.disconnect(_fit)
 	if Net.message.is_connected(_on_message):
 		Net.message.disconnect(_on_message)
 
@@ -148,6 +157,7 @@ func _init(story_name := "intro") -> void:
 func _ready() -> void:
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Settings.view_changed.connect(_fit)
 	_dither = Sprites.dither_set()
 	_backdrop = _fullscreen(BACKDROP, false)
 	_backdrop_rect = get_child(get_child_count() - 1)
@@ -163,7 +173,16 @@ func _ready() -> void:
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	Net.message.connect(_on_message)
+	_fit()
 	_next_scene()
+
+
+func _fit() -> void:
+	View.refresh(get_tree())
+	offset = View.margin
+	for mat: ShaderMaterial in [_backdrop, _rays]:
+		if mat:
+			mat.set_shader_parameter("margin", View.margin)
 
 
 func _fullscreen(shader: Shader, additive: bool) -> ShaderMaterial:
@@ -188,10 +207,15 @@ func cast() -> Array:
 
 func _process(delta: float) -> void:
 	st += delta
-	if Net.is_host() and Input.is_action_pressed("confirm") and not _skipping and not _done:
-		_skip_hold += delta
-		if _skip_hold >= SKIP_HOLD:
-			_skip()
+	if _holding and not _skipping and not _done:
+		if Input.is_action_pressed("confirm"):
+			_skip_hold += delta
+			if _skip_hold >= SKIP_HOLD:
+				_holding = false
+				_ask_skip()
+		else:
+			_holding = false
+			_skip_hold = 0.0
 	var sc: Dictionary = scenes[_scene]
 	var lines: Array = sc["lines"]
 	var pan: Array = sc["pan"]
@@ -265,23 +289,33 @@ func _finish_holding() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if Net.is_host():
-			_skip()
+		if not _done:
+			_ask_skip()
 		get_viewport().set_input_as_handled()
 	elif _done:
 		return
-	elif event.is_action_released("confirm"):
-		# A tap continues; a long hold is handled in _process as a skip.
-		if _skip_hold < 0.35 and not _leaving:
-			var text: String = (scenes[_scene]["lines"] as Array)[line]
-			if _chars < text.length():
-				_chars = _narration(text).skip()
-			elif Net.is_host():
+	elif event.is_action_pressed("confirm") and not event.is_echo():
+		# A press moves on to the next line at once; keep holding to skip.
+		_holding = true
+		_skip_hold = 0.0
+		if not _leaving and _fade < 1.0:
+			if Net.is_host():
 				_advance()
 			else:
 				Net.to_host("cut_tap", [story, _scene, line])
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released("confirm"):
+		_holding = false
 		_skip_hold = 0.0
 		get_viewport().set_input_as_handled()
+
+
+## Skips the film (in a room, asks the host to skip it for everyone).
+func _ask_skip() -> void:
+	if Net.is_host():
+		_skip()
+	else:
+		Net.to_host("cut_skip_ask", [story])
 
 
 ## The current line in the narrator's voice (made fresh for each new line).
@@ -319,6 +353,9 @@ func _on_message(kind: String, args: Array) -> void:
 		"cut_tap":
 			if Net.is_host() and int(args[1]) == _scene and int(args[2]) == line and not _leaving:
 				_advance()
+		"cut_skip_ask":
+			if Net.is_host() and not _skipping and not _done:
+				_skip()
 		"cut_skip":
 			if _hold_last:
 				_finish_holding()
@@ -594,14 +631,19 @@ func lumberjack(feet: Vector2, facing: int, jack := Crew.BARNABY, id := "jack") 
 # --- letterbox ----------------------------------------------------------------
 
 func _draw_ui() -> void:
-	_ui.draw_rect(Rect2(0, 0, 320, BAR), INK)
-	_ui.draw_rect(Rect2(0, 180 - BAR, 320, BAR), INK)
+	# The letterbox runs to the screen's edges; on a wide window, pillars too.
+	var screen := View.rect()
+	_ui.draw_rect(Rect2(screen.position.x, screen.position.y, screen.size.x, BAR - screen.position.y), INK)
+	_ui.draw_rect(Rect2(screen.position.x, 180 - BAR, screen.size.x, screen.end.y - (180 - BAR)), INK)
+	if screen.position.x < 0.0:
+		_ui.draw_rect(Rect2(screen.position.x, 0, -screen.position.x, 180), INK)
+		_ui.draw_rect(Rect2(320, 0, screen.end.x - 320, 180), INK)
 	var hint := ""
 	if not _done:
-		hint = Settings.fill("HOLD {CONFIRM} TO SKIP") if Net.is_host() else Settings.fill("TAP {CONFIRM} TO CONTINUE")
+		hint = Settings.fill("{CONFIRM} NEXT   HOLD TO SKIP")
 	var hx := 320 - 6 - PixelFont.width(hint)
 	PixelFont.draw(_ui, hint, Vector2(hx, 8), MUTED)
-	if _skip_hold > 0.1 and Net.is_host():
+	if _skip_hold > 0.1 and _holding:
 		_ui.draw_rect(Rect2(hx, 15, PixelFont.width(hint) * clampf(_skip_hold / SKIP_HOLD, 0.0, 1.0), 1), TEXT)
 	if _scene >= 0 and _fade < 1.0:
 		var text: String = (scenes[_scene]["lines"] as Array)[line]
@@ -629,7 +671,7 @@ func _draw_ui() -> void:
 			_ui.draw_rect(Rect2(caret.x - 1, caret.y + 4, 3, 1), Color(TEXT, 0.3 + 0.35 * glow))
 	var level := clampi(roundi(_fade * 4.0), 0, 4)
 	if level > 0:
-		_ui.draw_texture_rect(_dither[level], Rect2(0, 0, 320, 180), true, INK)
+		_ui.draw_texture_rect(_dither[level], View.rect(), true, INK)
 
 
 # --- painted props ------------------------------------------------------------

@@ -30,10 +30,10 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = RAIN_SHADER
 	_rect = ColorRect.new()
-	_rect.size = Vector2(320, 180)
 	_rect.material = _mat
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_rect)
+	View.cover(_rect)
 	_wind = Node2D.new()
 	_wind.draw.connect(_draw_wind)
 	layer.add_child(_wind)
@@ -110,11 +110,11 @@ func _draw_wind() -> void:
 		var h2 := fmod(sin(i * 78.233) * 12543.123, 1.0)
 		h1 = absf(h1)
 		h2 = absf(h2)
-		var y := roundf(8.0 + h1 * 160.0 + sin(_t * 3.0 + i) * 2.0)
+		var y := roundf(8.0 + h1 * (View.size.y - 20.0) + sin(_t * 3.0 + i) * 2.0)
 		var length := 10.0 + h2 * 26.0
 		var speed := 300.0 + h2 * 220.0
-		var x := fmod(h2 * 900.0 + _t * speed, 420.0) - 50.0
+		var x := fmod(h2 * 900.0 + _t * speed, View.size.x + 100.0) - 50.0
 		if dir < 0.0:
-			x = 320.0 - x
+			x = View.size.x - x
 		var a := k * (0.25 + 0.3 * h1)
 		_wind.draw_rect(Rect2(roundf(x - (length if dir > 0.0 else 0.0)), y, roundf(length), 1), Color(0.86, 0.84, 1.0, roundf(a * 4.0) / 4.0))

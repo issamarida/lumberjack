@@ -30,6 +30,8 @@ const PAL := {
 	"Z": Color("cfc8ba"), "z": Color("938b7d"), # his long beard
 	"I": Color("6a5a48"), "i": Color("40342a"), # his flat cap
 	"#": Color("ffffff"),
+	"k": Color("4f86c6"), "V": Color("86c2ec"), "X": Color("c8ecff"), # ice
+	"m": Color("33449a"), "o": Color("5f74d8"), "d": Color("c8d4ff"), "f": Color("2e5a52"), # frost bilberries
 }
 
 const UPPER := [
@@ -425,6 +427,31 @@ const STALACTITE := [
 	"..K..",
 ]
 
+## An icicle come loose (Level 7): glassy, pointed, ready to be struck.
+const ICICLE := [
+	"kVXVk",
+	"kVXVk",
+	".VXVk",
+	".kXV.",
+	".kXk.",
+	"..X..",
+	"..V..",
+	"..k..",
+]
+
+## Bilberries gone blue with frost (Level 7's mangoes: up on the pass,
+## fire is the only warm colour).
+const FROSTBERRY := [
+	"...f...",
+	"..ff...",
+	".KK.KK.",
+	"KdoKdoK",
+	"KomKomK",
+	".KKdKK.",
+	"..KomK.",
+	"...KK..",
+]
+
 const ARROW := ["#....", "###..", "#####", "###..", "#...."]
 
 const LEAF := [".##", "##."]
@@ -622,5 +649,7 @@ static func _rows(sprite_name: String) -> Array:
 		"debris": return DEBRIS
 		"twig": return TWIG
 		"stalactite": return STALACTITE
+		"icicle": return ICICLE
+		"frostberry": return FROSTBERRY
 		"arrow": return ARROW
 	return DOT

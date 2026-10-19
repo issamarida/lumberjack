@@ -262,6 +262,7 @@ const LINES := {
 		{"who": "barnaby", "text": "THERE'S THE LAKE!"},
 		{"who": "hilde", "text": "AND NOT A CLOUD OVER IT.", "else": "drop"},
 		{"who": "pip", "text": "I CAN SEE THE CABIN LAMP FROM HERE!", "else": "drop"},
+		{"who": "barnaby", "text": "AND THE NORTHERN LIGHTS ARE OUT OVER IT. THE SAME AS UP ON THE PASS."},
 	],
 	"home": [
 		{"who": "barnaby", "text": "SMOKE FROM THE CHIMNEY. MOSS KEPT THE KETTLE ON."},
@@ -471,6 +472,9 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view:
 	var canopy := 1.0 - 0.85 * smoothstep(shore - 200.0, shore + 220.0, cx)
 	var lake := smoothstep(shore - 160.0, shore + 280.0, cx)
 	Daylight.apply(backdrop_mat, rays_mat, tod, canopy, lake)
+	# The same northern lights the crew saw from the pass, out over the lake
+	# as night comes on.
+	backdrop_mat.set_shader_parameter("aurora", 0.7 * smoothstep(0.86, 1.0, tod) * lake)
 	grade_mix = tod
 	rays_mat.set_shader_parameter("strength", lerpf(0.56, 0.42, smoothstep(0.55, 1.0, tod)))
 	return Daylight.tint_at(tod)

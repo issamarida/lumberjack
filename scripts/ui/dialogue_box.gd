@@ -16,6 +16,12 @@ extends CanvasLayer
 ## Everyone speaks in their own chiptune voice (ChipVoice), syllable by
 ## syllable as the letters appear, at their own pace; the face bobs and its
 ## jaw drops a pixel with each syllable and the name plate brightens.
+##
+## Enter moves straight on to the next line; holding it skips the rest of
+## the conversation (in a room, for everyone, as any tap does). In a
+## conversation that stops play, jump and chop also move it on (finishing
+## the line first), the top letterbox bar closes in and the music steps
+## back a little.
 
 signal closed(key: String)
 
@@ -25,6 +31,8 @@ const MUTED := Color("a8876a")
 const BAR := 30
 const TEXT_X := 34
 const TEXT_W := 280
+## Holding Enter this long skips the whole conversation.
+const SKIP_HOLD := 0.8
 
 static var instance: DialogueBox
 
@@ -37,6 +45,9 @@ var _chars := 0.0
 var _t := 0.0
 var _open := false
 var _hold := 0.0
+## Enter held since a press made while this was open (a hold skips).
+var _holding := false
+var _held := 0.0
 var _ui: Node2D
 ## The line being typed out, in its speaker's voice.
 var _say: ChipVoice.Line
@@ -54,6 +65,15 @@ func _ready() -> void:
 	add_child(_ui)
 	visible = false
 	Net.message.connect(_on_message)
+	# Laid out on the 320x180 design frame, centred; the bar itself reaches
+	# the screen's edges (View).
+	Settings.view_changed.connect(_fit)
+	_fit()
+
+
+func _fit() -> void:
+	View.refresh(get_tree())
+	offset = View.margin
 
 
 func _exit_tree() -> void:
@@ -95,6 +115,9 @@ func _on_message(kind: String, args: Array) -> void:
 		"dlg_tap":
 			if Net.is_host() and _open and str(args[0]) == key and int(args[1]) == _i:
 				_next_for_all()
+		"dlg_skip":
+			if Net.is_host() and _open and str(args[0]) == key:
+				_skip_for_all()
 		"dlg_line":
 			if str(args[0]) == key:
 				_i = int(args[1])
@@ -123,10 +146,15 @@ func _open_lines(conversation: String, specs: Array, opts: Dictionary, opener: i
 	_i = 0
 	_begin_line()
 	_open = true
+	_holding = false
+	_held = 0.0
 	_pause = bool(opts.get("pause", false))
 	visible = true
 	if _pause:
 		get_tree().paused = true
+		if Cinema.instance:
+			Cinema.instance.talk(true)
+		Audio.duck(-4.0, 0.5)
 	Audio.play("talk", -4.0)
 
 
@@ -134,6 +162,18 @@ func _process(delta: float) -> void:
 	if not _open:
 		return
 	_t += delta
+	if _holding:
+		if Input.is_action_pressed("confirm"):
+			_held += delta
+			if _held >= SKIP_HOLD:
+				_holding = false
+				if Net.is_host():
+					_skip_for_all()
+				else:
+					Net.to_host("dlg_skip", [key])
+		else:
+			_holding = false
+			_held = 0.0
 	var text: String = _lines[_i]["text"]
 	if _chars < text.length():
 		_chars = _say.step(delta)
@@ -154,20 +194,42 @@ func dismiss() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _open:
+	if not _open or (Overlay.instance and Overlay.instance.is_open()):
 		return
-	var advance := event.is_action_pressed("confirm")
-	if _pause:
-		advance = advance or event.is_action_pressed("jump") or event.is_action_pressed("chop")
-	if advance:
+	if event.is_action_pressed("confirm") and not event.is_echo():
+		# Enter: the next line, straight away. Held: the rest is skipped.
+		get_viewport().set_input_as_handled()
+		_holding = true
+		_held = 0.0
+		_tap()
+		return
+	if event.is_action_released("confirm"):
+		_holding = false
+		_held = 0.0
+		return
+	if _pause and (event.is_action_pressed("jump") or event.is_action_pressed("chop")):
 		get_viewport().set_input_as_handled()
 		var text: String = _lines[_i]["text"]
 		if _chars < text.length():
 			_chars = _say.skip()
-		elif Net.is_host():
-			_next_for_all()
 		else:
-			Net.to_host("dlg_tap", [key, _i])
+			_tap()
+
+
+## On to the next line for everyone (in a room, the host decides).
+func _tap() -> void:
+	if Net.is_host():
+		_next_for_all()
+	else:
+		Net.to_host("dlg_tap", [key, _i])
+
+
+## Host: the rest of the conversation is skipped on every screen.
+func _skip_for_all() -> void:
+	if Net.online:
+		Net.broadcast("dlg_close", [key])
+	else:
+		_close()
 
 
 func _next_for_all() -> void:
@@ -193,8 +255,12 @@ func _close() -> void:
 		return
 	_open = false
 	visible = false
+	_holding = false
 	if _pause:
 		get_tree().paused = false
+		if Cinema.instance:
+			Cinema.instance.talk(false)
+		Audio.duck(0.0, 0.8)
 	closed.emit(key)
 
 
@@ -202,9 +268,15 @@ func _draw_ui() -> void:
 	if not _open:
 		return
 	var l: Dictionary = _lines[_i]
-	var top := 180 - BAR
-	_ui.draw_rect(Rect2(0, top, 320, BAR), INK)
-	_ui.draw_rect(Rect2(0, top - 1, 320, 1), Color(INK, 0.6))
+	var screen := View.rect()
+	# The bar sits on the bottom edge of the screen; its contents keep to the
+	# design frame above it.
+	var top := int(screen.end.y) - BAR
+	_ui.draw_rect(Rect2(screen.position.x, top, screen.size.x, BAR), INK)
+	_ui.draw_rect(Rect2(screen.position.x, top - 1, screen.size.x, 1), Color(INK, 0.6))
+	if _holding and _held > 0.12:
+		var w := roundf(screen.size.x * clampf(_held / SKIP_HOLD, 0.0, 1.0))
+		_ui.draw_rect(Rect2(screen.position.x, top - 1, w, 1), TEXT)
 	# The speaker's face in a little frame, moving with each syllable.
 	var who := int(l["who"])
 	var face: Texture2D = Sprites.portrait(who) if who >= 0 else _faces.get(l["name"])
@@ -228,7 +300,7 @@ func _draw_ui() -> void:
 		left -= r.length() + 1
 		y += 7
 	if _chars >= str(l["text"]).length() and fmod(_t, 0.8) < 0.5:
-		_ui.draw_rect(Rect2(314, 174, 3, 2), TEXT)
+		_ui.draw_rect(Rect2(314, top + 24, 3, 2), TEXT)
 
 
 ## A face, its jaw dropped a pixel while a syllable sounds: the lower front

@@ -33,6 +33,12 @@ extends CharacterBody2D
 ## itself (a thrown spear only meets the decisive frames of a swing) also has
 ## meets_blade(by: Lumberjack, blade: Dictionary) -> bool; see _blade().
 ##
+## Wind (the First Frost Pass): a level sets `wind` (px/s, + to the east)
+## and `in_wind` on this machine's lumberjack each frame. A gust carries him
+## along on top of his own running and jumping, at his back or in his face.
+## Holding chop with both boots on the ground plants the axe in the snow:
+## then he stays put, whatever blows.
+##
 ## Moving floors that report their own exact motion carry him exactly, pixel
 ## for pixel (riding spears: carry(point) -> how far that point moved this
 ## frame, carry_velocity(), supports(point), and local_of()/world_of() so
@@ -117,6 +123,9 @@ const B_BLINK := 32
 const B_LIE := 64
 const B_SIT := 128
 const B_SHAKE := 256
+const B_PLANT := 512
+## Holding chop this long on the ground in the wind plants the axe.
+const PLANT_HOLD := 0.12
 
 ## Developer flying (V to toggle; see dev_tools()): no gravity, no walls, no
 ## harm. Move left/right, jump to rise, down to sink; hold chop to go faster.
@@ -142,6 +151,13 @@ var paused := false
 var pose := ""
 ## Developer flying is on (see FLY_SPEED).
 var fly := false
+## The wind on him right now (px/s, + to the east), and whether he stands
+## somewhere the wind blows at all (only there does holding chop plant the
+## axe). Set each frame by the level, on the local lumberjack only.
+var wind := 0.0
+var in_wind := false
+## His axe is planted in the snow: he holds his ground.
+var planted := false
 var chain := 0
 ## How far this puppet moved this frame, for anyone standing on its head.
 var frame_motion := Vector2.ZERO
@@ -195,6 +211,7 @@ var _ride_last := Vector2.ZERO
 var _invuln := 0.0
 var _knock := 0.0
 var _anim_t := 0.0
+var _plant_t := 0.0
 var _was_floor := true
 var _air_vy := 0.0
 var _squash := Vector2.ONE
@@ -345,6 +362,19 @@ func _drive(delta: float) -> void:
 	if acting and Input.is_action_just_released("jump") and velocity.y < 0.0 and _since_boost > 0.25:
 		velocity.y *= JUMP_CUT
 
+	# In the wind, holding chop on the ground plants the axe: he holds still.
+	var holding := acting and in_wind and on_floor and velocity.y >= 0.0 and Input.is_action_pressed("chop")
+	_plant_t = _plant_t + delta if holding else 0.0
+	var was_planted := planted
+	planted = _plant_t >= PLANT_HOLD
+	if planted:
+		input_x = 0.0
+		velocity.x = 0.0
+		if not was_planted:
+			Audio.play("plant", -4.0)
+			Fx.burst(get_parent(), global_position + Vector2(facing * 9, -1), "dot", 5, 0.5, ["ffffff", "dfe8f4", "b8c8e8"], {
+				"dir": Vector2(facing, -1.0), "spread": 50.0, "speed": Vector2(20, 50), "gravity": Vector2(0, 220)})
+
 	var accel := ACCEL if on_floor else AIR_ACCEL
 	if absf(input_x) < 0.01:
 		accel = FRICTION if on_floor else AIR_ACCEL * 0.5
@@ -365,7 +395,13 @@ func _drive(delta: float) -> void:
 		_ride(carried, carried.call("carry", global_position))
 
 	var vy_before := velocity.y
+	# The wind carries him on top of his own motion (never while planted).
+	var push := 0.0 if planted or not in_wind else wind
+	var vx_own := velocity.x
+	velocity.x += push
 	move_and_slide()
+	if push != 0.0:
+		velocity.x = 0.0 if is_on_wall() and signf(vx_own) != signf(push) else vx_own
 
 	if is_on_floor():
 		var just_landed := not _was_floor
@@ -692,9 +728,29 @@ func take_hit(from_dir: float) -> void:
 		fainted.emit()
 
 
+## A fall out of the level: one heart gone, no knockback. True if that was
+## the last one (he faints, as from any other hurt).
+func lose_heart() -> bool:
+	if fly or bubbled or not is_local:
+		return false
+	hp = maxi(hp - 1, 0)
+	velocity = Vector2.ZERO
+	Audio.play("hurt")
+	hurt.emit(hp)
+	if hp <= 0:
+		fainted.emit()
+		return true
+	return false
+
+
 func respawn(at: Vector2, refill: bool) -> void:
 	global_position = at + Vector2(0, -6)
 	velocity = Vector2.ZERO
+	planted = false
+	_plant_t = 0.0
+	# Whatever was blowing where he was is not blowing here.
+	wind = 0.0
+	in_wind = false
 	_knock = 0.0
 	_chop_t = -1.0
 	_chop_queue = 0.0
@@ -711,6 +767,29 @@ func respawn(at: Vector2, refill: bool) -> void:
 		hp = MAX_HP
 	hurt.emit(hp)
 	_snaps.clear()
+
+
+## The moving floor he stands on right now (a riding spear, a sled), or null.
+func riding_on() -> Node2D:
+	return _carrier if _carrier and is_instance_valid(_carrier) and _was_floor else null
+
+
+## Puts him straight onto a moving floor at `at` (back on the sled after a
+## tumble): he stands there and rides it from this frame on.
+func seat_on(carrier: Node2D, at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_carrier = carrier
+	_was_floor = true
+	_air_vy = 0.0
+	_knock = 0.0
+	chain = 0
+	_history.clear()
+
+
+## Still blinking from the last hurt (nothing can hurt him yet).
+func is_invulnerable() -> bool:
+	return _invuln > 0.0
 
 
 ## Fades him into the cabin doorway.
@@ -768,7 +847,7 @@ func _notify_floor(just_landed: bool) -> void:
 
 ## Lethal damage, a fall, or straying too far behind: float to the crew as a
 ## glowing dandelion seed. A teammate's touch pops it (or it pops by itself
-## three seconds after reaching one) and he lands at full health.
+## three seconds after reaching one); after a faint he lands at full health.
 func become_bubble() -> void:
 	if bubbled:
 		return
@@ -814,7 +893,10 @@ func pop() -> void:
 	if not bubbled:
 		return
 	_set_bubbled(false)
-	hp = MAX_HP
+	# A seed that fainted lands with full hearts; one that only fell or
+	# straggled keeps what it had (a fall already cost its heart).
+	if hp <= 0:
+		hp = MAX_HP
 	_invuln = 1.0
 	velocity = Vector2(0, -150)
 	_was_floor = false
@@ -869,6 +951,7 @@ func _publish() -> void:
 	if is_on_floor(): bits |= B_FLOOR
 	if bubbled: bits |= B_BUBBLE
 	if paused: bits |= B_PAUSED
+	if planted: bits |= B_PLANT
 	if _hidden: bits |= B_HIDDEN
 	if _rig.visible == false and not bubbled: bits |= B_BLINK
 	match pose:
@@ -917,6 +1000,7 @@ func _puppet() -> void:
 	var bits: int = a[3]
 	facing = 1 if bits & B_RIGHT else -1
 	paused = bits & B_PAUSED != 0
+	planted = bits & B_PLANT != 0
 	_hidden = bits & B_HIDDEN != 0
 	pose = "lie" if bits & B_LIE else ("sit" if bits & B_SIT else ("shake" if bits & B_SHAKE else ""))
 	hp = a[5]
@@ -986,13 +1070,20 @@ func _draw_frame(on_floor: bool, delta: float) -> void:
 		axe_rot = -0.9 if velocity.y < 0.0 else -0.15
 	if _chop_t >= 0.0:
 		axe_rot = _chop_angle(_chop_t * (CHOP_TIME / _chop_len) if is_local else _chop_t)
+	elif planted and on_floor:
+		# Axe driven into the snow in front, leaning on the haft.
+		frame = "idle1"
+		axe_rot = 2.15
 	_body.texture = _frames[frame]
 	_axe.rotation = axe_rot
-	_axe.z_index = 1 if _chop_t >= 0.0 else -1
+	_axe.z_index = 1 if _chop_t >= 0.0 or planted else -1
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-delta * 14.0))
 	_rig.scale = Vector2(facing * _squash.x, _squash.y)
 	_rig.rotation = 0.0
 	_rig.position = Vector2.ZERO
+	if planted and on_floor and _chop_t < 0.0:
+		# Braced against it: a pixel lower, his weight on the axe.
+		_rig.position = Vector2(0, 1)
 	match pose:
 		"lie":
 			_body.texture = _frames["idle0"]

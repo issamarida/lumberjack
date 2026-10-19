@@ -10,11 +10,14 @@ uniform float amount : hint_range(0.0, 1.0) = 1.0;
 uniform float lit : hint_range(0.0, 1.0) = 0.0;   // lightning catching the drops
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 p = px + floor(cam * 1.3);
 	// Falling down and to the left: one pixel across for every two down.
 	float lane = p.x + floor(p.y / 2.0);

@@ -14,8 +14,6 @@ uniform float amp = 0.0;      // how far rows sway, in pixels
 uniform float slide = 0.0;    // 0..1: how much of the picture has turned purple
 uniform float time = 0.0;
 
-const vec2 RES = vec2(320.0, 180.0);
-
 float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
@@ -29,12 +27,13 @@ vec3 ramp(float l, vec2 px) {
 }
 
 void fragment() {
-	vec2 px = floor(SCREEN_UV * RES);
+	vec2 res = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 px = floor(SCREEN_UV * res);
 	float a = floor(sin(px.y * 0.13 + time * 3.1) * amp + 0.5);
 	float b = floor(sin(px.y * 0.05 - time * 1.9) * amp * 0.7 + 0.5);
 	float shift = mod(px.y, 2.0) < 1.0 ? a : -b;
-	vec2 src = clamp(vec2(px.x + shift, px.y), vec2(0.0), RES - 1.0);
-	vec3 c = texture(screen_tex, (src + 0.5) / RES).rgb;
+	vec2 src = clamp(vec2(px.x + shift, px.y), vec2(0.0), res - 1.0);
+	vec3 c = texture(screen_tex, (src + 0.5) / res).rgb;
 	float l = dot(c, vec3(0.32, 0.5, 0.18));
 	vec3 p = mix(ramp(l, px), c * vec3(0.8, 0.6, 1.0), 0.18);
 	COLOR = vec4(bayer4(px) < slide ? p : c, 1.0);

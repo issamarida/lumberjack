@@ -28,6 +28,9 @@ uniform sampler2D cabin_tex : filter_nearest;
 uniform float lamp = 1.0;
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 // The lake, in valley space (x pans at 0.12x): centre x, centre y, half-width.
 const vec3 LAKE = vec3(244.0, 124.0, 78.0);
 
@@ -68,7 +71,7 @@ float pines(vec2 p, float cell, float base, float hmin, float hmax, float seed) 
 }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 c = floor(cam);
 	float s = sun;
 	float lit = flash * clamp(1.0 - abs(px.x - flash_x) / 200.0, 0.3, 1.0);

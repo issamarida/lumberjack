@@ -8,6 +8,9 @@ uniform vec2 cam = vec2(0.0);      // view top-left, world pixels
 uniform float front = -99999.0;    // the front's world x
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -26,7 +29,7 @@ float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75);
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 w = px + floor(cam);
 	// Billows boiling up and forward along the face.
 	float boil = noise2(vec2(w.x * 0.06 - TIME * 1.4, w.y * 0.045 + TIME * 0.6)) * 0.65

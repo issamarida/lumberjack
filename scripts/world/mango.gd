@@ -25,7 +25,7 @@ func _ready() -> void:
 	col.shape = shape
 	add_child(col)
 	_sprite = Sprite2D.new()
-	_sprite.texture = Sprites.tex("mango")
+	_sprite.texture = Sprites.tex(Level.current.def.mango_look if Level.current else "mango")
 	add_child(_sprite)
 	body_entered.connect(_on_body_entered)
 	_t = position.x * 0.1

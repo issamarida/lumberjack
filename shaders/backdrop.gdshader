@@ -24,8 +24,12 @@ uniform float storm : hint_range(0.0, 1.0) = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float hills : hint_range(0.0, 1.0) = 0.0;
 uniform float front : hint_range(0.0, 1.0) = 0.0;
+uniform float aurora : hint_range(0.0, 1.0) = 0.0;  // the northern lights over the lake at dusk
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -87,7 +91,7 @@ float pines(vec2 p, float cell, float base, float hmin, float hmax, float seed) 
 }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	vec2 c = floor(cam);
 	float t = tod;
 
@@ -114,6 +118,21 @@ void fragment() {
 	float sh = hash2(px + floor(c * 0.02));
 	if (t > 0.6 && sh > 0.995 && px.y < 110.0 && sin(TIME * 2.0 + sh * 900.0) > -0.3) {
 		col = mix(col, vec3(1.0, 0.95, 0.86), smoothstep(0.6, 0.9, t));
+	}
+
+	// --- the northern lights, out over the lake at dusk ---------------------
+	if (aurora > 0.0 && px.y < 120.0) {
+		float ax = px.x + floor(c.x * 0.03);
+		float tt = TIME * 0.35;
+		float hem = 58.0 + 12.0 * sin(ax * 0.011 + tt * 0.6) + 6.0 * sin(ax * 0.031 - tt * 0.9);
+		float up = hem - px.y;
+		if (up > -2.0 && up < 56.0) {
+			float rays = smoothstep(0.32, 0.9, noise(ax * 0.42 + tt * 1.3) * 0.65 + noise(ax * 0.11 - tt * 0.4) * 0.35);
+			float fall = 1.0 - up / 56.0;
+			float a = rays * fall * fall * aurora;
+			vec3 ac = mix(vec3(0.30, 0.95, 0.60), vec3(0.62, 0.42, 0.98), smoothstep(8.0, 40.0, up));
+			col = mix(col, col + ac * 0.8, dither(clamp(a, 0.0, 1.0), 5.0, px));
+		}
 	}
 
 	// --- sun ---------------------------------------------------------------
@@ -161,7 +180,9 @@ void fragment() {
 	float dx_ = px.x + floor(c.x * 0.1);
 	float di = floor(dx_ / 9.0);
 	float dw = 1.0 + floor(2.0 * hash(di * 4.1));
-	if (mod(dx_, 9.0) < dw && hash(di * 2.9) > 0.25 && px.y > 20.0) col = mix(col, mix(pine_fa, haze, 0.5), 0.75);
+	// (Only under the jungle: over open plains or a lake they would stand in
+	// the sky like posts.)
+	if (canopy > 0.3 && hills < 0.5 && mod(dx_, 9.0) < dw && hash(di * 2.9) > 0.25 && px.y > 20.0) col = mix(col, mix(pine_fa, haze, 0.5), 0.75);
 	if (pines(fp, 9.0, 126.0, 14.0, 34.0, 1.0) > 0.5) col = mix(pine_fa, haze, 0.25);
 	float mist1 = smoothstep(96.0, 122.0, fp.y) * smoothstep(150.0, 124.0, fp.y);
 	col = mix(col, haze, dither(mist1 * (0.55 + 0.45 * noise(fp.x * 0.02 + TIME * 0.05)), 4.0, px) * 0.6);
@@ -259,8 +280,10 @@ void fragment() {
 	float ry = px.y + floor(c.y * 0.5);
 	float gap = smoothstep(0.55, 0.8, noise(rx * 0.012));
 	float sway = floor(sin(TIME * 0.7 + rx * 0.05) * 1.2);
-	float h3 = floor((mix(38.0, 8.0, gap) + 14.0 * noise(rx * 0.045) + 3.0 * step(0.55, hash(floor(rx / 3.0)))) * canopy - (1.0 - canopy) * 30.0) + sway;
-	if (ry < h3) {
+	// As the canopy thins it draws back far enough that even a camera at the
+	// very top of a level (and a window taller than 16:9) never sees its edge.
+	float h3 = floor((mix(38.0, 8.0, gap) + 14.0 * noise(rx * 0.045) + 3.0 * step(0.55, hash(floor(rx / 3.0)))) * canopy - (1.0 - canopy) * 96.0) + sway;
+	if (canopy > 0.01 && ry < h3) {
 		float fl = hash2(floor(vec2(rx, ry) / 2.0));
 		col = noise2(vec2(rx, ry) * 0.09) > 0.6 ? mix(leaf, leaf_hi, 0.35) : leaf;
 		if (fl > 0.93) col = leaf_hi;
@@ -291,7 +314,7 @@ void fragment() {
 	float fx = px.x + floor(c.x * 0.75);
 	float fy = px.y + floor(c.y * 0.75);
 	float h4 = floor(166.0 + 10.0 * noise(fx * 0.035) + 3.0 * step(0.5, hash(floor(fx / 2.0))) + (1.0 - canopy) * 40.0);
-	if (fy > h4 && px.y < wy) {
+	if (fy > h4 && px.y < wy && hills < 0.5) {
 		col = fy < h4 + 2.0 ? mix(leaf_hi, floor_c, 0.3) : floor_c;
 		float hh = hash2(vec2(fx, fy));
 		if (fy < h4 + 7.0 && hh > 0.92) col = glow_c;

@@ -52,7 +52,7 @@ const DEFAULT_PORT := 7777
 const DEFAULT_DISCOVERY_PORT := 7778
 const MAX_PLAYERS := 4
 ## Bump whenever what travels between machines changes.
-const VERSION := "homeward-3"
+const VERSION := "homeward-4"
 const TAG := "homeward-bough"
 const NAME_LEN := 10
 ## Seconds from typing an address to standing in the lobby.

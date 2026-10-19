@@ -25,7 +25,6 @@ uniform float halo_from = 0.88;
 uniform vec3 halo_color = vec3(1.0, 0.78, 0.55);
 uniform float amount = 1.0;
 
-const vec2 RES = vec2(320.0, 180.0);
 // Halation taps on the pixel grid: an inner ring (weight 1) and an outer one (0.5).
 const vec2 INNER[8] = vec2[](vec2(2.0, 0.0), vec2(-2.0, 0.0), vec2(0.0, 2.0), vec2(0.0, -2.0),
 	vec2(1.0, 1.0), vec2(-1.0, 1.0), vec2(1.0, -1.0), vec2(-1.0, -1.0));
@@ -39,6 +38,7 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 
 // How much of a tap is "a bright source": nothing below halo_from.
 vec3 bright(vec2 uv) {
+	uv = clamp(uv, vec2(0.0), vec2(1.0));
 	vec3 s = texture(screen_tex, uv).rgb;
 	return s * max(luma(s) - halo_from, 0.0) / max(1.0 - halo_from, 0.01);
 }
@@ -56,8 +56,11 @@ vec3 shoulder(vec3 c) {
 }
 
 void fragment() {
-	vec2 px = floor(SCREEN_UV * RES);
-	vec2 uv = (px + 0.5) / RES;
+	// The whole screen, one value per game pixel (it may be a little larger
+	// than 320x180: see View).
+	vec2 res = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 px = floor(SCREEN_UV * res);
+	vec2 uv = (px + 0.5) / res;
 	vec3 src = texture(screen_tex, uv).rgb;
 	vec3 c = src;
 
@@ -66,7 +69,7 @@ void fragment() {
 	if (halo > 0.0) {
 		vec3 glow = vec3(0.0);
 		for (int i = 0; i < 8; i++) {
-			glow += bright(uv + INNER[i] / RES) + 0.5 * bright(uv + OUTER[i] / RES);
+			glow += bright(uv + INNER[i] / res) + 0.5 * bright(uv + OUTER[i] / res);
 		}
 		glow /= 12.0;
 		c += glow * halo_color * halo * (1.0 - luma(c));
@@ -81,7 +84,7 @@ void fragment() {
 	c = shoulder(c);
 
 	// Vignette: the corners settle into a warm dark, the middle is untouched.
-	vec2 q = (uv - 0.5) * vec2(1.0, 0.82);
+	vec2 q = (uv - 0.5) * vec2(1.0, 0.82 * res.y / res.x * 16.0 / 9.0);
 	float v = smoothstep(0.3, 0.68, length(q)) * vignette;
 	c *= mix(vec3(1.0), vig_color, v);
 

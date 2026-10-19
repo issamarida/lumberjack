@@ -9,8 +9,8 @@ extends Node2D
 ##
 ## A place's grade is a list of presets (LevelDef.grade), from its first
 ## light to its last; `mix` (LevelDef.grade_mix, set by the level's sky())
-## slides across them where the light changes: night into dawn, the tunnel
-## into daylight, afternoon into dusk. Changes ease in over a second or so
+## slides across them where the light changes: night into dawn, the frost
+## into first light, afternoon into dusk. Changes ease in over a second or so
 ## instead of jumping. An entry is a preset name or a Dictionary of values
 ## laid over "film", e.g. ["squall", {"base": "golden", "sat": 1.1}].
 ##
@@ -64,11 +64,14 @@ const PRESETS := {
 	# eased down so it reads as air, not glare.
 	"mist": {"lift": Color(0.02, 0.016, 0.012), "gain": Color(1.0, 0.98, 0.94), "sat": 1.05, "contrast": 1.08,
 		"knee": 0.64, "white": 0.9, "vignette": 0.3, "halo": 0.04, "halo_from": 0.94},
-	# The tunnel: only a breath of lift (the dark is the game here), crystals
-	# and lanterns with a halo.
-	"cave": {"lift": Color(0.012, 0.012, 0.022), "gain": Color(0.98, 0.99, 1.02), "sat": 1.0, "contrast": 1.04,
-		"vignette": 0.36, "vig_color": Color(0.14, 0.14, 0.22), "grain": 0.02, "halo": 0.16, "halo_from": 0.6,
-		"halo_color": Color(0.82, 0.9, 1.0)},
+	# The first frost: a deep blue night, shadows never quite black, a cold
+	# moonlit halo on the snow (fire brings its own warmth; nothing else may).
+	"frost": {"lift": Color(0.012, 0.018, 0.036), "gain": Color(0.96, 0.99, 1.04), "sat": 1.06, "contrast": 1.07,
+		"knee": 0.7, "white": 0.95, "vignette": 0.4, "vig_color": Color(0.06, 0.08, 0.18), "grain": 0.018,
+		"halo": 0.1, "halo_from": 0.82, "halo_color": Color(0.82, 0.9, 1.0)},
+	# First light at the foot of the pass: pale, clean and cold.
+	"first_light": {"lift": Color(0.02, 0.024, 0.036), "gain": Color(0.98, 1.0, 1.03), "sat": 1.0, "contrast": 1.04,
+		"vignette": 0.3, "vig_color": Color(0.12, 0.14, 0.24), "halo": 0.06, "halo_color": Color(0.85, 0.92, 1.0)},
 	# Sunset in the home woods: amber, with a deeper frame.
 	"sunset": {"lift": Color(0.03, 0.016, 0.012), "gain": Color(1.0, 0.95, 0.9), "sat": 1.04, "contrast": 1.05,
 		"knee": 0.68, "white": 0.93, "vignette": 0.34, "vig_color": Color(0.32, 0.14, 0.1), "halo": 0.1, "halo_from": 0.84,
@@ -112,7 +115,7 @@ func _init() -> void:
 	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(copy)
 	_rect = ColorRect.new()
-	_rect.size = Vector2(320, 180)
+	_rect.size = View.size
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
@@ -142,6 +145,11 @@ func snap() -> void:
 
 
 func _process(delta: float) -> void:
+	# Over the whole screen, whatever its shape, even on a layer that is
+	# offset to centre the 320x180 design frame (a cutscene's).
+	var layer := get_canvas_layer_node()
+	_rect.position = -layer.offset if layer else Vector2.ZERO
+	_rect.size = View.size
 	if _target.is_empty() or not visible:
 		return
 	var k := 1.0 - exp(-EASE * delta)

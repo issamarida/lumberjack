@@ -7,7 +7,8 @@ class_name GiantsLines
 ## long golden riding spears to hop on. They are the only folk who stand up
 ## to the Old Squall (every autumn they see it off the mountain with a spear
 ## in its belly), and the chief warns the crew that this year it has settled
-## over their lake.
+## over their lake, and sends them north over the high pass before the
+## first snow shuts it.
 ##
 ## {LOOK} in the chief's lines is the carving he is given ("BEAR", "OWL"...).
 
@@ -86,7 +87,8 @@ const SEND_OFF := [
 	{"npc": CHIEF, "text": "THIS YEAR IT SLIPPED BY US EARLY. NOW IT'S SAT DOWN OVER YOUR LAKE, AND IT WON'T BUDGE."},
 	{"who": "barnaby", "solo": "OVER MY LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!", "crew": "OVER OUR LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!"},
 	{"who": "hilde", "text": "THAT CLOUD WE SAW FROM THE FALLS. I KNEW IT.", "else": "drop"},
-	{"npc": CHIEF, "text": "THEN TAKE THE OLD TUNNEL UNDER THE MOUNTAIN. IT COMES OUT ON THE RIDGE ABOVE YOUR WATER."},
+	{"npc": CHIEF, "text": "THEN TAKE THE HIGH PASS, UP OVER OUR MOUNTAIN. SHORTEST WAY NORTH, AND IT COMES DOWN BELOW STORMCRAG."},
+	{"npc": CHIEF, "text": "BUT GO NOW. THE FIRST SNOW OF WINTER IS COMING, AND WHEN IT SETTLES, THE PASS SHUTS TILL SPRING."},
 	{"npc": CHIEF, "text": "AND IF IT THROWS THINGS AT YOU: STRIKE WHAT FLIES, STAND ON WHAT STICKS, AND CHOP IT WHERE IT STOOPS."},
 	{"who": "barnaby", "solo": "THANK YOU, CHIEF. AND SORRY ABOUT THE STUMPS.",
 		"crew": "THANK YOU, CHIEF. WE'LL TELL THEM BACK HOME HOW YOU THROW."},

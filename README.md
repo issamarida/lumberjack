@@ -1,4 +1,4 @@
-# Homeward Bough
+# Lumber Journey
 
 *A lumberjack's long way home.*
 
@@ -7,8 +7,12 @@ Every autumn Barnaby and his old crew raft south to trade their carvings. This y
 **Old Squall**, the great autumn storm off the northern mountains, came early and furious
 and broke the raft on the rapids. They wake on a riverbank, carvings scattered in the mud,
 and the only way back to the cabin by the lake (and to Moss the cat, minding the kettle) is
-the old path north: nine levels of plains, storm, village, waterfall, dream, giants and
-caves, a fight with the storm itself on the last ridge, and the sunlit woods of home.
+the old path north: nine levels of plains, storm, village, waterfall, dream, giants and a
+high mountain pass in the first snow of winter, a fight with the storm itself on the last
+ridge, and the sunlit woods of home.
+
+(The game used to be called *Homeward Bough*. Saves from that name carry over by
+themselves the first time Lumber Journey runs.)
 
 ![Title screen](docs/title.png)
 ![The lobby: four stumps, four lumberjacks](docs/lobby.png)
@@ -24,14 +28,20 @@ caves, a fight with the storm itself on the last ridge, and the sunlit woods of 
 | Move | A D / Arrows | D-pad / left stick |
 | Jump (hold for higher) | W / Up | A |
 | Drop through a hanging log | S / Down + Jump | Down + A |
-| Chop / talk | Space | X / B |
-| Continue / skip (hold) | Enter | A |
+| Chop / talk (hold in the wind: plant your axe) | Space | X / B |
+| Next line / skip the scene (hold) | Enter | A |
+| Back to the last checkpoint | R | Select |
 | Pause | Esc / P | Start |
 
 Mouse works in all menus too. Signs in the world show each player their own buttons.
 
+In every cutscene and conversation, **Enter** goes straight to the next line and
+**holding** it skips the rest. Falling out of the level costs a heart and puts you back at
+the last checkpoint (the last heart is a faint: you wake there with all three). **R** (or
+the pause menu's LAST CHECKPOINT) takes you back there any time, for free.
+
 **Developer tools.** Running from the editor (F5) or any build started with `-- --dev`
-(for example `HomewardBough.exe -- --dev`), press **V** to fly: A/D or the arrows move,
+(for example `LumberJourney.exe -- --dev`), press **V** to fly: A/D or the arrows move,
 W rises, S sinks, hold **Space** to go three times faster. Flying passes through walls and
 nothing can hurt you. In the Storm Village, fly through the barred north gate to skip the
 four favours. Press V again to land. Release builds started normally ignore V.
@@ -41,7 +51,7 @@ four favours. Press V again to land. Release builds started normally ignore V.
 The title menu offers **Play Solo**, **Create Room**, **Join Room**, **Settings** and **Quit**.
 
 - **Play Solo** plays the campaign as one lumberjack: Barnaby, three hearts, and a lantern
-  to wake at if you tumble. If you've got a save, you can continue from the last level you
+  (or a campfire) to wake at if you tumble. If you've got a save, you can continue from the last level you
   completed. **Chapters** replays any level you've reached so far (the Old Squall
   included) and plays on from there without touching your campaign save.
 - **Create Room** asks for your name and opens a lobby. You're Barnaby; up to three friends
@@ -67,16 +77,17 @@ The title menu offers **Play Solo**, **Create Room**, **Join Room**, **Settings*
 In a room every player has their own screen and camera at the same crisp zoom. Off-screen
 teammates show as small arrows in their flannel colour. You can stand on each other's heads
 to reach high spots. Checkpoints, mangoes and carvings are shared (the end card still knows
-who found what). Fall behind, fall out or run out of hearts, and you float to your crew as
-a glowing dandelion seed that pops when a teammate touches it; if everyone's a seed at
-once, the crew regroups at the last lantern. A room never pauses: the pause menu just tucks
-your lumberjack safely aside. Cutscenes play on every screen, anyone can move the text on,
-and only the host can skip.
+who found what). Fall behind, fall out (a heart) or run out of hearts, and you float to
+your crew as a glowing dandelion seed that pops when a teammate touches it (after a faint
+you land with all three hearts back); if everyone's a seed at once, the crew regroups at
+the last checkpoint. A room never pauses: the pause menu just tucks your lumberjack safely
+aside. Cutscenes and conversations play on every screen: anyone's Enter moves everyone on,
+and anyone's hold skips them for everyone.
 
 ## Chop-boost
 
-Chop something that's falling while you're in the air (a coconut, storm debris, a twig, a
-stalactite, a shooting star) and the axe launches you upward, the same height every time
+Chop something that's falling while you're in the air (a coconut, storm debris, a twig, an
+icicle, a shooting star) and the axe launches you upward, the same height every time
 (about two thirds of a jump). Chain them to cross gaps no jump could: a little freeze, a
 burst of wood chips, a note that climbs the scale with each link, and a pixel "X3" over
 your head. Whatever you need to make a chain never runs out, one per lumberjack in the run.
@@ -114,14 +125,21 @@ hauled back; stand on one the whole way and jump off it with a full jump.
    start flying: war spears to dodge or strike, riding spears to hop on. A safe first
    lesson, a chasm only a strike can cross, then both kinds at once. Chief Halldor takes a
    carving in trade, sharpens every axe on his great whetstone (a wider swing from then on),
-   and warns that the Squall has sat down over the crew's lake.
-7. **Crystal Cave**, underground. A memory level in seven chapters: your lantern shows your
-   boots and not much else; the great crystals flash on the music's beat and you see the
-   way, then jump from memory. Amber glow-worms mark good rock. Ring a bell crystal and
-   glass bridges grow from its own colour, for a few seconds. Glow-moths lead the way
-   through the dead deep, an underground lake mirrors every flash, and near the far end the
-   rock shivers with thunder. The mouth opens onto a black sky.
-8. **The Old Squall**, Stormcrag. The boss: a mountain of grumpy cloud over the last ridge,
+   warns that the Squall has sat down over the crew's lake, and sends them north over the
+   high pass, the shortest way home, before the first snow of winter shuts it.
+7. **The First Frost Pass**, night, the first snow falling. They reach the pass at nightfall
+   and climb through the night under the northern lights (the same lights Barnaby watches
+   from his porch with Moss). A deep blue world of slate and new snow where campfires are
+   the checkpoints and the only warm colour on the mountain. Gusts sweep the pass, always
+   signalled a second ahead by streaks of snow: a tailwind carries a jump over gaps no jump
+   could clear, a headwind shoves you back toward the edge, and holding chop plants your
+   axe in the snow so you stay put. Strike falling icicles for chop-boosts, and don't stand
+   about on new snowdrifts: they give way. At the top the snowpack thumps, the shoulder of
+   the peak lets go, and the crew splits a log at the brink and rides it down the north
+   face ahead of the avalanche (jump the snow-laden boughs, or chop them clear for
+   everyone), into a snowbank at the foot of Stormcrag as the first light comes.
+8. **The Old Squall**, Stormcrag, a storm-dark morning. Dug out of the avalanche's snow at
+   the foot of the crag. The boss: a mountain of grumpy cloud over the last ridge,
    the cabin's chimney in sight far below. Three rounds of ice spears, icicle curtains, gusts
    to lean into, lightning on marked rock and a tempest in the dark. Strike its lances in
    the air, stand on the ones that stick, and chop its eye of lightning whenever it stoops.
@@ -129,8 +147,10 @@ hauled back; stand on one the whole way and jump off it with a full jump.
    it sighs, rains itself out, and the sun comes through over a rainbow.
 9. **Sunny Forest**, afternoon to sunset to dusk. "Sunshine!" The finale remixes
    everything, Gunnar the giant ferries the crew over the widest chasm on riding spears, and
-   the day runs out as you reach the lake, the homestead, and the fire.
+   the day runs out as you reach the lake (the northern lights come out over it), the
+   homestead, and the fire.
 
+![Every level opens in a letterbox with its name](docs/l1_opening.png)
 ![Level 1: the plains](docs/l1_plains.png)
 ![Level 1: the storm front](docs/l1_storm_front.png)
 ![Level 2: lightning in the destroyed forest](docs/l2_storm.png)
@@ -139,8 +159,10 @@ hauled back; stand on one the whole way and jump off it with a full jump.
 ![Level 5: the mushroom trip](docs/l5_dream.png)
 ![Level 6: a PERFECT strike on a war spear](docs/l6_spears.png)
 ![Level 6: the giants' chief](docs/l6_giants.png)
-![Level 7: the underground lake](docs/l7_cave.png)
-![Level 7: the bell hall](docs/l7_cave_bells.png)
+![Level 7: the last campfire under the northern lights](docs/l7_fire.png)
+![Level 7: a gust coming, axes planted](docs/l7_wind.png)
+![Level 7: new snow over the gorge](docs/l7_drifts.png)
+![Level 7: riding the split log ahead of the avalanche](docs/l7_avalanche.png)
 ![Level 8: the Old Squall](docs/l8_squall.png)
 ![Level 8: the sunbreak](docs/l8_sunbreak.png)
 ![Level 9: Gunnar's spear ferry](docs/l9_ride.png)
@@ -173,10 +195,21 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
 
 ## Under the bark
 
-- **Pixel-perfect by construction.** The game renders at 320×180 and is integer-scaled
-  with nearest filtering (`stretch/mode = viewport`). Everything, including rotating
-  particles, shader effects and other players' lumberjacks (interpolated, then rounded to
-  whole pixels), lands on the same chunky grid.
+- **Pixel-perfect at any window size.** The game is designed on a 320×180 grid and always
+  drawn at a whole-number scale with nearest filtering. A window of another shape doesn't
+  get black bars: the grid grows to fill it (`View`), showing a few more pixels of world
+  around the same centre (320×200 at 8× on a 2560×1600 laptop, 340×192 at 4× on
+  1366×768), up to 384×216. Skies, fades, weather and letterboxes reach the screen's
+  edges; menus, HUD and dialogue keep to the centred design frame and its corners. The
+  camera eases on its own and then stands on the nearest whole pixel, so the world, the
+  backdrop and every sprite move together, one game pixel at a time. Everything, including
+  rotating particles, shader effects and other players' lumberjacks (interpolated, then
+  rounded to whole pixels), lands on the same chunky grid.
+- **Cinematic.** Every level opens in a letterbox with its name typed into it while the
+  camera settles on the crew from a look at the way ahead, and closes in one before its
+  card. A conversation that stops play brings the top bar in and steps the music back.
+  The camera looks ahead the way you face (turning pans across), holds its height through
+  ordinary hops and settles on each new footing.
 - **No image assets.** Sprites are text art (`scripts/core/sprites.gd`, one character per
   pixel); pillars, trees, cabins, giants, crystals and the fireside room are painted
   procedurally at load.
@@ -195,10 +228,10 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
   each machine drives its own lumberjack and judges only its own hits. Solo play is a room
   of one that never opens a socket. Messages travel through the `Net` autoload, positions
   through a `MultiplayerSynchronizer` on each lumberjack.
-- **Audio.** Nine lo-fi chiptune loops, one theme re-arranged per place (canopy, storm,
-  village, falls, dream, giants, cave, the Squall's battle, finale), composed by
-  `tools/compose_music.py` and rendered offline. The dream platforms and the cave's
-  crystals keep time with their loops. Sound effects are synthesised at boot.
+- **Audio.** Ten lo-fi chiptune loops, one theme re-arranged per place (canopy, storm,
+  village, falls, dream, giants, the frost, the avalanche, the Squall's battle, finale), composed by
+  `tools/compose_music.py` and rendered offline. The dream platforms keep time with
+  their loop. Sound effects are synthesised at boot.
 - **Spears.** A thrown spear's whole flight is a pure function of the shared level clock
   (`scripts/world/giants/thrown_spear.gd`), so it is in the same place on every screen.
   Strikes and hits are swept segment tests in sub-steps; riding spears push their new
@@ -257,12 +290,12 @@ presets, and one script checks the game and builds all four.
 2. Run `tools/release.sh`. It stops before packaging anything unless every script compiles,
    every level loads and plays with no script errors, and the network self-test passes.
    Then it exports and zips each build into `build/itch/`:
-   `homeward-bough-windows.zip`, `-linux.zip`, `-macos.zip` and `-web.zip`.
+   `lumber-journey-windows.zip`, `-linux.zip`, `-macos.zip` and `-web.zip`.
 3. On itch.io, create a project (Kind: Downloadable, or HTML for the web zip), upload each
    zip and tick its platform (Windows, Linux, macOS; "This file will be played in the
    browser" for the web zip, viewport 1280x720, with a fullscreen button). Or, with
    [butler](https://itch.io/docs/butler/) installed and logged in:
-   `ITCH_TARGET=your-name/homeward-bough tools/release.sh --push`.
+   `ITCH_TARGET=your-name/lumber-journey tools/release.sh --push`.
 
 Rooms need the download builds; the web build plays solo (browsers can't open ENet
 sockets) and says so on the title screen. The macOS build is signed ad hoc, not notarised,

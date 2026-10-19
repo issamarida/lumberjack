@@ -7,13 +7,16 @@ render_mode unshaded;
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 
 const vec2 RES = vec2(320.0, 180.0);
+// How far the screen reaches past the 320x180 design frame on each side
+// (View.margin): px below is in design pixels, from -margin to RES + margin.
+uniform vec2 margin = vec2(0.0);
 
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
 void fragment() {
-	vec2 px = floor(UV * RES);
+	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE) - margin;
 	float reach = 8.0 + 46.0 * amount;
 	float wave = sin(px.y * 0.07 + TIME * 2.0) * 3.0 + sin(px.y * 0.19 - TIME * 3.1) * 2.0;
 	float v = clamp(1.0 - (px.x - wave) / reach, 0.0, 1.0) * amount;

@@ -62,6 +62,9 @@ var forest := true
 ## own via make_ambient().
 var ambient := "leaves"
 var layout: Array = []
+## What the level's mangoes look like ("mango", or "frostberry" up on the
+## pass, where fire is the only warm colour). They count the same.
+var mango_look := "mango"
 
 
 ## Where crew member `i` (0..3) starts, relative to `start`.
@@ -118,7 +121,7 @@ func make_ambient() -> Node2D:
 
 
 ## Dark silhouettes at the edge of the screen: "jungle" ferns and curtains,
-## or "none".
+## "ferns" (open country, nothing to hang from), or "none".
 var foreground := "jungle"
 
 

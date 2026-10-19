@@ -78,7 +78,7 @@ func _draw_fade() -> void:
 	var k := clampf(1.0 - (_fade_t - 0.5) / 1.7, 0.0, 1.0)
 	var lv := clampi(roundi(k * 4.0), 0, 4)
 	if lv > 0:
-		_fade_ui.draw_texture_rect(_dither[lv], Rect2(0, 0, 320, 180), true, Color(1.0, 0.98, 0.94))
+		_fade_ui.draw_texture_rect(_dither[lv], Rect2(Vector2.ZERO, View.size), true, Color(1.0, 0.98, 0.94))
 
 
 func _physics_process(_delta: float) -> void:
