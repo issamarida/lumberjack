@@ -196,8 +196,10 @@ const DUSK := [
 ]
 
 ## 8. Almost home: the original ridge path's last stretch (its bounce pad
-##    is a red mushroom now, on the same footprint), then the cabin in a
-##    stand of spruce and birch, with the woods going on past it.
+##    is a red mushroom now, on the same footprint), then the cabin in its
+##    clearing in the spruce woods as night comes on: dark spruces close
+##    round it and further back in the haze, bushes and mossy rocks along
+##    the grass, the windows' light spilling out toward you.
 const HOME := [
 	["ledge", 0, 96, 80],
 	["lantern", 16, 96, false],
@@ -207,17 +209,20 @@ const HOME := [
 	["ledge", 156, 74, 444],
 	["sign", 168, 74, "HOME"],
 	["homestead", 158, 74],
+	["farpine", 236, 74, 120],
+	["farpine", 300, 74, 136],
+	["farpine", 372, 74, 128],
+	["farpine", 438, 74, 140],
+	["farpine", 506, 74, 118],
+	["farpine", 566, 74, 132],
 	["pine", 214, 74, 150],
-	["birch", 238, 74, 104],
-	["pine", 266, 74, 176],
-	["pine", 362, 74, 168],
-	["pine", 418, 74, 188],
+	["pine", 256, 74, 178],
+	["pine", 446, 74, 160],
+	["pine", 492, 74, 196],
+	["pine", 540, 74, 170],
+	["pine", 584, 74, 184],
 	["cabin", 330, 74],
-	["birch", 452, 74, 112],
-	["pine", 482, 74, 160],
-	["pine", 526, 74, 192],
-	["birch", 558, 74, 96],
-	["pine", 586, 74, 174],
+	["clearing", 196, 74, 400],
 	["butterfly", 260, 40],
 ]
 
@@ -243,6 +248,9 @@ const THROWS := {"shadow": false, "start": 2.4, "lead": 1.0, "throws": [
 ]}
 
 # --- what is said (Story specs) ----------------------------------------------------
+
+## The world tint deep in the woods round the cabin at nightfall.
+const NIGHT_TINT := Color(0.58, 0.64, 0.95)
 
 const GUNNAR := "GUNNAR"
 const LINES := {
@@ -375,12 +383,16 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			return _thrower
 		"bigtrunk":
 			return GiantTrunk.new(e[3], s)
-		"pine":
-			level.decor().add_pine(at.x, at.y, s, e[3])
+		"pine", "farpine":
+			level.decor().add_pine(at.x, at.y, s, e[3], kind == "farpine")
 			return null
-		"birch":
-			level.decor().add_birch(at.x, at.y, s, e[3])
-			return null
+		"clearing":
+			var front := ClearingFront.new()
+			front.width = e[3]
+			# The cabin's windows and door, from the clearing's left end.
+			var door := float((spans["home"] as Vector2).x) + 330.0 - at.x
+			front.lights = [door - 29.0, door, door + 29.0]
+			return front
 	return null
 
 
@@ -496,7 +508,13 @@ func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view:
 	backdrop_mat.set_shader_parameter("aurora", 0.7 * smoothstep(0.86, 1.0, tod) * lake)
 	grade_mix = tod
 	rays_mat.set_shader_parameter("strength", lerpf(0.56, 0.42, smoothstep(0.55, 1.0, tod)))
-	return Daylight.tint_at(tod)
+	# Into the spruce woods round the cabin, night comes on: the last of the
+	# dusk goes deep blue, and the windows are the warmest thing in sight.
+	var cabin_x := (spans["home"] as Vector2).x + 330.0
+	var night := smoothstep(cabin_x - 300.0, cabin_x - 80.0, cx)
+	rays_mat.set_shader_parameter("strength", lerpf(lerpf(0.56, 0.42, smoothstep(0.55, 1.0, tod)), 0.1, night))
+	backdrop_mat.set_shader_parameter("night", night)
+	return Daylight.tint_at(tod).lerp(NIGHT_TINT, 0.6 * night)
 
 
 func fireflies(p: float) -> float:

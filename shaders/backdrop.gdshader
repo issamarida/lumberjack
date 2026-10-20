@@ -25,6 +25,7 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float hills : hint_range(0.0, 1.0) = 0.0;
 uniform float front : hint_range(0.0, 1.0) = 0.0;
 uniform float aurora : hint_range(0.0, 1.0) = 0.0;  // the northern lights over the lake at dusk
+uniform float night : hint_range(0.0, 1.0) = 0.0;   // deep blue night falling (the cabin's woods)
 
 const vec2 RES = vec2(320.0, 180.0);
 // How far the screen reaches past the 320x180 design frame on each side
@@ -365,6 +366,16 @@ void fragment() {
 		}
 	}
 	col = mix(col, vec3(0.9, 0.92, 1.0), flash * 0.75);
+
+	// --- night ---------------------------------------------------------------
+	// Dusk deepening into a blue night: everything keeps its light and dark,
+	// only cooler and lower, the northern lights still green over it.
+	if (night > 0.0) {
+		float l = dot(col, vec3(0.3, 0.55, 0.15));
+		float green = max(col.g - max(col.r, col.b), 0.0);
+		vec3 nc = vec3(0.09, 0.11, 0.24) + l * vec3(0.32, 0.40, 0.70) + vec3(0.0, green * 1.6, green * 0.8);
+		col = mix(col, nc, dither(night, 4.0, px) * 0.9);
+	}
 
 	COLOR = vec4(col, 1.0);
 }

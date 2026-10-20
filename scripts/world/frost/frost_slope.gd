@@ -8,9 +8,7 @@ extends Node2D
 ##
 ## The peak is one mountain with the pass: its flank rises out of the ground
 ## well before the summit (RISE) and its foot dissolves into the dark of the
-## gorges, so nothing about it says "something happens here". At the brink
-## a bank of snow drifts over the end of the summit's slate (the apron, in
-## front of it), so the rock runs on into the snowfield without a seam.
+## gorges, so nothing about it says "something happens here".
 ##
 ## Baked once, column by column, into strips a few hundred pixels wide.
 
@@ -21,8 +19,6 @@ const DEEP := Color("2a3260")
 const RISE := 340.0
 ## The peak's foot dissolves into the dark over this many pixels.
 const FOOT_FADE := 70.0
-## The apron at the brink: from this far onto the rock to this far past it.
-const APRON := Vector2(34.0, 14.0)
 ## The far mountains' colours (the backdrop's): the long rise of the peak is
 ## painted toward these, hazy with distance, brightening to full snow on
 ## the flank the avalanche comes down. Crust, three bands, the deep.
@@ -35,11 +31,7 @@ var shoulder := Rect2()
 var foot := 0.0
 ## How far down the snowfield is painted.
 var bottom := 900.0
-## The world x where the summit's slate ends at the brink (the apron covers
-## it), or NAN for none.
-var rock_end := NAN
 var _strips: Array = []   # [Texture2D, Vector2]
-var _apron: Node2D
 
 
 func _init(the_rail: FrostRail, shoulder_from: Vector2, shoulder_to: Vector2, shoulder_foot: float, depth: float) -> void:
@@ -55,8 +47,6 @@ func _ready() -> void:
 	rng.seed = 7171
 	_bake_range(int(shoulder.position.x - RISE), int(shoulder.end.x), rng, true)
 	_bake_range(int(rail.start().x) - 8, int(rail.end().x) + 600, rng, false)
-	if not is_nan(rock_end):
-		_bake_apron(rng)
 
 
 func _bake_range(x0: int, x1: int, rng: RandomNumberGenerator, is_shoulder: bool) -> void:
@@ -166,43 +156,6 @@ func _fade_foot(img: Image, cx: int, from_row: int, to_row: int, wx: int) -> voi
 			img.set_pixel(cx, y, Color(0, 0, 0, 0))
 		elif img.get_pixel(cx, y).a > 0.0:
 			img.set_pixel(cx, y, img.get_pixel(cx, y).lerp(DEEP, k * 0.6))
-
-
-## A bank of snow over the end of the summit's slate, in front of it, its
-## surface running on into the snowfield; its rock side breaks up in dithered
-## steps, so the slate gives way to snow with no line between them.
-func _bake_apron(rng: RandomNumberGenerator) -> void:
-	var x0 := int(rock_end - APRON.x)
-	var x1 := int(rock_end + APRON.y)
-	var top_y := rail.start().y
-	var tops := PackedFloat32Array()
-	var lo := INF
-	for x in range(x0, x1):
-		var t := top_y if x <= int(rock_end) else minf(rail.ground_at(x), top_y)
-		tops.append(t)
-		lo = minf(lo, t)
-	var top := int(floorf(lo)) - 3
-	var img := Image.create_empty(x1 - x0, int(bottom) - top + 1, false, Image.FORMAT_RGBA8)
-	for i in x1 - x0:
-		_paint_column(img, i, int(roundf(tops[i])) - top, int(bottom) - top, x0 + i, rng, false)
-	# Its rock side: a lumpy edge, widest where it pillows over the top of the
-	# slate, drawing in down the face; a darker rim gives the bank its shape.
-	for y in img.get_height():
-		var wy := float(top + y)
-		var down := smoothstep(top_y, top_y + 140.0, wy)
-		var edge := rock_end - lerpf(APRON.x - 4.0, 8.0, down) + 3.0 * sin(wy * 0.21) + 2.0 * sin(wy * 0.53 + 1.0)
-		for i in x1 - x0:
-			var wx := float(x0 + i)
-			if wx < edge:
-				img.set_pixel(i, y, Color(0, 0, 0, 0))
-			elif wx < edge + 1.0 and img.get_pixel(i, y).a > 0.0:
-				img.set_pixel(i, y, FrostArt.SNOW[3] if wy < top_y + 40.0 else DEEP)
-	_apron = Node2D.new()
-	_apron.z_index = 1
-	_apron.z_as_relative = false
-	var tex := ImageTexture.create_from_image(img)
-	_apron.draw.connect(func() -> void: _apron.draw_texture(tex, Vector2(x0, top)))
-	add_child(_apron)
 
 
 func _draw() -> void:

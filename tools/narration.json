@@ -18,6 +18,12 @@
   "seconds": 4.33
  },
  {
+  "key": "057584be7771",
+  "text": "THE TOBOGGAN BY THE DOOR! IT'S THE ONLY WAY DOWN NOW!",
+  "spoken": "The toboggan by the door! It's the only way down now!",
+  "seconds": 3.92
+ },
+ {
   "key": "063d176c0283",
   "text": "CAN WE OUTRUN A STORM? LET'S FIND OUT!",
   "spoken": "Can we outrun a storm? Let's find out!",
@@ -100,12 +106,6 @@
   "text": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACKS.",
   "spoken": "A promise is a promise. The north road is yours, lumberjacks.",
   "seconds": 4.87
- },
- {
-  "key": "13fc0a9a1e11",
-  "text": "THAT LOG! SPLIT IT AND WE'LL RIDE IT DOWN! EVERYONE ON!",
-  "spoken": "That log! Split it and we'll ride it down! Everyone on!",
-  "seconds": 4.33
  },
  {
   "key": "1521b4f2c501",
@@ -1014,6 +1014,12 @@
   "seconds": 4.0
  },
  {
+  "key": "88047abf3499",
+  "text": "THE TOP! AND A LODGE, JUST DOWN THE OTHER SIDE.",
+  "spoken": "The top! And a lodge, just down the other side.",
+  "seconds": 3.73
+ },
+ {
   "key": "8820cde24393",
   "text": "LOAVES, CHEESE, HONEY, JAM: TEN LOTS IN ALL. NOT A CRUMB TO SPARE.",
   "spoken": "Loaves, cheese, honey, jam: ten lots in all. Not a crumb to spare.",
@@ -1506,6 +1512,12 @@
   "seconds": 5.89
  },
  {
+  "key": "ca3665a9cb75",
+  "text": "THE TOBOGGAN BY THE DOOR! EVERYONE ON, QUICK!",
+  "spoken": "The toboggan by the door! Everyone on, quick!",
+  "seconds": 3.61
+ },
+ {
   "key": "ca6c5b5dd638",
   "text": "WE'RE RIDING A SPEAR. AGAIN!",
   "spoken": "We're riding a spear. Again!",
@@ -1678,12 +1690,6 @@
   "text": "THEN TAKE THE HIGH PASS, UP OVER OUR MOUNTAIN. SHORTEST WAY NORTH, AND IT COMES DOWN BELOW STORMCRAG.",
   "spoken": "Then take the high pass, up over our mountain. Shortest way north, and it comes down below Stormcrag.",
   "seconds": 7.32
- },
- {
-  "key": "e751974b28f8",
-  "text": "THAT LOG! ONE GOOD SWING AND I'VE GOT A SLED!",
-  "spoken": "That log! One good swing and I've got a sled!",
-  "seconds": 3.46
  },
  {
   "key": "e7d792afd135",

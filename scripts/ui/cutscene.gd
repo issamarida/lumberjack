@@ -429,7 +429,9 @@ func _build_lake() -> void:
 	sprite("shore", _bake_shore(), Vector2(40, 112))
 	var cabin_x := 120.0
 	sprite("cabin", Cabin.bake(), Vector2(cabin_x, 120 - Cabin.H))
-	var smoke := Cabin.chimney_smoke()
+	var smoke := ChimneySmoke.new()
+	smoke.color = Color("e8dccb")
+	smoke.height = 90.0
 	smoke.position = Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.SMOKE
 	stage.add_child(smoke)
 	var cat_at := Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.CAT_SPOT + Vector2(-6, -10)

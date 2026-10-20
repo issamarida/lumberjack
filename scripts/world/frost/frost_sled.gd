@@ -1,35 +1,29 @@
 class_name FrostSled
 extends StaticBody2D
-## The crew's way off the mountain: a fallen trunk at the brink of the
-## summit. One stroke of a giant-sharpened axe splits it lengthwise, and the
-## half that lands bark-down is a sled. The crew stands on its flat top and
-## it carries them down the rail (FrostRail) ahead of the avalanche, pixel
-## for pixel, like a riding spear (the same carry()/supports()/local_of()
-## /world_of() contract, so puppets in a room ride it too).
+## The crew's way off the mountain: the lodge's toboggan, waiting at the
+## brink just past its door. Long ash slats on two runners, the prow curled
+## up and lashed, a rope along each side to hang on to. The crew stands on
+## it and it carries them down the rail (FrostRail) ahead of the avalanche,
+## pixel for pixel, like a riding spear (the same carry()/supports()
+## /local_of()/world_of() contract, so puppets in a room ride it too).
 ##
 ## Origin: the middle of its walking surface. Its whole run is a pure
 ## function of the shared clock from the moment it set off (`launch_at`).
 
-signal split_done
+enum State { READY, RIDING, LANDED }
 
-enum State { LOG, READY, RIDING, LANDED }
-
-## Length of the sled, and how far its top stands above the snow.
+## Length of the toboggan, and how far its top stands above the snow.
 const W := 46
 const H := 6
-## The whole trunk before it is split.
-const LOG_W := 52
-const LOG_H := 10
 
-const BARK := [Color("1e1a26"), Color("2e2834"), Color("3e3644")]
-const HEART := [Color("8e8494"), Color("b0a6b4"), Color("d0c8d0")]
+const WOOD := [Color("6b4424"), Color("9a6234"), Color("c48a4f"), Color("e0b07a")]
+const ROPE := Color("c9a27a")
+const IRON := Color("1b1614")
 
 var rail: FrostRail
 var level: Level
-var state := State.LOG
+var state := State.READY
 var launch_at := INF
-## Reach for the axe: the trunk is long, chop it anywhere along it.
-var chop_radius := LOG_W / 2.0
 var _col: CollisionShape2D
 var _prev := Vector2.ZERO
 var _now := Vector2.ZERO
@@ -46,10 +40,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_col = Branch.make_collider(LOG_W)
+	_col = Branch.make_collider(W)
 	_col.position.x = 0.0
 	add_child(_col)
-	add_to_group("choppable")
 	_spray = CPUParticles2D.new()
 	_spray.texture = Sprites.tex("dot")
 	_spray.amount = 18
@@ -72,21 +65,7 @@ func _ready() -> void:
 	_place(rail.start())
 
 
-## Back at the brink as a whole trunk (the ride starts over).
-func reset_to_log() -> void:
-	state = State.LOG
-	launch_at = INF
-	_was_air = false
-	_spray.emitting = false
-	_hiss.stop()
-	_col.shape.size.x = LOG_W
-	if not is_in_group("choppable"):
-		add_to_group("choppable")
-	_place(rail.start())
-	queue_redraw()
-
-
-## At the brink, split and waiting for its riders.
+## At the brink, waiting for its riders.
 func reset_to_ready() -> void:
 	state = State.READY
 	launch_at = INF
@@ -97,46 +76,10 @@ func reset_to_ready() -> void:
 	queue_redraw()
 
 
-# --- the split ------------------------------------------------------------------
-
-func chop(by: Lumberjack, _dir: int) -> bool:
-	if state != State.LOG:
-		return false
-	_split()
-	if level and by and by.is_local:
-		level.claim(self, "split")
-	return true
-
-
-func on_granted(what: String, _peer: int) -> void:
-	if what == "split":
-		_split()
-
-
-func _split() -> void:
-	if state != State.LOG:
-		return
-	state = State.READY
-	remove_from_group("choppable")
-	(_col.shape as RectangleShape2D).size.x = W
-	Audio.play("split", -1.0)
-	var parent := get_parent()
-	Fx.chips(parent, global_position + Vector2(0, 2), Vector2(LOG_W / 2.0, 2))
-	Fx.burst(parent, global_position, "puff", 12, 0.9, ["f4f8ff", "dfe8f8"], {
-		"spread": 90.0, "speed": Vector2(15, 45), "gravity": Vector2(0, 80), "extents": Vector2(LOG_W / 2.0, 2)})
-	# The other half rolls away over the brink.
-	Fx.burst(parent, global_position + Vector2(LOG_W / 2.0, 4), "dot", 10, 1.2, ["2e2834", "8e8494"], {
-		"dir": Vector2(1, 0.4), "spread": 20.0, "speed": Vector2(60, 110), "gravity": Vector2(0, 300)})
-	queue_redraw()
-	split_done.emit()
-
-
 # --- the run ----------------------------------------------------------------------
 
 ## Every machine: off it goes at level clock `at`.
 func launch(at: float) -> void:
-	if state == State.LOG:
-		_split()
 	state = State.RIDING
 	launch_at = at
 	_hiss.play()
@@ -156,8 +99,6 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if state != State.RIDING or level == null:
 		_prev = _now
-		if state == State.LOG:
-			queue_redraw()
 		return
 	var d := FrostRail.distance_at(level.clock - launch_at)
 	if d >= rail.length:
@@ -205,7 +146,7 @@ func carry_velocity() -> Vector2:
 
 
 func supports(p: Vector2) -> bool:
-	var half := (LOG_W if state == State.LOG else W) / 2.0
+	var half := W / 2.0
 	return absf(p.x - _now.x) <= half + 3.0 and absf(p.y - _now.y) <= 1.5
 
 
@@ -233,45 +174,23 @@ func surface() -> Rect2:
 # --- drawing ------------------------------------------------------------------------
 
 func _draw() -> void:
-	if state == State.LOG:
-		_draw_log()
-		return
 	var bob := 0.0 if state != State.RIDING or in_air() else (1.0 if int(_t * 14.0) % 2 == 0 else 0.0)
 	var x0 := -W / 2.0
-	# The flat, pale heartwood the crew stands on, rings at the prow end.
-	draw_rect(Rect2(x0, bob, W, 1), HEART[2])
-	draw_rect(Rect2(x0, 1 + bob, W, 1), HEART[1])
-	# The bark hull, rounded under.
-	for x in W:
-		var u := float(x) / (W - 1)
-		var depth := roundi(2.0 + 2.0 * sin(PI * u))
-		draw_rect(Rect2(x0 + x, 2 + bob, 1, depth), BARK[1] if x % 5 else BARK[0])
-		draw_rect(Rect2(x0 + x, 2 + bob, 1, 1), BARK[2])
-	# The prow end: rings in the cut, a lip of snow kicked up before it.
-	draw_rect(Rect2(-x0 - 2, bob, 2, 3), HEART[0])
-	draw_rect(Rect2(-x0 - 1, 1 + bob, 1, 1), HEART[2])
+	# Ink under it all, then the slats the crew stands on, lit along the top.
+	draw_rect(Rect2(x0 - 1, bob - 1, W + 2, 5), IRON)
+	draw_rect(Rect2(x0, bob, W, 1), WOOD[3])
+	draw_rect(Rect2(x0, 1 + bob, W, 2), WOOD[2])
+	for x in range(0, W, 6):
+		draw_rect(Rect2(x0 + x, bob, 1, 3), WOOD[1])
+	# A rope along its side, tied off at the cross-bars.
+	for x in range(2, W - 4, 2):
+		draw_rect(Rect2(x0 + x, 2 + bob + (1 if (x / 2) % 3 == 0 else 0), 1, 1), ROPE)
+	# The runners underneath, and the prow curled up and lashed.
+	draw_rect(Rect2(x0 + 2, 3 + bob, W - 6, 1), WOOD[0])
+	draw_rect(Rect2(x0 + 3, 4 + bob, W - 9, 1), IRON)
+	for k in 5:
+		draw_rect(Rect2(-x0 - 2 + (1 if k > 2 else 0), bob - k, 2, 1), WOOD[2] if k < 4 else WOOD[3])
+	draw_rect(Rect2(-x0 - 1, bob - 5, 2, 2), WOOD[1])
+	draw_rect(Rect2(-x0 - 2, bob - 2, 1, 1), ROPE)
 	if state == State.RIDING and not in_air():
-		draw_rect(Rect2(-x0, 3 + bob, 3, 2), FrostArt.SNOW[0])
-
-
-## The whole trunk lying at the brink, snow along its back.
-func _draw_log() -> void:
-	var x0 := -LOG_W / 2.0
-	for x in LOG_W:
-		for y in LOG_H:
-			var c: Color = BARK[1]
-			if y == 0:
-				c = BARK[2]
-			elif y == LOG_H - 1:
-				c = BARK[0]
-			elif (x * 7 + y * 3) % 11 == 0:
-				c = BARK[0]
-			draw_rect(Rect2(x0 + x, y, 1, 1), c)
-	# Snow along its back, and a cut end showing rings.
-	draw_rect(Rect2(x0 + 1, -1, LOG_W - 2, 1), FrostArt.SNOW[0])
-	draw_rect(Rect2(x0 + 4, -2, LOG_W - 11, 1), FrostArt.SNOW[1])
-	draw_rect(Rect2(-x0 - 3, 1, 3, 7), HEART[1])
-	draw_rect(Rect2(-x0 - 2, 3, 1, 3), HEART[0])
-	# A glint along its length now and then: one good stroke would split it.
-	if int(_t * 2.0) % 3 == 0:
-		draw_rect(Rect2(-6 + int(_t * 2.0) % 9, 4, 3, 1), FrostArt.ICE[2])
+		draw_rect(Rect2(-x0 + 1, 3 + bob, 3, 2), FrostArt.SNOW[0])

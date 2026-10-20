@@ -1,19 +1,22 @@
 class_name FrostRide
 extends Node2D
-## The end of the First Frost Pass: the snowpack on the peak above the
-## summit settles with a deep thump, the shoulder lets go, and the crew
-## rides a split log down the north face ahead of the avalanche.
+## The end of the First Frost Pass: over the top of the mountain and a few
+## steps down the far side stands a lodge; just past its door, the snowpack
+## on the great peak behind settles with a deep thump, the shoulder lets go,
+## and the crew rides the lodge's toboggan down the north face ahead of the
+## avalanche.
 ##
-##   CLIMB    nothing yet. The first lumberjack near the brink (or the log
-##            being split) sets it off.
-##   ALARM    the slope breaks loose up on the shoulder and pours down
-##            toward the summit. Split the log at the brink and climb on.
-##            It sets off once everyone still standing is aboard, or when
-##            the avalanche reaches the brink, whoever is left.
-##   RIDING   the sled runs down the rail (FrostRail) on the shared clock,
-##            the avalanche close behind. Jump the boughs (or chop them
-##            clear), snatch the berries. Anyone thrown off is set straight
-##            back on it (a heart, unless they were already hurt).
+##   CLIMB    nothing yet. The first lumberjack past the lodge door sets it
+##            off.
+##   ALARM    the slope breaks loose up on the peak and pours down over the
+##            mountain they just climbed. Climb on the toboggan at the
+##            brink. It sets off once everyone still standing is aboard, or
+##            when the avalanche reaches the brink, whoever is left.
+##   RIDING   the toboggan runs down the rail (FrostRail) on the shared
+##            clock, the avalanche close behind. Jump the boughs (or chop
+##            them clear), snatch the berries. A rider in the air stays over
+##            the toboggan and always comes down on it again; only a bough
+##            costs a heart.
 ##   LANDED   it buries its nose in the snowbank at the foot, the crew
 ##            flies off into the drifts, the avalanche spends itself
 ##            against the trees and its powder blows over.
@@ -35,10 +38,6 @@ const ABOARD := 0.4
 const GAP_START := 150.0
 const GAP_CLOSE := 76.0
 const GAP_END := 120.0
-## Thrown off further than this from the sled: back on.
-const OFF_BELOW := 40.0
-const OFF_BEHIND := 110.0
-const OFF_AHEAD := 150.0
 ## How long the snowbank throw carries the crew forward.
 const THROW := 0.8
 ## The camera on the run: this far ahead of the sled, and halfway down to
@@ -56,6 +55,10 @@ var slope: FrostSlope
 ## summit's campfire, and where the avalanche stops at the foot.
 var brink := Vector2.ZERO
 var cornice := Vector2.ZERO
+## The mountain the crew climbs (the slide pours down it), and the x past
+## the lodge's door that sets it all off.
+var hill: FrostHill
+var lodge_x := 0.0
 var fire_x := 0.0
 var stop_x := 0.0
 ## Camera bounds while climbing, and for the run down.
@@ -77,6 +80,9 @@ var _reset_wait := 0.0
 var _white: Node2D
 var _whiteout := 0.0
 var _gap_launch := GAP_START
+## Where on the toboggan this machine's rider stands (x from its middle).
+var _hop_dx := NAN
+var _in_air := false
 
 
 func _init() -> void:
@@ -96,7 +102,6 @@ func _ready() -> void:
 	_white.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_white.draw.connect(_draw_white)
 	layer.add_child(_white)
-	sled.split_done.connect(_on_split)
 
 
 func riding() -> bool:
@@ -109,7 +114,7 @@ func _host_tick(delta: float) -> void:
 	var now := level.clock
 	match stage:
 		Stage.CLIMB:
-			if _anyone_past(brink.x - 150.0):
+			if _anyone_past(lodge_x):
 				level.broadcast(self, "_alarm", [now])
 		Stage.ALARM:
 			if sled.state == FrostSled.State.READY:
@@ -124,12 +129,6 @@ func _host_tick(delta: float) -> void:
 			if _reset_wait > 1.0:
 				_reset_wait = 0.0
 				level.broadcast(self, "_reset", [])
-
-
-func _on_split() -> void:
-	# The crack of the axe carries: if the slope hadn't gone yet, it goes now.
-	if Net.is_host() and stage == Stage.CLIMB:
-		level.broadcast(self, "_alarm", [level.clock])
 
 
 func _anyone_past(x: float) -> bool:
@@ -187,6 +186,7 @@ func _launch(at: float) -> void:
 	_gap_launch = clampf(gap, GAP_CLOSE, 400.0)
 	stage = Stage.RIDING
 	launch_at = at
+	_hop_dx = NAN
 	sled.launch(at)
 	level.bounds = ride_bounds
 	_flung = false
@@ -203,8 +203,7 @@ func _reset() -> void:
 	_whiteout = 0.0
 	_said.erase("alarm")
 	_said.erase("launch")
-	if sled.state != FrostSled.State.LOG:
-		sled.reset_to_ready()
+	sled.reset_to_ready()
 	avalanche.front = -INF
 	avalanche.power = 0.0
 	level.bounds = climb_bounds
@@ -268,14 +267,11 @@ func _show_avalanche(now: float) -> void:
 			var fx := front_pre(now)
 			avalanche.front = fx
 			avalanche.power = clampf((now - alarm_at - PRE_DELAY + 0.6) / 0.8, 0.0, 1.0)
-			# Down the shoulder of the peak, then across the summit to the brink.
-			if fx < slope.shoulder.end.x:
-				var g := slope.shoulder_top(fx)
-				avalanche.ground = Vector2(fx, g)
-				avalanche.slope = (slope.shoulder_top(fx + 4.0) - g) / 4.0
-			else:
-				avalanche.ground = Vector2(fx, brink.y)
-				avalanche.slope = 0.0
+			# Down the shoulder of the peak, over the mountain they climbed
+			# (whichever is higher), down to the lodge and the brink.
+			var g := _pre_ground(fx)
+			avalanche.ground = Vector2(fx, g)
+			avalanche.slope = clampf((_pre_ground(fx + 4.0) - g) / 4.0, -0.5, 1.2)
 		Stage.RIDING, Stage.LANDED, Stage.SAFE:
 			var fx := front_ride(now) if stage == Stage.RIDING else stop_x
 			avalanche.front = fx
@@ -299,15 +295,21 @@ func _look_after_mine() -> void:
 	var me := Lumberjack.local_player
 	if me == null or me.fly:
 		return
+	me.full_jumps = stage == Stage.RIDING
 	if stage == Stage.LANDED and not _flung:
-		_flung = true
 		me.in_wind = false
 		me.wind = 0.0
-		if me.riding_on() == sled or sled.supports(me.global_position):
-			# Off over the nose and into the drifts.
-			me.velocity = Vector2(120.0, -190.0)
-			me.global_position.y -= 2.0
+		# Off over the nose and into the drifts: anyone on it (the frame it
+		# stops they may be a step behind it), or mid-hop over it, as they
+		# come down.
+		var p := me.global_position
+		var over := absf(p.x - sled.global_position.x) <= FrostSled.W / 2.0 + 6.0 and p.y <= sled.global_position.y + 8.0
+		if over and (me.is_on_floor() or me.riding_on() == sled):
+			_flung = true
+			me.fling(Vector2(120.0, -190.0))
 			_throw = THROW
+		elif not over or me.bubbled:
+			_flung = true
 		return
 	if _throw > 0.0:
 		_throw = maxf(_throw - get_physics_process_delta_time(), 0.0)
@@ -327,18 +329,25 @@ func _look_after_mine() -> void:
 	if me.riding_on() == sled:
 		me.in_wind = false
 		me.wind = 0.0
+		if _in_air:
+			# Just landed: on the very spot they left (the landing frame did
+			# not carry them along with it).
+			_in_air = false
+			me.global_position.x = at.x + _hop_dx
+		_hop_dx = clampf(me.global_position.x - at.x, -FrostSled.W / 2.0 + 3.0, FrostSled.W / 2.0 - 3.0)
 		return
-	# In the air over the run: moving along with it.
-	me.in_wind = true
-	me.wind = _sled_speed_x()
-	var p := me.global_position
-	if p.y > at.y + OFF_BELOW or p.x < at.x - OFF_BEHIND or p.x > at.x + OFF_AHEAD:
-		if not me.is_invulnerable() and me.lose_heart():
-			return
-		var i := maxi(Net.players().find(Net.my_id()), 0)
-		me.seat_on(sled, sled.seat(i))
-		Fx.puff(level, sled.seat(i) + Vector2(0, -6), 6)
-		Audio.play("seed", -6.0)
+	_in_air = true
+	# In the air over the run (a hop over a bough, a knock): kept over the
+	# toboggan where they left it, so they always come down on it again.
+	me.in_wind = false
+	me.wind = 0.0
+	if is_nan(_hop_dx):
+		_hop_dx = clampf(me.global_position.x - at.x, -FrostSled.W / 2.0 + 3.0, FrostSled.W / 2.0 - 3.0)
+	me.global_position.x = at.x + _hop_dx
+	me.velocity.x = 0.0
+	# Somehow below it (a frame's jitter on a steep bit): straight back on.
+	if me.global_position.y > at.y + 6.0:
+		me.seat_on(sled, at + Vector2(_hop_dx, 0))
 
 
 func _sled_speed_x() -> float:
@@ -359,6 +368,15 @@ func caught(pos: Vector2) -> bool:
 	return false
 
 
+## The snow the slide runs on before the toboggan is off: the peak's flank,
+## or the mountain's top where that stands higher.
+func _pre_ground(x: float) -> float:
+	var g := slope.shoulder_top(x) if x < slope.shoulder.end.x else INF
+	if hill:
+		g = minf(g, hill.top_at(x))
+	return brink.y if is_inf(g) else g
+
+
 ## Where the camera looks: up at the slope as it breaks, then ahead of the
 ## sled all the way down, then at the snowbank as the powder settles.
 func camera_focus() -> Variant:
@@ -368,7 +386,7 @@ func camera_focus() -> Variant:
 			# Up at the shoulder as it breaks, then on the crew with the
 			# slide in the corner of the frame, closing in.
 			if now < alarm_at + 2.2:
-				return Vector2(brink.x - 300.0, brink.y - 100.0)
+				return Vector2(brink.x - 270.0, brink.y - 70.0)
 			var me := Lumberjack.local_player
 			if me and not me.bubbled:
 				var fx := front_pre(now)
@@ -378,9 +396,12 @@ func camera_focus() -> Variant:
 			# Well ahead and down the slope: at full speed what is coming is
 			# on screen a second and a half before it arrives, and on the
 			# steep runs the ground ahead is in view, not under the frame.
+			# (Never so far down that the top of a hop leaves the frame:
+			# the design frame is 180 high, a hop rises about 60 over it.)
 			var at := sled.global_position
 			var ahead := rail.ground_at(at.x + LOOK_AHEAD.x * 2.0)
-			return Vector2(at.x + LOOK_AHEAD.x, lerpf(at.y - 24.0, ahead - LOOK_AHEAD.y, 0.5))
+			var y := minf(lerpf(at.y - 24.0, ahead - LOOK_AHEAD.y, 0.5), at.y + 2.0)
+			return Vector2(at.x + LOOK_AHEAD.x, y)
 		Stage.LANDED:
 			return rail.end() + Vector2(90, -40)
 	return null

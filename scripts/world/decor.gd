@@ -133,80 +133,52 @@ func add_lone_tree(x: float, ground: float, s: int, size := 1.0) -> void:
 	queue_redraw()
 
 
-## A tall spruce of the northern woods standing behind the path: a straight
-## dark trunk and tier on tier of drooping boughs, lit from the upper left.
+## A tall spruce of the northern woods standing behind the path, at night:
+## a dark trunk and tier on tier of ragged boughs drooping at their tips,
+## each tier's upper edge lit cool by the sky, its underside in shadow.
+## `far` ones stand further back: smaller in the haze, bluer, flatter.
 ## `ground` is where it stands; `height` its height in px.
-func add_pine(x: float, ground: float, s: int, height := 140) -> void:
+func add_pine(x: float, ground: float, s: int, height := 140, far := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s * 131 + height
-	var w := int(height * 0.42)
-	var img := Image.create_empty(w + 6, height + 2, false, Image.FORMAT_RGBA8)
-	var cx := (w + 6) / 2
-	var bark := Color("3d2a1e")
-	img.fill_rect(Rect2i(cx - 1, height / 3, 3, height - height / 3 + 2), bark)
-	Branch.put(img, cx - 1, height, Color("55392a"))
-	var dark := Color("1f3320")
-	var mid := Color("2c4529")
-	var lit := Color("46663a")
-	var tip := Color("5f8a46")
-	var tiers := 7 + height / 40
+	var w := int(height * 0.46)
+	var img := Image.create_empty(w + 8, height + 2, false, Image.FORMAT_RGBA8)
+	var cx := (w + 8) / 2
+	var bark := Color("2e2026") if not far else Color("232436")
+	img.fill_rect(Rect2i(cx - 1, height / 4, 3, height - height / 4 + 2), bark)
+	var dark := Color("14262a") if not far else Color("1c2840")
+	var mid := Color("1f3a36") if not far else Color("24324e")
+	var lit := Color("2f5248") if not far else Color("2e3e5c")
+	var rim := Color("4d7466") if not far else Color("3c4e70")
+	var tiers := 8 + height / 15
 	for t in tiers:
 		var k := float(t) / (tiers - 1)
-		var ty := int(4 + k * (height - 26))
-		var half := 3.0 + k * (w / 2.0 - 3.0) + rng.randf_range(-1.5, 1.5)
-		var drop := 6 + int(k * 8)
-		for yy in drop + 1:
-			var span := half * (0.35 + 0.65 * float(yy) / drop)
-			for xx in range(-int(span), int(span) + 1):
-				var edge := absf(xx) > span - 1.5
-				# Boughs droop at their tips; a ragged lower edge.
-				if yy == drop and (xx + t) % 3 == 0:
-					continue
+		var ty := int(4 + k * (height - 24))
+		var half := 3.0 + k * (w / 2.0 - 3.0)
+		# Each bough a little different either side of the trunk.
+		var halves := [half * rng.randf_range(0.8, 1.08), half * rng.randf_range(0.8, 1.08)]
+		var thick := 6 + int(k * 9)
+		for xx in range(-int(halves[0]) - 1, int(halves[1]) + 2):
+			var h: float = halves[0] if xx < 0 else halves[1]
+			var ax := absf(xx)
+			if ax > h:
+				continue
+			var out := ax / maxf(h, 1.0)
+			# The bough droops toward its tip and thins out there, ragged.
+			var top := ty + int(ax * 0.5)
+			var depth := maxi(2, int(thick * (1.0 - out * 0.6)) + rng.randi_range(-1, 1))
+			if out > 0.85 and rng.randf() < 0.4:
+				depth += 2
+			for yy in depth:
 				var c := mid
-				if xx < -span * 0.35:
-					c = lit if not edge else tip
-				elif xx > span * 0.45:
+				if yy == 0:
+					c = rim if xx < 0 else lit
+				elif yy == 1 and xx < 0:
+					c = lit
+				elif yy >= depth - 2 or xx > h * 0.45:
 					c = dark
-				if yy >= drop - 1:
-					c = dark if xx > -span * 0.6 else mid
-				Branch.put(img, cx + xx, ty + yy, c)
-	for i in height / 3:
-		var yy := rng.randi_range(6, height - 24)
-		Branch.put(img, cx + rng.randi_range(-w / 3, -1), yy, tip)
-	img.fill_rect(Rect2i(cx, 0, 1, 6), mid)
-	Branch.put(img, cx, 0, tip)
-	_items.append([ImageTexture.create_from_image(img), Vector2(x - cx, ground - height)])
-	queue_redraw()
-
-
-## A slim birch: a white trunk with black marks and a light, airy crown.
-func add_birch(x: float, ground: float, s: int, height := 100) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = s * 71 + height
-	var w := 44
-	var img := Image.create_empty(w, height + 2, false, Image.FORMAT_RGBA8)
-	var cx := w / 2
-	for yy in range(height / 4, height + 2):
-		var lean := int(roundf(sin(yy * 0.03 + s) * 1.0))
-		Branch.put(img, cx + lean - 1, yy, Color("d8d0bc"))
-		Branch.put(img, cx + lean, yy, Color("f2ecdc"))
-		Branch.put(img, cx + lean + 1, yy, Color("b9b09c"))
-		if rng.randf() < 0.18:
-			Branch.put(img, cx + lean + rng.randi_range(-1, 0), yy, Color("2b2420"))
-			Branch.put(img, cx + lean + rng.randi_range(0, 1), yy, Color("2b2420"))
-	var dark := Color("45682a")
-	var mid := Color("668c35")
-	var lit := Color("95b44c")
-	for i in 14:
-		var r := rng.randi_range(4, 8)
-		var bx := cx + rng.randi_range(-12, 12)
-		var by := rng.randi_range(r, height / 2)
-		for yy in range(-r, r + 1):
-			for xx in range(-r, r + 1):
-				if Vector2(xx, yy).length() > r or (xx * 3 + yy * 7) % 5 == 0:
-					continue
-				var shade := (xx + yy) / (r * 2.0)
-				Branch.put(img, bx + xx, by + yy, lit if shade < -0.3 else (dark if shade > 0.3 else mid))
+				Branch.put(img, cx + xx, top + yy, c)
+	img.fill_rect(Rect2i(cx, 0, 1, 4), rim)
 	_items.append([ImageTexture.create_from_image(img), Vector2(x - cx, ground - height)])
 	queue_redraw()
 

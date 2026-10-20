@@ -18,6 +18,13 @@ uniform float cam_x = 0.0;
 uniform vec2 sun = vec2(70.0, 26.0); // screen pixels (shared with the backdrop)
 uniform float strength : hint_range(0.0, 1.0) = 0.42;
 uniform vec3 ray_color : source_color = vec3(1.0, 0.82, 0.48);
+// What counts as open sky that glows (luminance from glow.x to glow.y), and
+// how much of the light bright places and open sky hold back (wash, veil).
+// A misty scene raises the glow so only the sun's own haze emits, and holds
+// back less, so the shafts show against the pale air.
+uniform vec2 glow = vec2(0.55, 0.88);
+uniform float wash = 0.7;
+uniform float veil = 0.8;
 
 // How far the screen reaches past the 320x180 design frame (View.margin):
 // `sun` and the dither are in design pixels, the march in screen pixels.
@@ -37,7 +44,7 @@ float sky(vec2 uv) {
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0;
 	vec3 c = texture(screen_tex, uv).rgb;
 	float lum = dot(c, vec3(0.3, 0.55, 0.15));
-	return smoothstep(0.55, 0.88, lum);
+	return smoothstep(glow.x, glow.y, lum);
 }
 
 void fragment() {
@@ -67,8 +74,8 @@ void fragment() {
 	// Light the air in front of dark things. Open sky and bright surfaces take
 	// little, so shafts read against shadow and never wash the picture out.
 	float here = dot(texture(screen_tex, uv).rgb, vec3(0.3, 0.55, 0.15));
-	light *= 1.0 - 0.7 * smoothstep(0.45, 0.95, here);
-	light *= 1.0 - 0.8 * sky(uv);
+	light *= 1.0 - wash * smoothstep(0.45, 0.95, here);
+	light *= 1.0 - veil * sky(uv);
 	float dist = length(px - sun);
 	light *= smoothstep(520.0, 40.0, dist);
 

@@ -8,9 +8,8 @@ render_mode unshaded;
 // side, the middle one throwing out great boughs), the giants' cottages far
 // off in the hollow with smoke going straight up, banks of mist, the
 // underside of a canopy so high it hangs in heavy leafy masses, and a sea
-// of fog at the bottom. The sun's shafts are not painted here: they come
-// down through the boughs in the world itself (GiantsLight), so they meet
-// the ground and pass behind what stands on it.
+// of fog at the bottom. The gaps between trunks stay bright, so the shared
+// god-ray pass slices them into long beams.
 //
 // `tod` runs the morning on (the mist thins and warms), `village` brings the
 // cottages into the distance, `clearing` opens up the chief's clearing.
@@ -206,6 +205,10 @@ void fragment() {
 			lit = max(lit, clamp(-(dd.x + dd.y) / (r * 1.4), 0.0, 1.0));
 		}
 	}
+	// A ragged gap in the leaves where the sun breaks through, its rim lit.
+	float gap = d - (30.0 + 8.0 * noise(atan(px.y - sun.y, px.x - sun.x) * 3.0 + 1.7));
+	if (gap < 0.0) in_leaf = 0.0;
+	else if (gap < 3.0 && in_leaf > 0.5) lit = 1.0;
 	if (in_leaf > 0.5) {
 		float clump = noise2(cp * 0.11);
 		col = clump > 0.55 ? leaf_mid : leaf;
@@ -237,6 +240,11 @@ void fragment() {
 		if (hash2(vec2(floor(np.x / 3.0), floor(np.y / 7.0) + tn.z)) > 0.92 && tn.y < 0.45) col = mix(col, moss, 0.5);
 		col = mix(col, haze, 0.12 + 0.4 * smoothstep(130.0, 190.0, np.y));
 	}
+
+	// --- the wood in morning shade away from the sun, so its shafts (the
+	// shared god-ray pass) carry across the mist --------------------------------
+	float lit_by_sun = clamp(1.0 - d / 210.0, 0.0, 1.0);
+	col *= mix(vec3(0.70, 0.71, 0.76), vec3(1.0), dither(lit_by_sun, 4.0, px) * 0.6 + 0.4 * lit_by_sun * lit_by_sun);
 
 	// --- the fog sea below everything ---------------------------------------
 	float fy = px.y + floor(c.y * 0.4);

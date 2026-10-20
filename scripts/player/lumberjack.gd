@@ -141,6 +141,8 @@ var is_local := true
 var hp := MAX_HP
 var facing := 1
 var controllable := false
+## Every jump is a full one, however short the press (riding a toboggan).
+var full_jumps := false
 ## When set, he walks himself to this x (used for the walk home).
 var auto_walk_to := INF
 ## A teammate carried along as a dandelion seed (rooms only).
@@ -359,7 +361,7 @@ func _drive(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_squash = Vector2(0.8, 1.2)
 			Audio.play("jump", -4.0)
-	if acting and Input.is_action_just_released("jump") and velocity.y < 0.0 and _since_boost > 0.25:
+	if acting and Input.is_action_just_released("jump") and velocity.y < 0.0 and _since_boost > 0.25 and not full_jumps:
 		velocity.y *= JUMP_CUT
 
 	# In the wind, holding chop on the ground plants the axe: he holds still.
@@ -772,6 +774,17 @@ func respawn(at: Vector2, refill: bool) -> void:
 ## The moving floor he stands on right now (a riding spear, a sled), or null.
 func riding_on() -> Node2D:
 	return _carrier if _carrier and is_instance_valid(_carrier) and _was_floor else null
+
+
+## Throws him off whatever he stands on with velocity `v` (off the nose of
+## a sled into the snow): he leaves the floor this frame, carried by nothing.
+func fling(v: Vector2) -> void:
+	velocity = v
+	# (A throw, not a jump: letting go of jump does not cut it short.)
+	_since_boost = 0.0
+	_carrier = null
+	_was_floor = false
+	global_position.y -= 2.0
 
 
 ## Puts him straight onto a moving floor at `at` (back on the sled after a

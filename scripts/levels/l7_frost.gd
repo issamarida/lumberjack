@@ -5,9 +5,10 @@ extends LevelDef
 ## from the first snow of winter until spring. They reach it at nightfall
 ## just as that first snow begins to fall, and climb through the night under
 ## the northern lights (the same lights Barnaby watches from his porch with
-## Moss) to the top, where the snow lets go. They ride a split log down the
-## north face ahead of the avalanche and tumble out at the foot of Stormcrag
-## as the first light comes.
+## Moss) and up the last mountain to the top. A few steps down the far side
+## stands a lodge, and there the snow lets go: they ride the lodge's
+## toboggan down the north face ahead of the avalanche and tumble out at the
+## foot of Stormcrag as the first light comes.
 ##
 ## A deep blue night, chunky snow, a rippling green and violet aurora. The
 ## only warm colour on the mountain is fire: the campfires are the
@@ -30,11 +31,14 @@ extends LevelDef
 ##                      boots (SnowDrift), and a headwind over them: here
 ##                      planting won't save you, timing will. The lights burn
 ##                      brightest. The last fire.
-##   6. THE SUMMIT      the snowpack thumps; the shoulder of the peak lets go.
-##                      Split the log at the brink, all aboard.
-##   7. THE DESCENT     the split log runs the north face ahead of the
+##   6. THE SUMMIT      a real mountain to walk up and over (FrostHill), a
+##                      cairn on the top. Just down the far side, a lodge
+##                      (MountainLodge); past its door the snowpack thumps
+##                      and the great peak behind lets go. The lodge's
+##                      toboggan waits at the brink: all aboard.
+##   7. THE DESCENT     the toboggan runs the north face ahead of the
 ##                      avalanche (FrostRide): jump the boughs or chop them
-##                      clear for the crew, snatch berries off the jumps.
+##                      clear for the crew, snatch the berries hung over it.
 ##   8. THE FOOT        thrown into the snowbank, the powder blows over,
 ##                      first light, and Stormcrag ahead under its black cloud.
 ##
@@ -50,7 +54,10 @@ extends LevelDef
 ##   ["wind", x0, x1, {opts}]        a stretch the wind sweeps (FrostWind.add_zone)
 ##   ["pine", x, y, height]          ["overhang", x, y, w]  ["cairn", x, y]
 ##   ["post", x, y]                  ["slate", x, y, "TEXT"] scenery (FrostDecor)
-## The summit, the run down and the foot are built by build() from RAIL.
+##   ["hill", x, 0, [Vector2...]]    the mountain at the top (FrostHill; its
+##                                   profile in section x, world y)
+##   ["lodge", x, y]                 the lodge over the top (MountainLodge)
+## The run down and the foot are built by build() from RAIL.
 
 const TREELINE := [
 	["rock", 0, 132, 232],
@@ -154,13 +161,21 @@ const DRIFTS := [
 	["rock", 830, -4, 150],
 ]
 
+## Up the last mountain: a long climb, a cairn on the top, a short way down
+## the far side to the lodge on its shelf, the toboggan at the brink.
 const SUMMIT := [
-	["rock", 40, -12, 200],
-	["cairn", 128, -12],
-	["post", 206, -12],
-	["rock", 262, -20, 298],
-	["mango", 330, -44],
+	["hill", 0, 0, [Vector2(0, -4), Vector2(30, -6), Vector2(70, -16), Vector2(110, -32),
+		Vector2(150, -50), Vector2(190, -68), Vector2(222, -82), Vector2(244, -89), Vector2(268, -90),
+		Vector2(286, -88), Vector2(306, -80), Vector2(326, -70), Vector2(340, -65), Vector2(470, -64)]],
+	["mango", 150, -74],
+	["cairn", 262, -90],
+	["post", 288, -88],
+	["lodge", 372, -64],
 ]
+## The walking surface of the shelf the lodge stands on (the brink).
+const SHELF_Y := -64.0
+## Past this far into the summit (the lodge's door), the snow lets go.
+const LODGE_DOOR := 384.0
 
 ## Each stretch's name, shown small at the top of the screen as you enter.
 const CHAPTERS := {
@@ -175,34 +190,34 @@ const SECTIONS := [
 	["edge", 900, KNIFE_EDGE],
 	["icicles", 1060, ICICLES],
 	["drifts", 980, DRIFTS],
-	["summit", 560, SUMMIT],
+	["summit", 470, SUMMIT],
 ]
 
-## The run down the north face, from the log at the brink (see FrostRail).
-## Boughs reach across the flatter runs; berries hang over the jumps.
+## The run down the north face, from the toboggan at the brink (see
+## FrostRail): one long snowfield, steep pitches and easier runs in turn,
+## the snow always under the runners.
 const RAIL := [
-	["slope", 40, 4],
-	["slope", 70, 34],
+	["slope", 60, 10],
+	["slope", 120, 40],
+	["slope", 200, 90],
+	["slope", 160, 48],
+	["slope", 140, 30],
+	["slope", 220, 96],
+	["slope", 160, 40],
+	["slope", 200, 92],
+	["slope", 120, 26],
 	["slope", 240, 104],
-	["slope", 150, 40],
-	["slope", 60, 14],
-	["jump", 160, 44, 34],
-	["slope", 220, 92],
-	["slope", 160, 34],
-	["slope", 210, 96],
-	["slope", 80, 18],
-	["jump", 210, 70, 44],
-	["slope", 200, 76],
-	["slope", 170, 30],
-	["slope", 170, 52],
-	["slope", 230, 20],
+	["slope", 180, 54],
+	["slope", 170, 40],
+	["slope", 160, 52],
+	["slope", 240, 22],
 ]
-## Boughs across the way, at these distances along the rail: on the
-## steadier runs, never on the lip of a jump (a hop there would part you
-## from the sled as it takes off), and a pair you clear with one jump.
-const BOUGHS := [440.0, 1170.0, 1880.0, 1924.0]
-## Berries over the jumps (distance along the rail, height above it).
-const BERRIES := [[690.0, 34.0], [740.0, 40.0], [1530.0, 44.0], [1600.0, 48.0]]
+## Boughs across the way, at these distances along the rail: on the easier
+## runs, where the snow ahead is in sight.
+const BOUGHS := [640.0, 1060.0, 1400.0, 2000.0]
+## Berries hung over the run (distance along the rail, height above it): a
+## hop from the toboggan takes them.
+const BERRIES := [[480.0, 32.0], [880.0, 36.0], [1600.0, 38.0], [1840.0, 34.0]]
 
 ## The world tint: moonlight on snow, a little brighter where the lights
 ## burn, and the cold pale light before dawn at the foot.
@@ -240,10 +255,13 @@ const LINES := {
 	"fire": [
 		{"who": "barnaby", "solo": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, THEN ON.", "crew": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, EVERYONE, THEN ON."},
 	],
+	"top": [
+		{"who": "barnaby", "text": "THE TOP! AND A LODGE, JUST DOWN THE OTHER SIDE."},
+	],
 	"alarm": [
 		{"who": "otto", "text": "...DID ANYONE ELSE FEEL THAT?", "else": "drop"},
 		{"who": "hilde", "text": "AVALANCHE!", "else": "barnaby"},
-		{"who": "barnaby", "solo": "THAT LOG! ONE GOOD SWING AND I'VE GOT A SLED!", "crew": "THAT LOG! SPLIT IT AND WE'LL RIDE IT DOWN! EVERYONE ON!"},
+		{"who": "barnaby", "solo": "THE TOBOGGAN BY THE DOOR! IT'S THE ONLY WAY DOWN NOW!", "crew": "THE TOBOGGAN BY THE DOOR! EVERYONE ON, QUICK!"},
 	],
 	"launch": [
 		{"who": "pip", "text": "WHEEEEEEEE!", "else": "barnaby"},
@@ -260,6 +278,7 @@ const LINES := {
 const SAY_AT := [
 	["gust", "treeline", 440.0], ["tailwind", "gap", 40.0], ["lights", "edge", 360.0],
 	["ice", "icicles", 60.0], ["drifts", "drifts", 60.0], ["fire", "drifts", 740.0],
+	["top", "summit", 236.0],
 ]
 
 ## Section name -> Vector2(start x, end x), filled in when the layout is built.
@@ -271,6 +290,7 @@ var rail: FrostRail
 var brink := Vector2.ZERO
 ## Void lines: [from x, y below which you are out], west to east.
 var _voids: Array = []
+var _hill: FrostHill
 var _said := {}
 var _flash := 0.0
 
@@ -302,7 +322,7 @@ func _init() -> void:
 				placed[2] = int(row[2]) + x
 			layout.append(placed)
 		x += int(section[1])
-	brink = Vector2(x, -20)
+	brink = Vector2(x, SHELF_Y)
 	rail = FrostRail.new(brink + Vector2(-28, 0), RAIL)
 	var foot := rail.end()
 	# The foot: a snowbank to tumble into, and the way on to Stormcrag.
@@ -350,6 +370,13 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			return FrostDecor.new(kind, s)
 		"slate":
 			return FrostDecor.new("sign", s, 0.0, e[3])
+		"hill":
+			var hill := FrostHill.new(PackedVector2Array(e[3]), s)
+			level.add_platform(hill)
+			_hill = hill
+			return hill
+		"lodge":
+			return MountainLodge.new()
 	return null
 
 
@@ -369,7 +396,6 @@ func build(level: Level) -> void:
 	var shoulder_from := brink + Vector2(-520, -250)
 	var shoulder_to := brink + Vector2(-140, -4)
 	var slope := FrostSlope.new(rail, shoulder_from, shoulder_to, brink.y + 30.0, rail.end().y + 120.0)
-	slope.rock_end = brink.x
 	level.add_child(slope)
 	level.move_child(slope, 0)
 	_dress_the_run(level)
@@ -388,7 +414,9 @@ func build(level: Level) -> void:
 	ride.avalanche = avalanche
 	ride.slope = slope
 	ride.brink = brink
-	var cx := brink.x - 420.0
+	ride.hill = _hill
+	ride.lodge_x = (spans["summit"] as Vector2).x + LODGE_DOOR
+	var cx := brink.x - 330.0
 	ride.cornice = Vector2(cx, slope.shoulder_top(cx))
 	ride.fire_x = spans["drifts"].x + 768.0
 	ride.stop_x = rail.end().x - 250.0

@@ -1,6 +1,6 @@
 class_name FrostRail
 extends RefCounted
-## The line the split log takes down the mountain: a polyline sampled a
+## The line the toboggan takes down the mountain: a polyline sampled a
 ## pixel at a time along its length, from the brink of the summit to the
 ## snowbank at the foot. Built from a few plain segments:
 ##

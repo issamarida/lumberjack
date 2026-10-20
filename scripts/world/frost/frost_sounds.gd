@@ -2,8 +2,8 @@ class_name FrostSounds
 ## The First Frost Pass, made with the game's little chiptune synth: the
 ## wind over the pass and its gusts, an axe biting into the snow, icicles,
 ## drifts giving way, a campfire catching, the snowpack's warning thump, the
-## avalanche, and a split log hissing downhill. Plus three seamless loops:
-## the wind, the avalanche's roar, and the sled's runners.
+## avalanche, and a toboggan hissing downhill. Plus three seamless loops:
+## the wind, the avalanche's roar, and the toboggan's runners.
 
 ## The wind over the pass (its volume follows the gusts).
 static var wind: AudioStreamWAV
@@ -37,8 +37,6 @@ static func register_all() -> void:
 	Audio.register("fire_pop", Audio._join([Audio._noise(0.04, 0.3, 1, false), Audio._sweep("square", 0.03, 1400.0, 900.0, 0.06)]))
 	# The snowpack settling under the summit: the deep thump before it all goes.
 	Audio.register("whumpf", Audio._join([Audio._thump(0.9, 0.9), Audio._noise(0.9, 0.35, 16, false), Audio._sweep("square", 0.8, 60.0, 42.0, 0.12, 6.0)]))
-	# The big axe through the big log: a crack and a split.
-	Audio.register("split", Audio._join([Audio._noise(0.08, 0.8, 1, false), Audio._sweep("square", 0.35, 900.0, 140.0, 0.25), Audio._thump(0.4, 0.6), Audio._delay(Audio._noise(0.3, 0.3, 4, false), 0.1)]))
 	# The sled leaving the ground and landing again.
 	Audio.register("sled_jump", Audio._sweep("triangle", 0.25, 220.0, 440.0, 0.16))
 	Audio.register("sled_land", Audio._join([Audio._thump(0.3, 0.7), Audio._noise(0.35, 0.4, 2, false)]))

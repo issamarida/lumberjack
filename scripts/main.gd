@@ -390,6 +390,12 @@ func _build_level(n: int) -> void:
 		if child is Faller or child is CPUParticles2D:
 			child.queue_free()
 	def = Campaign.make(n)
+	# Every level starts from the shafts' usual thresholds (its sky() may set
+	# its own).
+	_rays.set_shader_parameter("glow", Vector2(0.55, 0.88))
+	_rays.set_shader_parameter("wash", 0.7)
+	_rays.set_shader_parameter("veil", 0.8)
+	_backdrop.set_shader_parameter("night", 0.0)
 	level = Level.new(def, _serial)
 	add_child(level)
 	move_child(level, _crew_root.get_index())

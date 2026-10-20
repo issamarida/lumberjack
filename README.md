@@ -134,10 +134,11 @@ hauled back; stand on one the whole way and jump off it with a full jump.
    signalled a second ahead by streaks of snow: a tailwind carries a jump over gaps no jump
    could clear, a headwind shoves you back toward the edge, and holding chop plants your
    axe in the snow so you stay put. Strike falling icicles for chop-boosts, and don't stand
-   about on new snowdrifts: they give way. At the top the snowpack thumps, the shoulder of
-   the peak lets go, and the crew splits a log at the brink and rides it down the north
-   face ahead of the avalanche (jump the snow-laden boughs, or chop them clear for
-   everyone), into a snowbank at the foot of Stormcrag as the first light comes.
+   about on new snowdrifts: they give way. Then up the last mountain on foot to the cairn on
+   its top, and a few steps down the far side, a lodge: past its door the snowpack thumps,
+   the great peak behind lets go, and the crew piles onto the lodge's toboggan and rides
+   it down the north face ahead of the avalanche (hop the snow-laden boughs, or chop them
+   clear for everyone), into a snowbank at the foot of Stormcrag as the first light comes.
 8. **The Old Squall**, Stormcrag, a storm-dark morning. Dug out of the avalanche's snow at
    the foot of the crag. The boss: a mountain of grumpy cloud over the last ridge,
    the cabin's chimney in sight far below. Three rounds of ice spears, icicle curtains, gusts
@@ -162,11 +163,11 @@ hauled back; stand on one the whole way and jump off it with a full jump.
 ![Level 7: the last campfire under the northern lights](docs/l7_fire.png)
 ![Level 7: a gust coming, axes planted](docs/l7_wind.png)
 ![Level 7: new snow over the gorge](docs/l7_drifts.png)
-![Level 7: riding the split log ahead of the avalanche](docs/l7_avalanche.png)
+![Level 7: riding the toboggan ahead of the avalanche](docs/l7_avalanche.png)
 ![Level 8: the Old Squall](docs/l8_squall.png)
 ![Level 8: the sunbreak](docs/l8_sunbreak.png)
 ![Level 9: Gunnar's spear ferry](docs/l9_ride.png)
-![Level 9: dusk at the homestead](docs/l9_home.png)
+![Level 9: nightfall at the cabin](docs/l9_home.png)
 ![Ending: by the fire](docs/ending_fireside.png)
 
 Three carvings hide in every level, each with a name and a memory of its own that shows as
@@ -250,9 +251,9 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
   underneath, the next line waits for him, Enter stops him and moves on, and holding Enter
   skips the scene in silence.
 - **Light.** Sun shafts are a screen pass (`shaders/god_rays.gdshader`) that marches toward
-  the sun through what is drawn, except in the giants' wood, where the sun comes down in the
-  world itself (`scripts/world/giants/giants_light.gd`): through real gaps in the boughs, until
-  it meets the ground, behind everything standing on it, with pools of light where it lands.
+  the sun through what is drawn: bright sky between the trunks lets light through, anything
+  dark blocks it, so beams pour through the gaps and every silhouette casts a shadow down
+  through them. Each place gives it its own colour (honey gold in the giants' misty wood).
 - **Film look.** One grade pass over each frame (`shaders/post/grade.gdshader`): lifted warm
   shadows, highlights that ease into cream instead of clipping, a soft vignette, ordered
   grain on the pixel grid and a whisper of halation around the brightest lights. Each place

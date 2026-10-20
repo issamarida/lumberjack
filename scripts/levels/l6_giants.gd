@@ -42,9 +42,6 @@ func _init() -> void:
 	forest = false
 	ledge_style = "jungle"
 	backdrop = preload("res://shaders/backdrops/giants.gdshader")
-	# The morning sun comes down through the boughs in the world itself
-	# (GiantsLight), not painted over the screen.
-	rays = false
 	layout = LAYOUT
 
 
@@ -303,14 +300,6 @@ func build(level: Level) -> void:
 	level.register(stage, "stage")
 	level.add_child(stage)
 	level.add_child(GiantsMist.new(150.0))
-	var light := GiantsLight.new()
-	light.level = level
-	light.end_x = ARENA_X - 180.0
-	for child in level.get_children():
-		if child is GiantTrunk:
-			var t := child as GiantTrunk
-			light.trunks.append(Rect2(t.position.x, t.position.y - 1000.0, t.width, 1000.0))
-	level.add_child(light)
 	for child in level.get_children():
 		if child is LevelExit and chief:
 			chief.exit_node = child
@@ -346,16 +335,23 @@ func begin(level: Level) -> float:
 
 func sky(backdrop_mat: ShaderMaterial, rays_mat: ShaderMaterial, p: float, view: Vector2) -> Color:
 	var x := view.x + 160.0
-	var sun := Vector2(64.0 + 26.0 * p, 22.0 - 6.0 * p).round()
+	var sun := Vector2(70.0 + 26.0 * p, 30.0 - 6.0 * p).round()
 	backdrop_mat.set_shader_parameter("sun", sun)
 	backdrop_mat.set_shader_parameter("tod", p)
 	# The chief's clearing opens the sky up (and softens the shafts with it).
 	var clearing := smoothstep(3980.0, 4260.0, x)
 	backdrop_mat.set_shader_parameter("village", smoothstep(760.0, 1080.0, x) * (1.0 - smoothstep(2000.0, 2500.0, x)))
 	backdrop_mat.set_shader_parameter("clearing", clearing)
+	# The same sun shafts as the road home (as strong), in the giants' own
+	# light: a deep honey gold through the morning mist, warming as it goes.
 	rays_mat.set_shader_parameter("sun", sun)
-	rays_mat.set_shader_parameter("ray_color", Vector3(1.0, 0.88, 0.64))
-	rays_mat.set_shader_parameter("strength", lerpf(0.2, 0.24, p) * (1.0 - 0.5 * clearing))
+	rays_mat.set_shader_parameter("ray_color", Vector3(1.0, 0.8, 0.5).lerp(Vector3(1.0, 0.74, 0.44), p))
+	rays_mat.set_shader_parameter("strength", lerpf(0.48, 0.52, p) * (1.0 - 0.35 * clearing))
+	# Mist everywhere: only the sun's own haze glows, and the shafts are let
+	# show against the pale air.
+	rays_mat.set_shader_parameter("glow", Vector2(0.72, 0.95))
+	rays_mat.set_shader_parameter("wash", 0.35)
+	rays_mat.set_shader_parameter("veil", 0.5)
 	return Color(0.93, 0.95, 1.0).lerp(Color(1.0, 0.98, 0.94), p)
 
 
