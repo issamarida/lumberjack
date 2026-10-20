@@ -8,9 +8,18 @@ extends Node2D
 ##
 ## Origin: the snow under it, where the sled passes.
 
-## The branch across the way, relative to the origin, and the trunk behind.
-const BRANCH := Rect2(-16, -18, 30, 4)
+## The branch across the way, relative to the origin: from its tip (left,
+## drooping) to where it leaves the trunk (right). Each column of it, as
+## drawn, is also what it hits with (see column()): no more, no less.
+const BRANCH := Rect2(-16, -19, 30, 6)
 const TRUNK_X := 16
+## Warm and dark against the snow, so it reads at speed: bark, deep needles,
+## a red rag tied on (the crew mark trees they mean to fell), ink round it.
+const BARK := Color("6b4424")
+const BARK_HI := Color("9a6234")
+const RAG := Color("e8453a")
+const RAG_DK := Color("a32f2a")
+const INK := Color("120c16")
 
 var level: Level
 var chop_radius := 10.0
@@ -29,6 +38,24 @@ func _ready() -> void:
 	_pine = FrostArt.bake_pine(78, int(global_position.x))
 
 
+## Column x (0 at the tip) of the branch as drawn, relative to the origin:
+## its top and its height. It droops 2 px toward the tip.
+static func column(x: int) -> Rect2:
+	var droop := roundf((1.0 - x / BRANCH.size.x) * 2.0)
+	return Rect2(BRANCH.position.x + x, BRANCH.position.y + droop, 1, BRANCH.size.y)
+
+
+## True if a lumberjack's body (feet at `feet`) overlaps the branch as drawn.
+func hits(feet: Vector2) -> bool:
+	var body := Rect2(feet + Vector2(-3, -13), Vector2(6, 12))
+	for x in int(BRANCH.size.x):
+		var c := column(x)
+		c.position += global_position
+		if body.intersects(c):
+			return true
+	return false
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if _gone:
@@ -36,9 +63,7 @@ func _physics_process(delta: float) -> void:
 	var me := Lumberjack.local_player
 	if me == null or not me.can_be_hit() or me.blade_covers(self):
 		return
-	# It sweeps a rider at chest height; anyone already on the way up clears it.
-	var chest := me.global_position + Vector2(0, -8)
-	if Rect2(global_position + BRANCH.position, BRANCH.size).grow(2.0).has_point(chest):
+	if hits(me.global_position):
 		me.take_hit(-1.0)
 		_shed(false)
 		Audio.play("bough", -2.0)
@@ -70,6 +95,7 @@ func _shed(snapped: bool) -> void:
 		"spread": 120.0, "speed": Vector2(10, 40), "gravity": Vector2(0, 160), "extents": Vector2(14, 2)})
 	if snapped:
 		Fx.chips(get_parent(), at, Vector2(12, 1))
+		Fx.burst(get_parent(), at, "dot", 4, 0.7, ["e8453a", "a32f2a"], {"spread": 90.0, "speed": Vector2(20, 50), "gravity": Vector2(0, 200)})
 	_sway = 1.0
 
 
@@ -84,15 +110,36 @@ func _draw() -> void:
 	draw_texture(_pine, Vector2(TRUNK_X + 2 - floorf(_pine.get_width() / 2.0), 4 - _pine.get_height()))
 	if _gone:
 		# A snapped stub.
-		draw_rect(Rect2(TRUNK_X - 4, BRANCH.position.y + 1, 4, 2), Color("3e3644"))
+		draw_rect(Rect2(TRUNK_X - 5, BRANCH.position.y + 1, 5, 4), INK)
+		draw_rect(Rect2(TRUNK_X - 4, BRANCH.position.y + 2, 4, 2), BARK)
 		return
 	var bob := roundf(sin(_t * 30.0) * 2.0 * _sway)
-	var y := BRANCH.position.y + bob
-	# The branch: needles drooping under a fat load of snow.
+	# Its shadow on the snow below, so you can tell where it hangs.
 	for x in int(BRANCH.size.x):
-		var bx := BRANCH.position.x + x
-		var droop := roundf((1.0 - x / BRANCH.size.x) * 2.0)
-		draw_rect(Rect2(bx, y + 1 + droop, 1, 3), FrostArt.NEEDLE[1] if x % 3 else FrostArt.NEEDLE[0])
-		draw_rect(Rect2(bx, y + droop, 1, 1), FrostArt.SNOW[0])
-		if x % 4 == 1:
-			draw_rect(Rect2(bx, y - 1 + droop, 1, 1), FrostArt.SNOW[1])
+		if x % 2 == 0 or x > 4:
+			draw_rect(Rect2(BRANCH.position.x + x + 2, 0, 1, 1), Color(0.07, 0.08, 0.2, 0.35))
+	# Ink first, a pixel round every column, then the branch over it.
+	for x in range(-1, int(BRANCH.size.x) + 1):
+		var c := column(clampi(x, 0, int(BRANCH.size.x) - 1))
+		draw_rect(Rect2(c.position.x + (x - clampi(x, 0, int(BRANCH.size.x) - 1)), c.position.y - 1 + bob, 1, c.size.y + 2), INK)
+	for x in int(BRANCH.size.x):
+		var c := column(x)
+		var y := c.position.y + bob
+		var bx := c.position.x
+		# A load of snow on top, the dark needles, the warm limb through them.
+		draw_rect(Rect2(bx, y, 1, 2), FrostArt.SNOW[0] if x % 5 else FrostArt.SNOW[1])
+		draw_rect(Rect2(bx, y + 2, 1, 4), FrostArt.NEEDLE[2] if x % 3 else FrostArt.NEEDLE[1])
+		if x > 2:
+			draw_rect(Rect2(bx, y + 3, 1, 2), BARK if x % 4 else BARK_HI)
+			draw_rect(Rect2(bx, y + 3, 1, 1), BARK_HI)
+		if x % 3 == 0:
+			draw_rect(Rect2(bx, y + 5, 1, 1), FrostArt.NEEDLE[0])
+	# The red rag tied round it, its tails fluttering.
+	var rx := BRANCH.position.x + 9
+	var ry := column(9).position.y + bob
+	draw_rect(Rect2(rx - 1, ry + 1, 5, 5), INK)
+	draw_rect(Rect2(rx, ry + 2, 3, 3), RAG)
+	draw_rect(Rect2(rx, ry + 4, 3, 1), RAG_DK)
+	var flap := 1 if int(_t * 6.0) % 2 == 0 else 0
+	draw_rect(Rect2(rx + flap, ry + 5, 1, 2), RAG)
+	draw_rect(Rect2(rx + 2, ry + 5, 1, 1 + flap), RAG_DK)

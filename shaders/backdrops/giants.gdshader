@@ -3,13 +3,14 @@ render_mode unshaded;
 // The giants' wood on a misty morning, in one full-screen pass.
 //
 // Back to front: a pale morning sky, the low sun glowing through the haze,
-// shafts of light fanning down through the mist, three ranks of colossal
-// trunks (each nearer rank darker and broader, furrowed, rim-lit on the sun
+// three ranks of colossal trunks (each nearer rank darker and broader,
+// furrowed, rim-lit on the sun
 // side, the middle one throwing out great boughs), the giants' cottages far
 // off in the hollow with smoke going straight up, banks of mist, the
 // underside of a canopy so high it hangs in heavy leafy masses, and a sea
-// of fog at the bottom. The gaps between trunks stay bright, so the shared
-// god-ray pass slices them into long beams.
+// of fog at the bottom. The sun's shafts are not painted here: they come
+// down through the boughs in the world itself (GiantsLight), so they meet
+// the ground and pass behind what stands on it.
 //
 // `tod` runs the morning on (the mist thins and warms), `village` brings the
 // cottages into the distance, `clearing` opens up the chief's clearing.
@@ -101,7 +102,6 @@ void fragment() {
 	vec3 sky_hor = mix(vec3(0.98, 0.88, 0.70), vec3(1.00, 0.92, 0.75), t);
 	vec3 sun_c   = vec3(1.00, 0.98, 0.88);
 	vec3 haze    = mix(vec3(0.86, 0.84, 0.78), vec3(0.92, 0.89, 0.80), t);
-	vec3 shaft_c = vec3(1.00, 0.95, 0.80);
 	vec3 far_t   = vec3(0.60, 0.60, 0.58);
 	vec3 mid_t   = vec3(0.40, 0.36, 0.33);
 	vec3 near_t  = vec3(0.25, 0.20, 0.18);
@@ -122,14 +122,6 @@ void fragment() {
 	col = mix(col, sun_c, dither(halo * halo, 5.0, px) * 0.8);
 	if (d < 9.0) col = sun_c;
 
-	// --- shafts of light fanning down from the sun through the mist ----------
-	vec2 rel = px - sun;
-	float ang = atan(rel.y, rel.x);
-	float fan = noise(ang * 26.0 + floor(c.x * 0.02) * 0.37) * noise(ang * 61.0 + 3.0);
-	float reach = smoothstep(320.0, 20.0, d) * smoothstep(-10.0, 20.0, rel.y);
-	// Softer in the open clearing, where nothing frames them and they glare.
-	float shaft = smoothstep(0.32, 0.55, fan) * reach * (1.0 - 0.4 * clearing);
-
 	// --- the far rank: tall ghosts of trunks in the haze (0.05x) -------------
 	vec2 fp = vec2(px.x + floor(c.x * 0.05), px.y + floor(c.y * 0.04));
 	vec3 tf = trunks(fp, 78.0, 22.0, 40.0, 1.0, 210.0, 0.2);
@@ -138,7 +130,7 @@ void fragment() {
 		if (mod(fp.x + floor(fp.y / 19.0) * 2.0, 7.0) < 1.0) col = mix(col, far_t, 0.35);
 		if (tf.y < 0.14) col = mix(col, rim, 0.3);
 	}
-	col = mix(col, shaft_c, dither(shaft * 0.5, 3.0, px));
+
 
 	// --- far cottages in the hollow, chimney smoke going straight up (0.12x) --
 	if (village > 0.0) {
@@ -194,7 +186,7 @@ void fragment() {
 	} else if (bough(mp, 104.0, 13.0) > 0.5 && clearing < 0.7) {
 		col = mix(mix(mid_t, near_t, 0.2), haze, mid_haze);
 	}
-	col = mix(col, shaft_c, dither(shaft * 0.35, 3.0, px) * (tm.x > 0.5 ? 0.3 : 1.0));
+
 
 	// --- the canopy overhead: heavy leafy masses hanging from far above -------
 	vec2 cp = vec2(px.x + floor(c.x * 0.1), px.y + floor(c.y * 0.08));

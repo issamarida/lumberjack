@@ -16,15 +16,18 @@ extends CanvasLayer
 ## Everyone speaks in their own chiptune voice (ChipVoice), syllable by
 ## syllable as the letters appear, at their own pace; the face bobs and its
 ## jaw drops a pixel with each syllable and the name plate brightens. With
-## the narrator on, he reads each line aloud instead (Narrator), the text
-## keeping pace with him, and a line said on the move stays up until he has
-## finished it.
+## the narrator on, he reads each line aloud instead (Narrator), at his own
+## unhurried pace while the text types out quickly ahead of him, and a line
+## stays up until he has finished it.
 ##
-## Enter stops him and moves straight on to the next line; holding it skips
-## the rest of the conversation (in a room, for everyone, as any tap does). In a
-## conversation that stops play, jump and chop also move it on (finishing
-## the line first), the top letterbox bar closes in and the music steps
-## back a little.
+## Enter while a line is typing shows all of it at once (he reads on); the
+## next Enter stops him and moves on to the next line. Holding Enter skips
+## the rest of the conversation (in a room, for everyone, as any tap does).
+## In a conversation that stops play, jump and chop do the same as Enter,
+## the top letterbox bar closes in and the music steps back a little. With
+## "film" the world carries on (a scene in motion: the level keeps the crew
+## still itself), but the letterbox closes in and the music steps back the
+## same way.
 
 signal closed(key: String)
 
@@ -43,6 +46,8 @@ var key := ""
 var _lines: Array = []   # [{"who": jack or -1, "name": String, "text": String}]
 var _faces := {}
 var _pause := false
+## A scene in motion (opts "film"): letterboxed, but the world carries on.
+var _film := false
 var _i := 0
 var _chars := 0.0
 var _t := 0.0
@@ -156,9 +161,11 @@ func _open_lines(conversation: String, specs: Array, opts: Dictionary, opener: i
 	if Cinema.instance:
 		Cinema.instance.queue_redraw()
 	_pause = bool(opts.get("pause", false))
+	_film = bool(opts.get("film", false)) and not _pause
 	visible = true
 	if _pause:
 		get_tree().paused = true
+	if _pause or _film:
 		if Cinema.instance:
 			Cinema.instance.talk(true)
 		Audio.duck(-4.0, 0.5)
@@ -207,11 +214,12 @@ func _input(event: InputEvent) -> void:
 	if not _open or (Overlay.instance and Overlay.instance.is_open()):
 		return
 	if event.is_action_pressed("confirm") and not event.is_echo():
-		# Enter: the next line, straight away. Held: the rest is skipped.
+		# Enter: the whole line at once, or (once it is all there) the next
+		# line. Held: the rest is skipped.
 		get_viewport().set_input_as_handled()
 		_holding = true
 		_held = 0.0
-		_tap()
+		_finish_or_tap()
 		return
 	if event.is_action_released("confirm"):
 		_holding = false
@@ -219,11 +227,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if _pause and (event.is_action_pressed("jump") or event.is_action_pressed("chop")):
 		get_viewport().set_input_as_handled()
-		var text: String = _lines[_i]["text"]
-		if _chars < text.length():
-			_chars = _say.skip()
-		else:
-			_tap()
+		_finish_or_tap()
+
+
+## Shows the rest of the line at once (he reads on at his own pace), or, if
+## it is all there already, moves on.
+func _finish_or_tap() -> void:
+	var text: String = _lines[_i]["text"]
+	if _chars < text.length():
+		_chars = _say.skip()
+	else:
+		_tap()
 
 
 ## On to the next line for everyone (in a room, the host decides). Whatever
@@ -278,9 +292,11 @@ func _close() -> void:
 		Cinema.instance.queue_redraw()
 	if _pause:
 		get_tree().paused = false
+	if _pause or _film:
 		if Cinema.instance:
 			Cinema.instance.talk(false)
 		Audio.duck(0.0, 0.8)
+	_film = false
 	closed.emit(key)
 
 

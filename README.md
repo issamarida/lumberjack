@@ -35,8 +35,8 @@ themselves the first time Lumber Journey runs.)
 
 Mouse works in all menus too. Signs in the world show each player their own buttons.
 
-In every cutscene and conversation, **Enter** goes straight to the next line and
-**holding** it skips the rest. Falling out of the level costs a heart and puts you back at
+In every cutscene and conversation, **Enter** shows the rest of a line still typing, then
+goes on to the next one, and **holding** it skips the rest. Falling out of the level costs a heart and puts you back at
 the last checkpoint (the last heart is a faint: you wake there with all three). **R** (or
 the pause menu's LAST CHECKPOINT) takes you back there any time, for free.
 
@@ -245,9 +245,14 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
 - **The narrator.** An old storyteller reads every line aloud, narration and dialogue alike,
   like a grandfather reading a book to a room full of children (`scripts/autoload/narrator.gd`).
   Each line has its own recorded clip in `assets/voice/`, named after the line's text and made
-  offline by `tools/narrate.py` with an open-licensed text-to-speech voice; the text types out
-  at his pace, the music steps back a little underneath, Enter stops him and moves on, and
-  holding Enter skips the scene in silence.
+  offline by `tools/narrate.py` with an open-licensed text-to-speech voice. The text types
+  out quickly while he reads on at his own unhurried pace, the music steps back a little
+  underneath, the next line waits for him, Enter stops him and moves on, and holding Enter
+  skips the scene in silence.
+- **Light.** Sun shafts are a screen pass (`shaders/god_rays.gdshader`) that marches toward
+  the sun through what is drawn, except in the giants' wood, where the sun comes down in the
+  world itself (`scripts/world/giants/giants_light.gd`): through real gaps in the boughs, until
+  it meets the ground, behind everything standing on it, with pools of light where it lands.
 - **Film look.** One grade pass over each frame (`shaders/post/grade.gdshader`): lifted warm
   shadows, highlights that ease into cream instead of clipping, a soft vignette, ordered
   grain on the pixel grid and a whisper of halation around the brightest lights. Each place

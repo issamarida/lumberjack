@@ -51,6 +51,16 @@ const ROUNDS := [
 	{"rest": 124.0, "low": 104.0, "window": 4.8, "hits": 4, "flakes": 0.75,
 		"cycle": [["flurry"], ["rest", 0.6], ["stoop"], ["gust", 0], ["flurry"], ["rest", 0.6], ["stoop"]]},
 ]
+## Waking is a short scene of its own: everyone stops where they stand, it
+## glides to the middle of the arena, low enough that its whole face and the
+## crew on the crag both fit between the letterbox and the dialogue bar, the
+## camera settles on it, and only then does it speak. The fight starts when
+## the talking is done (or WAKE_TIMEOUT later at the most).
+const WAKE_H := 68.0
+const WAKE_GLIDE := 1.2
+## Seconds from waking to its first word: the camera has arrived by then.
+const WAKE_LINES := 1.5
+const WAKE_TIMEOUT := 16.0
 ## Asleep before the fight: hunkered low over the crag, brooding, its face
 ## in plain sight of the crew coming up the ridge.
 const BROOD_H := 72.0
@@ -593,11 +603,13 @@ func _crew_size() -> int:
 func _host_wake() -> void:
 	# The broadcast moves the stage on (here too, at once).
 	level.broadcast(self, "_wake", [level.clock])
-	if DialogueBox.instance:
-		_wake_waiting = true
-		DialogueBox.instance.start("squall_wake", SquallText.WAKE, {"pause": false})
+	_wake_waiting = true
+	# It speaks once it is in the middle of the frame and the camera is on it.
+	_after(WAKE_LINES, func() -> void:
+		if _wake_waiting and DialogueBox.instance:
+			DialogueBox.instance.start("squall_wake", SquallText.WAKE, {"pause": false, "film": true}))
 	# However the talking goes, the fight starts within a while.
-	_after(15.0, func() -> void:
+	_after(WAKE_TIMEOUT, func() -> void:
 		if _wake_waiting:
 			_wake_waiting = false
 			_start_round(1))
@@ -970,7 +982,14 @@ func _wake(at: float) -> void:
 		return
 	stage = Stage.WAKING
 	set_mood("look", at)
-	_kh = [[at, track(_kh, at)], [at + 2.5, float(ROUNDS[1]["rest"])]]
+	# To the middle of the arena, low over the crag, for the scene.
+	_kh = [[at, track(_kh, at)], [at + WAKE_GLIDE, WAKE_H]]
+	_kx = [[at, track(_kx, at)], [at + WAKE_GLIDE, (x0 + x1) / 2.0]]
+	# Everyone stops where they stand until the fight begins.
+	var me := Lumberjack.local_player
+	if me:
+		me.controllable = false
+		me.velocity.x = 0.0
 	_charge_until = at + 1.2
 	flash = 1.0
 	flash_x = heart_at(at).x
@@ -982,6 +1001,10 @@ func _wake(at: float) -> void:
 
 
 func _begin_round(n: int, at: float) -> void:
+	if stage == Stage.WAKING:
+		var me := Lumberjack.local_player
+		if me and not me.bubbled:
+			me.controllable = true
 	round_n = n
 	hp = int(ROUNDS[n]["hits"])
 	stage = Stage.FIGHT

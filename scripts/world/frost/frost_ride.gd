@@ -41,6 +41,9 @@ const OFF_BEHIND := 110.0
 const OFF_AHEAD := 150.0
 ## How long the snowbank throw carries the crew forward.
 const THROW := 0.8
+## The camera on the run: this far ahead of the sled, and halfway down to
+## the ground twice as far ahead (less this much).
+const LOOK_AHEAD := Vector2(112, 16)
 
 static var instance: FrostRide
 
@@ -372,10 +375,12 @@ func camera_focus() -> Variant:
 				var lean := clampf((me.global_position.x - fx) * 0.35, 0.0, 70.0)
 				return Vector2(me.global_position.x + 20.0 - lean, me.global_position.y - 40.0)
 		Stage.RIDING:
-			var me := Lumberjack.local_player
-			if me and me.bubbled:
-				return sled.global_position + Vector2(70, -24)
-			return sled.global_position + Vector2(70, -24)
+			# Well ahead and down the slope: at full speed what is coming is
+			# on screen a second and a half before it arrives, and on the
+			# steep runs the ground ahead is in view, not under the frame.
+			var at := sled.global_position
+			var ahead := rail.ground_at(at.x + LOOK_AHEAD.x * 2.0)
+			return Vector2(at.x + LOOK_AHEAD.x, lerpf(at.y - 24.0, ahead - LOOK_AHEAD.y, 0.5))
 		Stage.LANDED:
 			return rail.end() + Vector2(90, -40)
 	return null

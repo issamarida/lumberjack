@@ -15,7 +15,8 @@ extends CanvasLayer
 ## beat at commas and full stops, with a soft caret where the next letter
 ## will land.
 ##
-## Enter: the next line, straight away.  Hold Enter (or press Esc): skip.
+## Enter: the whole line at once if it is still typing (the narrator reads
+## on), otherwise the next line.  Hold Enter (or press Esc): skip.
 ## In a room the host runs the film: anyone's tap moves everyone on, and
 ## anyone's hold skips it for everyone.
 ##
@@ -300,10 +301,16 @@ func _input(event: InputEvent) -> void:
 	elif _done:
 		return
 	elif event.is_action_pressed("confirm") and not event.is_echo():
-		# A press stops the reading and moves on to the next line at once;
-		# keep holding to skip.
+		# A press shows the rest of a line still typing (he reads on); once
+		# it is all there, a press stops him and moves on. Keep holding to
+		# skip.
 		_holding = true
 		_skip_hold = 0.0
+		var lines: Array = scenes[_scene]["lines"] if _scene >= 0 else []
+		if not _leaving and _fade <= 0.0 and not _done and line < lines.size() and _chars < str(lines[line]).length():
+			_chars = _narration(str(lines[line])).skip()
+			get_viewport().set_input_as_handled()
+			return
 		if _say:
 			_say.hush()
 		if not _leaving and _fade < 1.0:

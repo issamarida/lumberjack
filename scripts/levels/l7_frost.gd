@@ -197,8 +197,10 @@ const RAIL := [
 	["slope", 170, 52],
 	["slope", 230, 20],
 ]
-## Boughs across the way, at these distances along the rail.
-const BOUGHS := [560.0, 1170.0, 1890.0, 1950.0]
+## Boughs across the way, at these distances along the rail: on the
+## steadier runs, never on the lip of a jump (a hop there would part you
+## from the sled as it takes off), and a pair you clear with one jump.
+const BOUGHS := [440.0, 1170.0, 1880.0, 1924.0]
 ## Berries over the jumps (distance along the rail, height above it).
 const BERRIES := [[690.0, 34.0], [740.0, 40.0], [1530.0, 44.0], [1600.0, 48.0]]
 
@@ -367,6 +369,7 @@ func build(level: Level) -> void:
 	var shoulder_from := brink + Vector2(-520, -250)
 	var shoulder_to := brink + Vector2(-140, -4)
 	var slope := FrostSlope.new(rail, shoulder_from, shoulder_to, brink.y + 30.0, rail.end().y + 120.0)
+	slope.rock_end = brink.x
 	level.add_child(slope)
 	level.move_child(slope, 0)
 	_dress_the_run(level)

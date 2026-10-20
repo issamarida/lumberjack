@@ -264,9 +264,15 @@ func _say(key: String, specs: Array) -> void:
 
 
 ## The arena is held in one frame while the storm is on (lifting a little as
-## a lumberjack climbs toward the eye); otherwise the usual follow.
+## a lumberjack climbs toward the eye); otherwise the usual follow. While it
+## wakes and speaks, the frame sits on it: its face clear of the letterbox
+## and the crew on the crag clear of the dialogue bar, whatever the window's
+## shape (the space between them is centred 6 px above the screen's middle).
 func camera_focus(_level: Level) -> Variant:
 	var me := Lumberjack.local_player
+	if squall and squall.stage == OldSquall.Stage.WAKING:
+		var face_top := FLOOR - OldSquall.WAKE_H - float(SquallFace.ORIGIN.y)
+		return Vector2(ARENA_X + ARENA_W / 2.0, roundf((face_top + FLOOR + 4.0) / 2.0) + 6.0)
 	if squall == null or not squall.holds_camera(me):
 		return null
 	var lift := clampf((FLOOR - me.global_position.y) - 40.0, 0.0, 60.0) * 0.4

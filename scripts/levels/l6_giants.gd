@@ -42,6 +42,9 @@ func _init() -> void:
 	forest = false
 	ledge_style = "jungle"
 	backdrop = preload("res://shaders/backdrops/giants.gdshader")
+	# The morning sun comes down through the boughs in the world itself
+	# (GiantsLight), not painted over the screen.
+	rays = false
 	layout = LAYOUT
 
 
@@ -300,6 +303,14 @@ func build(level: Level) -> void:
 	level.register(stage, "stage")
 	level.add_child(stage)
 	level.add_child(GiantsMist.new(150.0))
+	var light := GiantsLight.new()
+	light.level = level
+	light.end_x = ARENA_X - 180.0
+	for child in level.get_children():
+		if child is GiantTrunk:
+			var t := child as GiantTrunk
+			light.trunks.append(Rect2(t.position.x, t.position.y - 1000.0, t.width, 1000.0))
+	level.add_child(light)
 	for child in level.get_children():
 		if child is LevelExit and chief:
 			chief.exit_node = child

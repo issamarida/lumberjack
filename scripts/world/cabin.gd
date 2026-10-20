@@ -1,31 +1,29 @@
 class_name Cabin
 extends Node2D
-## Home: a snug log cabin of dark oak in three-quarter view, the way they
-## build them up north. A turf roof green with grass and wildflowers (a
-## birch sapling has taken root up there), lamplit windows with flower
-## boxes, a covered porch with a bench where Moss the cat keeps watch, a
-## fieldstone chimney breathing smoke, and the woodpile and chopping block
-## of a lumberjack who is finally home.
+## Home: Barnaby's log cabin, side-on and flat like every house on the road
+## (see Cottage), in dark oak. A long wall of logs with notched ends at the
+## corners on a footing of fieldstone, a roof of weathered cedar shakes gone
+## mossy, a stone chimney standing on its own foundation at the far end, a
+## covered porch with a bench where Moss the cat keeps watch, a lantern by
+## the door, lamplit windows with flower boxes, the woodpile, and the
+## chopping block with the axe in it. Everything stands on the ground: the
+## painting's bottom row is the earth it sits on.
 ##
-## Painted once at load; origin is the middle of the porch floor (the
-## painting's bottom edge is the ground).
+## Painted once at load; origin is on the ground under its middle.
 
 signal entered(door_x: float)
 
-const W := 184
-const H := 128
-const FLOOR := H - 4               ## porch floor top, image space
-const DOOR_X := -33.0              ## door centre, relative to origin
+const W := 176
+const H := 112
+const DOOR_X := -26.0              ## door centre, relative to origin
 ## Where Moss sits (the bottom middle of her), on the porch bench.
-const CAT_SPOT := Vector2(-64, -12)
+const CAT_SPOT := Vector2(-49, -13)
 ## The top of the chimney, where the smoke leaves it.
-const SMOKE := Vector2(60, -120)
-const SLANT := 0.1                 ## how much the side wall rises per pixel of depth
+const SMOKE := Vector2(70, -108)
 const GLOWS := [
-	Vector2(-58, -20), Vector2(-8, -20),      # front windows
-	Vector2(32, -30),                         # side window
-	Vector2(-33, -78),                        # gable window
-	Vector2(-16, -28),                        # porch lantern
+	Vector2(-49, -22), Vector2(-1, -22),      # porch windows
+	Vector2(39, -35),                         # end window
+	Vector2(-13, -29),                        # porch lantern
 ]
 
 var _tex: Texture2D
@@ -128,9 +126,9 @@ func _draw() -> void:
 	draw_texture(_tex, Vector2(-W / 2.0, -H))
 	if _door_glow.visible:
 		# The door swung open: firelight in the doorway, the door edge-on.
-		draw_rect(Rect2(DOOR_X - 6, -27, 13, 23), Color("ffd76a"))
-		draw_rect(Rect2(DOOR_X - 4, -29, 9, 2), Color("ffd76a"))
-		draw_rect(Rect2(DOOR_X - 6, -27, 2, 23), Color("3d2618"))
+		draw_rect(Rect2(DOOR_X - 7, -31, 14, 25), Color("ffd76a"))
+		draw_rect(Rect2(DOOR_X - 7, -31, 14, 2), Color("fff2b0"))
+		draw_rect(Rect2(DOOR_X - 7, -31, 3, 25), Color("3d2618"))
 
 
 static func chimney_smoke() -> CPUParticles2D:
@@ -158,7 +156,7 @@ static func chimney_smoke() -> CPUParticles2D:
 # --- painting -------------------------------------------------------------------
 
 const INK := Color("21150f")
-## Dark oak: each log lit along its top, in shadow underneath, chinked dark.
+## Dark oak logs: lit along the top, in shadow underneath, chinked dark.
 const LOG_HI := Color("7a5238")
 const LOG := Color("5c3c29")
 const LOG_MID := Color("4c3121")
@@ -167,15 +165,12 @@ const END_C := Color("a0754d")
 const END_RING := Color("75512f")
 const PLANK := Color("4a3022")
 const PLANK_HI := Color("634130")
-## The turf roof.
-const TURF := Color("466a28")
-const TURF_HI := Color("5f8a33")
-const TURF_LIT := Color("7ea443")
-const TURF_DK := Color("2e4a1c")
-const BIRCH := Color("ece5d2")
-const BIRCH_DK := Color("4a423a")
-const FLOWERS := [Color("f2ecd8"), Color("f6c13d"), Color("b48ae0"), Color("e88aa0"), Color("ef7b2f")]
+## Weathered cedar shakes, with moss.
+const SHAKE := [Color("54433a"), Color("4a3a32"), Color("5e4c40")]
+const SHAKE_HI := Color("75614f")
+const SHAKE_DK := Color("2c221d")
 const MOSS := Color("6f8f2e")
+const MOSS_HI := Color("8fae3c")
 const MOSS_DK := Color("4f6d24")
 const STONE := [Color("7d7a74"), Color("6c6964"), Color("8f8a80"), Color("857a6c")]
 const STONE_HI := Color("aaa396")
@@ -188,25 +183,19 @@ const SHUTTER_HI := Color("56744a")
 const DOOR := Color("3d2618")
 const DOOR_HI := Color("57382a")
 const IRON := Color("1b1614")
+const FLOWERS := [Color("f2ecd8"), Color("f6c13d"), Color("b48ae0"), Color("e88aa0"), Color("ef7b2f")]
 
-## The front (gable) face spans x FRONT_L..CORNER; the side wall recedes from
-## CORNER to BACK, rising SLANT px per px.
-const FRONT_L := 18
-const CORNER := 100
-const BACK := 160
-const WALL_TOP := 74
-## The roof's front edge: the ridge, and the eaves either side.
-const APEX := Vector2(59, 30)
-const EAVE_L := Vector2(6, 70)
-const EAVE_R := Vector2(112, 70)
-## How the roof runs back from its front edge to the far gable.
-const DEPTH := Vector2(60, -6)
-const CHIMNEY_X := 144
-const CHIMNEY_W := 16
-
-
-static func _s(x: float) -> int:
-	return int((x - CORNER) * SLANT)
+## The ground row, the log wall, the roof and the chimney (image space).
+const GROUND := H - 1
+const WALL := Rect2i(20, 59, 128, 46)      # x 20..148, logs y 59..104
+const FOOTING := 105                         # fieldstone y 105..111
+const ROOF_TOP := 20
+const ROOF_EAVE := 62
+const ROOF_X := Vector2i(6, 156)
+const CHIMNEY_X := 150
+const CHIMNEY_TOP := 6
+const PORCH := Vector2i(18, 108)             # deck x
+const PORCH_ROOF := 70
 
 
 static func bake() -> ImageTexture:
@@ -217,385 +206,338 @@ static func paint() -> Image:
 	var img := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1977
-	_paint_side_wall(img, rng)
-	_paint_woodpile(img, rng)
 	_paint_roof(img, rng)
-	_paint_chimney(img, rng)
-	_paint_front(img, rng)
-	_paint_gable_edge(img, rng)
+	_paint_wall(img, rng)
+	_paint_footing(img, rng)
+	_paint_windows(img, rng)
+	_paint_door(img)
 	_paint_porch(img, rng)
-	_paint_yard(img, rng)
+	_paint_woodpile(img, rng)
+	_paint_chimney(img, rng)
+	_paint_block(img)
+	_outline(img)
+	_paint_ground(img, rng)
 	return img
 
 
-## A horizontal log course at row r (0 at the top of the log): lit top,
-## body, shadow, then the dark chinking.
-static func _log_c(r: int, rng: RandomNumberGenerator) -> Color:
-	match r:
-		0:
-			return LOG_HI
-		1:
-			return LOG if rng.randf() > 0.08 else LOG_HI
-		2:
-			return LOG_MID
-	return LOG_DK
+static func _put(img: Image, x: int, y: int, c: Color) -> void:
+	Branch.put(img, x, y, c)
 
 
-static func _window(img: Image, x: int, y: int, w: int, h: int) -> void:
-	# A deep frame, four warm panes, a candle-bright corner, a sill.
-	img.fill_rect(Rect2i(x - 1, y - 1, w + 2, h + 2), INK)
-	img.fill_rect(Rect2i(x, y, w, h), GLASS)
-	img.fill_rect(Rect2i(x, y + h - 3, w, 3), GLASS_DK)
-	img.fill_rect(Rect2i(x + 1, y + 1, 2, 2), GLASS_HI)
-	img.fill_rect(Rect2i(x + w / 2, y, 1, h), INK)
-	img.fill_rect(Rect2i(x, y + h / 2, w, 1), INK)
-	img.fill_rect(Rect2i(x - 2, y + h + 1, w + 4, 2), PLANK_HI)
-	img.fill_rect(Rect2i(x - 2, y + h + 2, w + 4, 1), LOG_DK)
+static func _rect(img: Image, x: int, y: int, w: int, h: int, c: Color) -> void:
+	VillagePaint.rect(img, x, y, w, h, c)
 
 
-static func _shutters(img: Image, x: int, y: int, w: int, h: int) -> void:
-	for sx: int in [x - 5, x + w + 1]:
-		img.fill_rect(Rect2i(sx, y - 1, 4, h + 2), SHUTTER)
-		img.fill_rect(Rect2i(sx, y - 1, 1, h + 2), SHUTTER_HI)
-		for k in range(y + 1, y + h, 3):
-			img.fill_rect(Rect2i(sx + 1, k, 3, 1), SHUTTER.darkened(0.3))
-
-
-static func _flower_box(img: Image, x: int, y: int, w: int, rng: RandomNumberGenerator) -> void:
-	img.fill_rect(Rect2i(x, y, w, 3), PLANK_HI)
-	img.fill_rect(Rect2i(x, y + 2, w, 1), LOG_DK)
-	for i in range(0, w, 2):
-		Branch.put(img, x + i, y - 1, MOSS if i % 4 == 0 else MOSS_DK)
-		if rng.randf() < 0.7:
-			Branch.put(img, x + i + (1 if i % 4 else 0), y - 2, FLOWERS[rng.randi() % FLOWERS.size()])
-	for i in range(1, w, 4):
-		Branch.put(img, x + i, y + 3, MOSS_DK)
-
-
-static func _paint_side_wall(img: Image, rng: RandomNumberGenerator) -> void:
-	# Log courses following the slant, on a low plinth of fieldstone.
-	for x in range(CORNER, BACK):
-		var s := _s(x)
-		for y in range(WALL_TOP - s, FLOOR - s - 4):
-			Branch.put(img, x, y, _log_c((y + s - WALL_TOP) % 4, rng))
-		for y in range(FLOOR - s - 4, H - s):
-			var c: Color = STONE[(x / 4 + y / 3) % 4]
-			if y % 3 == 0 or (x + (y / 3) * 2) % 5 == 0:
-				c = STONE_DK
-			Branch.put(img, x, y, c)
-	# Log ends where the back wall meets it.
-	for y in range(WALL_TOP - _s(BACK), FLOOR - _s(BACK) - 4, 4):
-		_log_end(img, BACK - 2, y)
-	# One window, shuttered, with a box of flowers.
-	var wx := 118
-	var top := 92 - _s(wx)
-	_window(img, wx, top, 13, 14)
-	_shutters(img, wx, top, 13, 14)
-	_flower_box(img, wx - 2, top + 17, 17, rng)
-	# Moss creeping up from the plinth.
-	for i in 40:
-		var mx := rng.randi_range(CORNER + 1, BACK - 2)
-		Branch.put(img, mx, FLOOR - _s(mx) - 4 - rng.randi_range(0, 5), MOSS if rng.randf() < 0.5 else MOSS_DK)
-
-
-static func _log_end(img: Image, x: int, y: int) -> void:
-	# A sawn log end: pale wood, a ring, the heart, a dark rim.
-	img.fill_rect(Rect2i(x, y, 5, 4), END_C)
-	Branch.put(img, x, y, LOG_DK)
-	Branch.put(img, x + 4, y, LOG_DK)
-	Branch.put(img, x, y + 3, LOG_DK)
-	Branch.put(img, x + 4, y + 3, LOG_DK)
-	Branch.put(img, x + 1, y + 1, END_RING)
-	Branch.put(img, x + 3, y + 2, END_RING)
-	Branch.put(img, x + 2, y + 1, LOG_DK)
-
-
-static func _paint_woodpile(img: Image, rng: RandomNumberGenerator) -> void:
-	# Split firewood stacked against the side wall under the eave.
-	for row in 6:
-		for i in 3:
-			var lx := 134 + i * 3 + (row % 2) * 2 - (1 if row > 3 else 0)
-			var ly := FLOOR - _s(lx) - 6 - row * 3
-			img.fill_rect(Rect2i(lx, ly, 3, 3), END_C if (i + row) % 3 else Color("b88a5c"))
-			Branch.put(img, lx + 1, ly + 1, END_RING)
-			Branch.put(img, lx + 2, ly + 2, LOG_DK)
-	img.fill_rect(Rect2i(132, FLOOR - _s(132) - 4, 14, 1), LOG_DK)
-
-
+## The roof from its long side: rows of cedar shakes from the ridge down to
+## the eaves (a touch wider at the eaves), lit along the ridge, dark under
+## the drip edge, with moss gathered in the shade.
 static func _paint_roof(img: Image, rng: RandomNumberGenerator) -> void:
-	# The turf: a living roof plane from the ridge down to the eave, in
-	# clumps of grass lit from the upper left, darker toward the eave,
-	# flecked with flowers.
-	var slope := EAVE_R - APEX
-	var clumps: Array = []
-	for i in 70:
-		clumps.append([Vector2(rng.randf(), rng.randf()), rng.randf_range(0.03, 0.08), rng.randf() < 0.5])
-	for ui in 170:
-		var u := ui / 169.0
-		for vi in 200:
-			var v := vi / 199.0
-			var p := (APEX + slope * u + DEPTH * v).round()
-			var c := TURF
-			for cl: Array in clumps:
-				var d := Vector2((u - (cl[0] as Vector2).x) * 1.6, v - (cl[0] as Vector2).y).length()
-				if d < float(cl[1]):
-					# Each clump lit on its upper side, shaded under.
-					var top := u < (cl[0] as Vector2).x
-					c = (TURF_HI if top else TURF) if cl[2] else (TURF if top else TURF_DK)
-					break
-			if u > 0.85 and rng.randf() < (u - 0.85) * 4.0:
-				c = TURF_DK
-			if u < 0.05 or (u < 0.12 and rng.randf() < 0.35):
-				c = TURF_LIT
-			Branch.put(img, int(p.x), int(p.y), c)
-	# Blades standing up off the turf, flowers.
-	for i in 120:
-		var p := (APEX + slope * rng.randf_range(0.05, 0.95) + DEPTH * rng.randf()).round()
-		Branch.put(img, int(p.x), int(p.y) - 1, TURF_HI if rng.randf() < 0.6 else TURF_LIT)
-	for i in 30:
-		var p := (APEX + slope * rng.randf_range(0.1, 0.9) + DEPTH * rng.randf_range(0.05, 0.95)).round()
-		Branch.put(img, int(p.x), int(p.y) - 1, FLOWERS[rng.randi() % FLOWERS.size()])
-	# A birch sapling that has taken root up there.
-	var sap := (APEX + slope * 0.24 + DEPTH * 0.72).round()
-	var sx := int(sap.x)
-	var sy := int(sap.y)
-	img.fill_rect(Rect2i(sx, sy - 12, 1, 12), BIRCH)
-	Branch.put(img, sx, sy - 5, BIRCH_DK)
-	Branch.put(img, sx, sy - 9, BIRCH_DK)
-	Branch.put(img, sx + 1, sy - 8, BIRCH)
-	Branch.put(img, sx + 2, sy - 9, BIRCH)
-	for k in 26:
-		var a := rng.randf() * TAU
-		var r := rng.randf() * 5.0
-		var lx := sx + int(cos(a) * r * 1.2)
-		var ly := sy - 14 + int(sin(a) * r * 0.9)
-		Branch.put(img, lx, ly, TURF_LIT if sin(a) < -0.2 else (TURF_HI if k % 3 else Color("c3cf5a")))
-	# The ridge, the back edge, and the eave log holding the turf on, with
-	# grass spilling over it.
-	for vi in 62:
-		var p := (APEX + DEPTH * (vi / 61.0)).round()
-		Branch.put(img, int(p.x), int(p.y) - 1, TURF_LIT)
-		Branch.put(img, int(p.x), int(p.y) - 2, INK)
-	for ui in 90:
-		var p := (APEX + DEPTH + slope * (ui / 89.0)).round()
-		Branch.put(img, int(p.x), int(p.y), INK)
-	for vi in 62:
-		var p := (EAVE_R + DEPTH * (vi / 61.0)).round()
-		img.fill_rect(Rect2i(int(p.x), int(p.y), 1, 3), LOG if vi % 5 else END_C)
-		Branch.put(img, int(p.x), int(p.y) + 3, INK)
-		if rng.randf() < 0.55:
-			for d in rng.randi_range(1, 4):
-				Branch.put(img, int(p.x), int(p.y) + d, TURF_DK if d > 1 else TURF)
+	var h := ROOF_EAVE - ROOF_TOP
+	# Course by course from the eaves up, each a row of split shakes of odd
+	# widths, each shake darker where the course above shades it and with a
+	# ragged butt end; the courses above overlap the ones below.
+	var y_row := ROOF_EAVE - 5
+	var course := 0
+	while y_row >= ROOF_TOP - 1:
+		var x := ROOF_X.x - (course % 2) * 2
+		while x < ROOF_X.y:
+			var w := rng.randi_range(3, 6)
+			var c: Color = SHAKE[rng.randi() % SHAKE.size()].lerp(Color("6a5442"), rng.randf() * 0.25)
+			var butt := rng.randi_range(0, 1)
+			for yy in range(y_row, y_row + 5 + butt):
+				var k := float(yy - ROOF_TOP) / h
+				var inset := int(roundf((1.0 - clampf(k, 0.0, 1.0)) * 5.0))
+				for xx in range(x, x + w):
+					if xx < ROOF_X.x + inset or xx >= ROOF_X.y - inset or yy < ROOF_TOP or yy >= ROOF_EAVE:
+						continue
+					var cc := c
+					if yy - y_row < 2:
+						cc = c.darkened(0.3)
+					elif xx == x:
+						cc = SHAKE_DK
+					elif yy == y_row + 2 and xx == x + 1:
+						cc = c.lightened(0.15)
+					_put(img, xx, yy, cc)
+			x += w
+		y_row -= 5
+		course += 1
+	# The light along the ridge, the shade under the drip edge.
+	for x in range(ROOF_X.x, ROOF_X.y):
+		for y in [ROOF_TOP, ROOF_TOP + 1]:
+			if img.get_pixel(x, y).a > 0.0:
+				_put(img, x, y, SHAKE_HI if y == ROOF_TOP else img.get_pixel(x, y).lightened(0.12))
+		if img.get_pixel(x, ROOF_EAVE - 1).a > 0.0:
+			_put(img, x, ROOF_EAVE - 1, SHAKE_DK)
+	# Moss: small soft cushions caught along the lower courses, in shade.
+	for i in 16:
+		var cx := rng.randi_range(ROOF_X.x + 8, ROOF_X.y - 10)
+		var cy := ROOF_EAVE - 5 * rng.randi_range(1, 4) + 1
+		var r := rng.randi_range(1, 3)
+		for dx in range(-r - 1, r + 2):
+			var tall := r - absi(dx) / 2
+			for dy in tall:
+				var c := MOSS_DK if dy == 0 else (MOSS if dy < tall - 1 else MOSS_HI)
+				_put(img, cx + dx, cy - dy, c)
+	# The ridge cap, and the bargeboards at both ends.
+	_rect(img, ROOF_X.x + 5, ROOF_TOP - 2, ROOF_X.y - ROOF_X.x - 10, 2, PLANK_HI)
+	_rect(img, ROOF_X.x + 5, ROOF_TOP - 2, ROOF_X.y - ROOF_X.x - 10, 1, LOG_HI)
+	for y in range(ROOF_TOP - 2, ROOF_EAVE + 1):
+		var inset := int(roundf((1.0 - float(y - ROOF_TOP) / h) * 5.0))
+		_put(img, ROOF_X.x + inset, y, PLANK_HI)
+		_put(img, ROOF_X.y - inset - 1, y, PLANK)
+	# The eave board along the bottom edge.
+	_rect(img, ROOF_X.x - 1, ROOF_EAVE, ROOF_X.y - ROOF_X.x + 2, 2, PLANK)
+	_rect(img, ROOF_X.x - 1, ROOF_EAVE, ROOF_X.y - ROOF_X.x + 2, 1, PLANK_HI)
 
 
-static func _paint_chimney(img: Image, rng: RandomNumberGenerator) -> void:
-	# Fieldstone: rounded stones of every size and a little colour, set in
-	# dark mortar, rising from the ground past the eave, broader at the foot.
-	var x0 := CHIMNEY_X
-	var top := 12
-	var foot := H - _s(x0 + CHIMNEY_W)
-	var y := foot
-	while y > top:
-		var hgt := rng.randi_range(3, 5)
-		var wide := _chimney_wide(y, foot)
-		var x := x0 - wide + rng.randi_range(-1, 1)
-		var right := x0 + CHIMNEY_W + wide
-		img.fill_rect(Rect2i(x0 - wide, y - hgt, CHIMNEY_W + wide * 2, hgt), STONE_DK)
-		while x < right:
-			var wid := mini(rng.randi_range(4, 8), right - x)
-			_stone(img, Rect2i(x, y - hgt, wid, hgt), rng)
-			x += wid
-		y -= hgt
-	# Its shadowed edges, the cap, the flue.
-	for yy in range(top, foot):
-		var wide := _chimney_wide(yy, foot)
-		Branch.put(img, x0 - wide - 1, yy, INK)
-		Branch.put(img, x0 + CHIMNEY_W + wide, yy, INK)
-	img.fill_rect(Rect2i(x0 - 2, top - 3, CHIMNEY_W + 4, 3), STONE_DK)
-	img.fill_rect(Rect2i(x0 - 2, top - 3, CHIMNEY_W + 4, 1), STONE_HI)
-	img.fill_rect(Rect2i(x0 + 3, top - 6, CHIMNEY_W - 6, 3), INK)
-	img.fill_rect(Rect2i(x0 + 4, top - 5, CHIMNEY_W - 8, 2), Color("5a3a2a"))
-	# Ivy climbing it.
-	var ix := x0 + 3
-	for yy in range(foot - 1, 50, -1):
-		ix = clampi(ix + rng.randi_range(-1, 1), x0 + 1, x0 + CHIMNEY_W - 2)
-		Branch.put(img, ix, yy, MOSS_DK)
-		if rng.randf() < 0.4:
-			Branch.leaf(img, ix + rng.randi_range(-2, 1), yy, MOSS if rng.randf() < 0.6 else MOSS_DK)
+## Horizontal logs of dark oak, chinked, with knots and checks, and the
+## notched ends of the corner logs stacked out past both ends.
+static func _paint_wall(img: Image, rng: RandomNumberGenerator) -> void:
+	for y in range(WALL.position.y, WALL.end.y):
+		var r := (y - WALL.position.y) % 5
+		for x in range(WALL.position.x, WALL.end.x):
+			var c := LOG_MID
+			match r:
+				0: c = LOG_HI
+				1: c = LOG if rng.randf() > 0.06 else LOG_HI
+				2: c = LOG
+				4: c = LOG_DK
+			_put(img, x, y, c)
+	for i in 40:
+		var kx := rng.randi_range(WALL.position.x + 2, WALL.end.x - 3)
+		var ky := WALL.position.y + rng.randi_range(0, WALL.size.y / 5 - 1) * 5 + 2
+		_put(img, kx, ky, LOG_DK)
+		if rng.randf() < 0.5:
+			_put(img, kx + 1, ky, LOG_MID)
+	# The eave's shadow on the top logs.
+	for x in range(WALL.position.x, WALL.end.x):
+		for y in range(WALL.position.y, WALL.position.y + 4):
+			if Sprites.bayer(x, y) < 0.6 - (y - WALL.position.y) * 0.15:
+				_put(img, x, y, LOG_DK)
+	for y in range(WALL.position.y, WALL.end.y, 5):
+		_log_end(img, WALL.position.x - 5, y)
+		_log_end(img, WALL.end.x, y)
 
 
-## The chimney's breadth beyond its stack at height y: the firebox at the
-## foot, stepping in at the shoulders.
-static func _chimney_wide(y: int, foot: int) -> int:
-	if y > foot - 34:
-		return 4
-	return 2 if y > foot - 40 else 0
+## A sawn log end: pale wood, a ring, the heart, a dark rim.
+static func _log_end(img: Image, x: int, y: int) -> void:
+	_rect(img, x, y, 5, 5, END_C)
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(4, 4)]:
+		_put(img, x + c.x, y + c.y, Color(0, 0, 0, 0))
+	_rect(img, x + 1, y + 4, 3, 1, LOG_DK)
+	_put(img, x + 1, y + 1, Color("c49a6c"))
+	_put(img, x + 3, y + 2, END_RING)
+	_put(img, x + 2, y + 2, LOG_DK)
 
 
-## One rounded stone in a mortar course: corners knocked off, lit at its
-## top left, shaded at its bottom right.
-static func _stone(img: Image, r: Rect2i, rng: RandomNumberGenerator) -> void:
-	var c: Color = STONE[rng.randi() % STONE.size()].lerp(Color("8a7a66") if rng.randf() < 0.3 else Color("6f7a86"), rng.randf_range(0.0, 0.25))
-	for yy in range(r.position.y, r.end.y - 1):
-		for xx in range(r.position.x, r.end.x - 1):
-			var corner := (xx == r.position.x or xx == r.end.x - 2) and (yy == r.position.y or yy == r.end.y - 2)
-			if corner and r.size.x > 3:
-				continue
-			var col := c
-			if yy == r.position.y or xx == r.position.x:
-				col = c.lightened(0.18)
-			elif yy == r.end.y - 2 or xx == r.end.x - 2:
-				col = c.darkened(0.18)
-			Branch.put(img, xx, yy, col)
-	if rng.randf() < 0.2:
-		Branch.put(img, r.position.x + 1, r.end.y - 2, MOSS)
-
-
-static func _paint_front(img: Image, rng: RandomNumberGenerator) -> void:
-	# Log courses across the gable end.
-	for y in range(WALL_TOP, FLOOR):
-		for x in range(FRONT_L, CORNER):
-			Branch.put(img, x, y, _log_c((y - WALL_TOP) % 4, rng))
-	# Knots and checks in the oak.
-	for i in 30:
-		var kx := rng.randi_range(FRONT_L + 2, CORNER - 3)
-		var ky := WALL_TOP + rng.randi_range(0, (FLOOR - WALL_TOP) / 4 - 1) * 4 + 1
-		Branch.put(img, kx, ky, LOG_DK)
-		if rng.randf() < 0.4:
-			Branch.put(img, kx + 1, ky, LOG_MID)
-	# Saddle-notched corners: the log ends stacked out past each side.
-	for y in range(WALL_TOP, FLOOR, 4):
-		_log_end(img, FRONT_L - 4, y)
-		_log_end(img, CORNER - 1, y)
-	# The gable: upright planks under the roof, a round window with a cross.
-	for y in range(int(APEX.y) + 4, WALL_TOP):
-		var half := int((y - APEX.y) * (APEX.x - EAVE_L.x) / (EAVE_L.y - APEX.y)) - 4
-		for x in range(int(APEX.x) - half, int(APEX.x) + half + 1):
-			var c := PLANK if (x - int(APEX.x)) % 5 != 0 else LOG_DK
-			if (x - int(APEX.x)) % 5 == 1:
-				c = PLANK_HI
-			Branch.put(img, x, y, c)
-	img.fill_rect(Rect2i(int(APEX.x) - 30, WALL_TOP - 2, 61, 2), LOG_DK)
-	var gw := Vector2(APEX.x, 50)
-	for yy in range(-6, 7):
-		for xx in range(-6, 7):
-			var d := Vector2(xx, yy).length()
-			if d < 6.5:
-				var c := INK if d > 5.0 else (GLASS_HI if xx + yy < -3 else GLASS)
-				Branch.put(img, int(gw.x) + xx, int(gw.y) + yy, c)
-	img.fill_rect(Rect2i(int(gw.x), int(gw.y) - 5, 1, 11), INK)
-	img.fill_rect(Rect2i(int(gw.x) - 5, int(gw.y), 11, 1), INK)
-
-
-## The front edge of the roof: a broad bargeboard, the birch bark under the
-## turf, and the turf itself hanging over in tufts.
-static func _paint_gable_edge(img: Image, rng: RandomNumberGenerator) -> void:
-	for t in 120:
-		var k := t / 119.0
-		for side: Vector2 in [EAVE_L, EAVE_R]:
-			var p := APEX.lerp(side, k).round()
-			var x := int(p.x)
-			var y := int(p.y)
-			Branch.put(img, x, y - 4, TURF_HI)
-			Branch.put(img, x, y - 3, TURF)
-			Branch.put(img, x, y - 2, TURF_DK)
-			Branch.put(img, x, y - 1, BIRCH if t % 7 else BIRCH_DK)
-			img.fill_rect(Rect2i(x - 1, y, 3, 3), PLANK_HI)
-			Branch.put(img, x, y + 3, LOG_DK)
-			if rng.randf() < 0.2:
-				Branch.put(img, x, y - 5, TURF_LIT)
-	# Grass spilling off the eaves at both ends, the crossed boards at the peak.
-	for side: Vector2 in [EAVE_L, EAVE_R]:
-		for k in 7:
-			var hx := int(side.x) + (k - 3)
-			for d in rng.randi_range(1, 5):
-				Branch.put(img, hx, int(side.y) - 1 + d, TURF if d < 3 else TURF_DK)
-	for k in 6:
-		Branch.put(img, int(APEX.x) - 3 + k, int(APEX.y) - 6 + k, PLANK_HI)
-		Branch.put(img, int(APEX.x) + 3 - k, int(APEX.y) - 6 + k, PLANK_HI)
-
-
-static func _paint_porch(img: Image, rng: RandomNumberGenerator) -> void:
-	# Two windows either side of the door, shuttered, with flower boxes.
-	for wx: int in [27, 77]:
-		_window(img, wx, 101, 14, 13)
-		_shutters(img, wx, 101, 14, 13)
-		_flower_box(img, wx - 2, 117, 18, rng)
-	# The door: heavy oak planks under a rounded head, iron strap hinges, a
-	# latch, and firelight under it.
-	var dx := int(APEX.x) - 7
-	img.fill_rect(Rect2i(dx - 1, 99, 16, FLOOR - 99), INK)
-	img.fill_rect(Rect2i(dx, 101, 14, FLOOR - 101), DOOR)
-	img.fill_rect(Rect2i(dx + 2, 100, 10, 1), DOOR)
-	for x in range(dx + 1, dx + 14, 4):
-		img.fill_rect(Rect2i(x, 101, 1, FLOOR - 101), DOOR_HI)
-	for hy: int in [104, 116]:
-		img.fill_rect(Rect2i(dx, hy, 10, 2), IRON)
-		Branch.put(img, dx + 9, hy + 2, IRON)
-	img.fill_rect(Rect2i(dx + 11, 111, 2, 3), IRON)
-	Branch.put(img, dx + 12, 111, Color("8a8f9a"))
-	img.fill_rect(Rect2i(dx + 1, FLOOR - 1, 12, 1), GLASS_DK)
-	# The porch roof: a lean-to of turf on a beam, across the front.
-	for x in range(6, 110):
-		Branch.put(img, x, 88, TURF_HI if (x * 7) % 5 else TURF_LIT)
-		Branch.put(img, x, 89, TURF)
-		Branch.put(img, x, 90, TURF_DK if x % 3 else TURF)
-		Branch.put(img, x, 91, BIRCH if x % 9 else BIRCH_DK)
-		img.fill_rect(Rect2i(x, 92, 1, 3), PLANK_HI if x % 11 else LOG_MID)
-		Branch.put(img, x, 95, INK)
+## A low footing of fieldstone the logs sit on, standing on the ground.
+static func _paint_footing(img: Image, rng: RandomNumberGenerator) -> void:
+	_rect(img, WALL.position.x - 4, FOOTING, WALL.size.x + 8, GROUND - FOOTING + 1, STONE_DK)
+	var x := WALL.position.x - 4
+	while x < WALL.end.x + 4:
+		var w := rng.randi_range(5, 9)
+		var c: Color = STONE[rng.randi() % STONE.size()]
+		var w2 := mini(w - 1, WALL.end.x + 4 - x)
+		_rect(img, x, FOOTING + 1, w2, GROUND - FOOTING, c)
+		_rect(img, x, FOOTING + 1, w2, 1, c.lightened(0.15))
 		if rng.randf() < 0.3:
-			for d in rng.randi_range(1, 3):
-				Branch.put(img, x, 91 + d, TURF_DK)
-		if rng.randf() < 0.12:
-			Branch.put(img, x, 87, FLOWERS[rng.randi() % FLOWERS.size()])
-	# Rough log posts at its corners, the plank floor, two steps.
-	for post: int in [8, 106]:
-		img.fill_rect(Rect2i(post, 96, 4, FLOOR - 96), LOG)
-		img.fill_rect(Rect2i(post, 96, 1, FLOOR - 96), LOG_HI)
-		img.fill_rect(Rect2i(post + 3, 96, 1, FLOOR - 96), LOG_DK)
-	img.fill_rect(Rect2i(4, FLOOR, CORNER + 10, 4), PLANK_HI)
-	img.fill_rect(Rect2i(4, FLOOR + 3, CORNER + 10, 1), LOG_DK)
-	for x in range(6, CORNER + 14, 7):
-		img.fill_rect(Rect2i(x, FLOOR, 1, 3), LOG_DK)
-	img.fill_rect(Rect2i(0, FLOOR + 1, 5, 1), PLANK_HI)
-	img.fill_rect(Rect2i(0, FLOOR + 2, 4, 2), PLANK)
-	# A lantern on the beam right of the door.
-	var lx := int(APEX.x) + 15
-	img.fill_rect(Rect2i(lx + 1, 95, 1, 2), IRON)
-	img.fill_rect(Rect2i(lx - 1, 97, 5, 6), IRON)
-	img.fill_rect(Rect2i(lx, 98, 3, 4), GLASS)
-	Branch.put(img, lx + 1, 98, GLASS_HI)
-	img.fill_rect(Rect2i(lx - 1, 103, 5, 1), IRON)
-	# The bench Moss sits on, left of the door.
-	img.fill_rect(Rect2i(16, 116, 18, 2), PLANK_HI)
-	img.fill_rect(Rect2i(16, 117, 18, 1), LOG_DK)
-	for bx: int in [17, 31]:
-		img.fill_rect(Rect2i(bx, 118, 2, FLOOR - 118), LOG_MID)
-	# A wreath of dried flowers on the door.
+			_put(img, x + 1, GROUND - 1, MOSS)
+		x += w
+
+
+static func _window(img: Image, rng: RandomNumberGenerator, x: int, y: int, w: int, h: int, box: bool) -> void:
+	_rect(img, x - 2, y - 2, w + 4, h + 4, PLANK)
+	_rect(img, x - 1, y - 1, w + 2, h + 2, INK)
+	_rect(img, x, y, w, h, GLASS)
+	_rect(img, x, y + h - 3, w, 3, GLASS_DK)
+	_rect(img, x + 1, y + 1, 2, 2, GLASS_HI)
+	_rect(img, x + w / 2, y, 1, h, INK)
+	_rect(img, x, y + h / 2, w, 1, INK)
+	for sx: int in [x - 6, x + w + 2]:
+		_rect(img, sx, y - 1, 4, h + 2, SHUTTER)
+		_rect(img, sx, y - 1, 1, h + 2, SHUTTER_HI)
+		for k in range(y + 1, y + h, 3):
+			_rect(img, sx + 1, k, 3, 1, SHUTTER.darkened(0.3))
+	if box:
+		var by := y + h + 2
+		_rect(img, x - 2, by, w + 4, 3, PLANK_HI)
+		_rect(img, x - 2, by + 2, w + 4, 1, LOG_DK)
+		for i in range(0, w + 4, 2):
+			_put(img, x - 2 + i, by - 1, MOSS if i % 4 == 0 else MOSS_DK)
+			if rng.randf() < 0.7:
+				_put(img, x - 2 + i + (1 if i % 4 else 0), by - 2, FLOWERS[rng.randi() % FLOWERS.size()])
+
+
+static func _paint_windows(img: Image, rng: RandomNumberGenerator) -> void:
+	_window(img, rng, 32, 84, 14, 12, false)
+	_window(img, rng, 80, 84, 14, 12, true)
+	_window(img, rng, 120, 70, 14, 12, true)
+
+
+## Heavy oak planks under a rounded head, iron strap hinges, a latch, a
+## wreath, and firelight under it.
+static func _paint_door(img: Image) -> void:
+	var dx := 55
+	var top := 81
+	_rect(img, dx - 2, top - 2, 18, GROUND - top - 3, PLANK)
+	_rect(img, dx - 1, top - 1, 16, GROUND - top - 4, INK)
+	_rect(img, dx, top + 1, 14, GROUND - top - 7, DOOR)
+	_rect(img, dx + 2, top, 10, 1, DOOR)
+	for x in range(dx + 1, dx + 14, 4):
+		_rect(img, x, top + 1, 1, GROUND - top - 7, DOOR_HI)
+	for hy: int in [top + 4, top + 16]:
+		_rect(img, dx, hy, 10, 2, IRON)
+		_put(img, dx + 9, hy + 2, IRON)
+	_rect(img, dx + 11, top + 11, 2, 3, IRON)
+	_put(img, dx + 12, top + 11, Color("8a8f9a"))
+	_rect(img, dx + 1, GROUND - 7, 12, 1, GLASS_DK)
 	for a in 12:
 		var ang := a * TAU / 12.0
-		var p := Vector2(dx + 7, 108) + Vector2(cos(ang), sin(ang)) * 3.0
-		Branch.put(img, int(p.x), int(p.y), MOSS if a % 3 else FLOWERS[a % FLOWERS.size()])
+		var p := Vector2(dx + 7, top + 8) + Vector2(cos(ang), sin(ang)) * 3.0
+		_put(img, int(p.x), int(p.y), MOSS if a % 3 else FLOWERS[a % FLOWERS.size()])
 
 
-static func _paint_yard(img: Image, rng: RandomNumberGenerator) -> void:
-	# The chopping block with the axe in it, by the corner.
-	var cx := 112
-	img.fill_rect(Rect2i(cx, H - 8, 10, 8), LOG)
-	img.fill_rect(Rect2i(cx, H - 8, 10, 2), END_C)
-	img.fill_rect(Rect2i(cx, H - 8, 1, 8), LOG_HI)
-	img.fill_rect(Rect2i(cx + 9, H - 6, 1, 6), LOG_DK)
-	Branch.put(img, cx + 3, H - 7, END_RING)
-	Branch.put(img, cx + 6, H - 7, END_RING)
-	# The axe: head bitten into the block, handle angled up.
-	img.fill_rect(Rect2i(cx + 3, H - 11, 5, 3), Color("8b8fa3"))
-	img.fill_rect(Rect2i(cx + 3, H - 11, 5, 1), Color("e3e4ea"))
-	for k in 9:
-		Branch.put(img, cx + 7 + k, H - 11 - k / 2 - (k + 1) / 2, Color("b07a42") if k < 8 else Color("6b4424"))
-	# Ferns and a few flowers along the foot of the walls.
-	for i in 26:
-		var fx := rng.randi_range(CORNER + 2, BACK + 18)
-		Branch.leaf(img, fx, H - 2 - _s(fx) - rng.randi_range(0, 3), MOSS if rng.randf() < 0.6 else MOSS_DK)
-	for i in 8:
-		var fx := rng.randi_range(CORNER + 4, BACK)
-		Branch.put(img, fx, H - 3 - _s(fx) - rng.randi_range(0, 3), FLOWERS[rng.randi() % FLOWERS.size()])
+## The covered porch: a plank deck on the ground, log posts, a shake roof on
+## a beam, a bench for Moss, a lantern by the door, steps down to the yard.
+static func _paint_porch(img: Image, rng: RandomNumberGenerator) -> void:
+	# The deck, resting on the ground (its own stones under it).
+	_rect(img, PORCH.x, GROUND - 5, PORCH.y - PORCH.x, 4, PLANK_HI)
+	_rect(img, PORCH.x, GROUND - 5, PORCH.y - PORCH.x, 1, Color("8a6446"))
+	for x in range(PORCH.x + 2, PORCH.y, 6):
+		_rect(img, x, GROUND - 4, 1, 3, PLANK)
+	_rect(img, PORCH.x, GROUND - 1, PORCH.y - PORCH.x, 1, STONE_DK)
+	# Two steps down at the open end.
+	_rect(img, PORCH.x - 6, GROUND - 3, 6, 3, PLANK_HI)
+	_rect(img, PORCH.x - 6, GROUND - 3, 6, 1, Color("8a6446"))
+	_rect(img, PORCH.x - 3, GROUND - 5, 3, 2, PLANK_HI)
+	# Posts from the deck up to the beam.
+	for px: int in [PORCH.x + 1, PORCH.y - 5]:
+		_rect(img, px, PORCH_ROOF + 6, 4, GROUND - 5 - PORCH_ROOF - 6, LOG)
+		_rect(img, px, PORCH_ROOF + 6, 1, GROUND - 5 - PORCH_ROOF - 6, LOG_HI)
+		_rect(img, px + 3, PORCH_ROOF + 6, 1, GROUND - 5 - PORCH_ROOF - 6, LOG_DK)
+	# Its roof: shakes on a beam, a little mossy.
+	for y in range(PORCH_ROOF, PORCH_ROOF + 4):
+		for x in range(PORCH.x - 3, PORCH.y + 3):
+			var c: Color = SHAKE[(x / 4 + y) % SHAKE.size()]
+			if y == PORCH_ROOF:
+				c = SHAKE_HI
+			elif (x + y * 2) % 5 == 0:
+				c = SHAKE_DK
+			_put(img, x, y, c)
+	for i in 10:
+		var mx := rng.randi_range(PORCH.x, PORCH.y - 2)
+		_rect(img, mx, PORCH_ROOF, rng.randi_range(2, 4), 1, MOSS_HI)
+	_rect(img, PORCH.x - 3, PORCH_ROOF + 4, PORCH.y - PORCH.x + 6, 2, PLANK)
+	_rect(img, PORCH.x - 3, PORCH_ROOF + 4, PORCH.y - PORCH.x + 6, 1, PLANK_HI)
+	# The bench under the first window, for Moss.
+	_rect(img, 29, 99, 20, 2, PLANK_HI)
+	_rect(img, 29, 100, 20, 1, LOG_DK)
+	for bx: int in [30, 46]:
+		_rect(img, bx, 101, 2, GROUND - 5 - 101, LOG_MID)
+	# The lantern on the beam by the door.
+	var lx := 73
+	_rect(img, lx + 1, PORCH_ROOF + 6, 1, 3, IRON)
+	_rect(img, lx - 1, PORCH_ROOF + 9, 5, 7, IRON)
+	_rect(img, lx, PORCH_ROOF + 10, 3, 5, GLASS)
+	_put(img, lx + 1, PORCH_ROOF + 10, GLASS_HI)
+	# A pumpkin by the door, and a pair of boots.
+	_rect(img, 72, GROUND - 10, 7, 5, Color("ef7b2f"))
+	_rect(img, 73, GROUND - 11, 5, 1, Color("ef7b2f"))
+	_rect(img, 75, GROUND - 10, 1, 5, Color("c8432f"))
+	_rect(img, 75, GROUND - 13, 1, 2, MOSS_DK)
+	_rect(img, 96, GROUND - 11, 3, 6, Color("3a2416"))
+	_rect(img, 100, GROUND - 11, 3, 6, Color("3a2416"))
+	_rect(img, 96, GROUND - 7, 4, 2, Color("3a2416"))
+	_rect(img, 100, GROUND - 7, 4, 2, Color("3a2416"))
+
+
+## Split firewood stacked against the wall between the porch and the chimney.
+static func _paint_woodpile(img: Image, rng: RandomNumberGenerator) -> void:
+	for row in 5:
+		for i in 9:
+			var lx := 113 + i * 4 + (row % 2) * 2
+			if lx + 4 > CHIMNEY_X - 2:
+				continue
+			var ly := GROUND - 4 - row * 4
+			_rect(img, lx, ly, 4, 4, END_C if (i + row) % 3 else Color("b88a5c"))
+			_put(img, lx, ly, Color(0, 0, 0, 0))
+			_put(img, lx + 1, ly + 1, END_RING)
+			_put(img, lx + 2, ly + 2, LOG_DK)
+			_rect(img, lx, ly + 3, 4, 1, LOG_DK)
+	_rect(img, 112, GROUND, CHIMNEY_X - 113, 1, LOG_DK)
+
+
+## Fieldstone from its own footing on the ground up past the roof: broad at
+## the hearth, stepping in at the shoulders, a cap and a flue.
+static func _paint_chimney(img: Image, rng: RandomNumberGenerator) -> void:
+	var y := GROUND
+	while y > CHIMNEY_TOP:
+		var hgt := rng.randi_range(3, 5)
+		var wide := 18 if y > 66 else (15 if y > 60 else 12)
+		var x0 := CHIMNEY_X + (18 - wide) / 2
+		_rect(img, x0, y - hgt + 1, wide, hgt, STONE_DK)
+		var x := x0 + rng.randi_range(-1, 0)
+		while x < x0 + wide:
+			var w := mini(rng.randi_range(4, 7), x0 + wide - x)
+			var c: Color = STONE[rng.randi() % STONE.size()]
+			_rect(img, maxi(x, x0), y - hgt + 2, w - 1, hgt - 1, c)
+			_rect(img, maxi(x, x0), y - hgt + 2, w - 1, 1, c.lightened(0.15))
+			if rng.randf() < 0.15:
+				_put(img, maxi(x, x0) + 1, y, MOSS)
+			x += w
+		y -= hgt
+	var cx := CHIMNEY_X + 3
+	_rect(img, cx - 1, CHIMNEY_TOP - 2, 14, 3, STONE_DK)
+	_rect(img, cx - 1, CHIMNEY_TOP - 2, 14, 1, STONE_HI)
+	_rect(img, cx + 2, CHIMNEY_TOP - 5, 8, 3, Color("5a3a2a"))
+	_rect(img, cx + 2, CHIMNEY_TOP - 5, 8, 1, Color("7a4e38"))
+	# Ivy up the shaded side.
+	var ix := CHIMNEY_X + 14
+	for yy in range(GROUND - 1, 40, -1):
+		ix = clampi(ix + rng.randi_range(-1, 1), CHIMNEY_X + 10, CHIMNEY_X + 16)
+		if yy < 66 and ix > CHIMNEY_X + 13:
+			ix = CHIMNEY_X + 13
+		_put(img, ix, yy, MOSS_DK)
+		if rng.randf() < 0.4:
+			Branch.leaf(img, ix + rng.randi_range(-2, 0), yy, MOSS if rng.randf() < 0.6 else MOSS_DK)
+
+
+## The chopping block by the steps, the axe bitten into it.
+static func _paint_block(img: Image) -> void:
+	var bx := 2
+	_rect(img, bx, GROUND - 7, 9, 8, LOG)
+	_rect(img, bx, GROUND - 7, 9, 2, END_C)
+	_rect(img, bx, GROUND - 7, 1, 8, LOG_HI)
+	_rect(img, bx + 8, GROUND - 5, 1, 6, LOG_DK)
+	_put(img, bx + 3, GROUND - 6, END_RING)
+	_rect(img, bx + 2, GROUND - 10, 5, 3, Color("8b8fa3"))
+	_rect(img, bx + 2, GROUND - 10, 5, 1, Color("e3e4ea"))
+	for k in 8:
+		_put(img, bx + 6 + k, GROUND - 10 - k, Color("b07a42") if k < 7 else Color("6b4424"))
+
+
+## One pixel of ink round the whole silhouette (not along the ground), as
+## every house on the road has.
+static func _outline(img: Image) -> void:
+	var src := img.duplicate() as Image
+	for y in GROUND:
+		for x in W:
+			if src.get_pixel(x, y).a > 0.0:
+				continue
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := Vector2i(x, y) + o
+				if q.x >= 0 and q.y >= 0 and q.x < W and q.y < H and src.get_pixel(q.x, q.y).a > 0.0:
+					img.set_pixel(x, y, INK)
+					break
+
+
+## Grass and ferns growing up round its foot, so it sits in the ground.
+static func _paint_ground(img: Image, rng: RandomNumberGenerator) -> void:
+	for x in W:
+		if rng.randf() < 0.55:
+			var hgt := rng.randi_range(1, 3)
+			for k in hgt:
+				_put(img, x, GROUND - k, MOSS_HI if k == hgt - 1 else MOSS)
+	for i in 10:
+		var fx := rng.randi_range(0, W - 3)
+		Branch.leaf(img, fx, GROUND - 2 - rng.randi_range(0, 2), MOSS if rng.randf() < 0.5 else MOSS_DK)

@@ -89,6 +89,10 @@ const VOICES := {
 
 ## Seconds the text waits after a mark, before the next letter.
 const PAUSES := {",": 0.16, ":": 0.18, ".": 0.3, "!": 0.3, "?": 0.32, "-": 0.05}
+## Text types out this much faster than each voice's own speaking rate
+## (letters and pauses alike), so nobody waits on the typewriter; the
+## narrator, when he reads a line, reads it at his own pace all the same.
+const TYPE_SPEED := 1.8
 
 ## Most syllables a voice set keeps before starting afresh (a few MB).
 const KEEP := 1500
@@ -514,10 +518,11 @@ static func _onset_kind(part: String) -> String:
 	return "soft"
 
 
-## One line being typed out in one voice. If the narrator reads it (a
-## recorded clip of this very line, see Narrator), his reading starts with
-## the first letter, the text types out at his pace, and the chiptune
-## syllables stay quiet (the beats still tick, for mouths and carets).
+## One line being typed out in one voice (TYPE_SPEED times its speaking
+## rate). If the narrator reads it (a recorded clip of this very line, see
+## Narrator), his reading starts with the first letter and goes on at his
+## own pace however soon the text is all there, and the chiptune syllables
+## stay quiet (the beats still tick, for mouths and carets).
 class Line:
 	extends RefCounted
 
@@ -548,7 +553,7 @@ class Line:
 		for syl: Dictionary in ChipVoice.syllables(text, float(voice["range"])):
 			events[int(syl["at"])] = syl
 		ChipVoice.prepare(who, events.values())
-		var per := 1.0 / maxf(float(voice["cps"]), 1.0)
+		var per := 1.0 / maxf(float(voice["cps"]) * ChipVoice.TYPE_SPEED, 1.0)
 		# Slow talkers linger a little longer on their pauses.
 		var linger := sqrt(36.0 / maxf(float(voice["cps"]), 1.0))
 		var at := 0.0
@@ -566,16 +571,9 @@ class Line:
 					wait = 0.05
 				elif ch == "-" and nxt != " ":
 					wait = 0.0
-				at += wait * linger
+				at += wait * linger / ChipVoice.TYPE_SPEED
 		_beat_len = float(voice["len"])
-		if Narrator.reads(text):
-			narrated = true
-			# The letters keep up with his voice: all shown just before he
-			# finishes the line.
-			var spoken := maxf(Narrator.length_of(text) - 0.35, 0.3)
-			var k := spoken / maxf(length(), 0.01)
-			for i in times.size():
-				times[i] *= k
+		narrated = Narrator.reads(text)
 
 	## Moves the line on by `delta` seconds; returns how many letters show.
 	## Plays the newest syllable that came into view (only ever one).
@@ -612,8 +610,12 @@ class Line:
 		if _reading:
 			Narrator.stop(text)
 
-	## Shows the whole line at once, without a sound.
+	## Shows the whole line at once, without a sound (his reading, if he is
+	## reading it, goes on).
 	func skip() -> int:
+		if narrated and voiced and not _reading:
+			_reading = true
+			Narrator.read(text)
 		_shown = text.length()
 		_t = length()
 		return _shown
