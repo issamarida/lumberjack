@@ -58,6 +58,9 @@ var grade_mix := 0.0
 var ledge_style := "jungle"
 ## Background forest of trunks and crowns, plus vines (the jungle look).
 var forest := true
+## Stretches (Vector2(x0, x1)) kept clear of that forest and its vines, for
+## woods of the level's own.
+var forest_clear: Array = []
 ## Ambient particles that follow the camera: "leaves", "none", or a level's
 ## own via make_ambient().
 var ambient := "leaves"

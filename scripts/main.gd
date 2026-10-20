@@ -363,6 +363,10 @@ func _show_card(n: int) -> void:
 
 func _play_story(story: String) -> void:
 	state = State.CUTSCENE
+	# (Never two films at once: an old one left behind would keep its last,
+	# black frame over everything.)
+	if _story:
+		_story.queue_free()
 	_story = Cutscene.new(story)
 	add_child(_story)
 	_story.finished.connect(func() -> void:
@@ -396,7 +400,7 @@ func _build_level(n: int) -> void:
 	level.home_reached.connect(func(x: float) -> void: Net.broadcast("home", [_serial, x]))
 	level.crew_moved.connect(_on_crew_moved)
 	if def.foreground in ["jungle", "ferns"]:
-		_foreground = Foreground.new(level.width, def.foreground == "jungle")
+		_foreground = Foreground.new(level.width, def.foreground == "jungle", def.forest_clear)
 		add_child(_foreground)
 	_backdrop.shader = def.backdrop
 	_reset_backdrop_params()

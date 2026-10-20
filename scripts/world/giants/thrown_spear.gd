@@ -19,10 +19,18 @@ extends StaticBody2D
 ##           bitten into a trunk for `stick` seconds, and while the rope hauls
 ##           it back. Riders move with it exactly (carry()), and a jump off it
 ##           is always a full jump (they keep its sideways speed, never its
-##           rise or fall).
+##           rise or fall). Hauled back as far as `home`, it lets its riders
+##           down there and, if the hand is further off, is reeled the rest
+##           of the way in, out of sight, before it is gone.
+##
+## A spear never pops out of thin air: it leaves the hand off screen (see
+## "enter") or behind something solid. A giant's war spear is drawn behind
+## the scenery until it is clear of the hand, so one thrown from behind a
+## stump or a bank comes out of it; after that it flies in front of
+## everything.
 ##
 ## Its flight is a pure function of the shared Level.clock and the spec,
-## worked out from the moment it leaves the hand (t0), so it is in the same
+## worked out from the moment it passes `from` (t0), so it is in the same
 ## place on every machine in a room. Each machine judges only its own
 ## lumberjack, and a strike is judged before a hit in the same frame (war
 ## spears run after the crew). The one thing that is not on the clock is a
@@ -51,15 +59,26 @@ extends StaticBody2D
 ##           0 flies on). A riding spear is then hauled back; a war spear
 ##           that bit in flatter than FOOTHOLD_TILT (40 degrees) is a
 ##           foothold meanwhile, then drops.
+##   enter   where it really leaves the hand, if not at `from`: a run-up so
+##           it starts out of sight. A Vector2 (it flies straight from there
+##           to `from`), or px back along its first heading. It keeps its
+##           speed, and the flight from `from` on is unchanged: t0 is still
+##           the moment it passes `from` (GiantThrower throws it that much
+##           earlier).
 ##   back    ride: px/s while hauled back (default 110)
-##   home    ride: world x where the thrower catches it (default `from`)
-##   rope    true: trail a rope back to `from` (default: giant riding spears)
-##   t0      Level.clock when it leaves the hand
-##   lead    seconds of wind-up before t0 (the warning; default 1.0)
+##   home    ride: world x where it lets its riders down (default `from`);
+##           then it is reeled in, behind the scenery, to `reel`
+##   reel    ride: a Vector2 it is reeled in to past `home` (default: the
+##           hand, the start of the run-up; nowhere if that is not further)
+##   rope    true: trail a rope back to the hand (default: giant riding spears)
+##   t0      Level.clock when it passes `from`
+##   lead    seconds of wind-up before it leaves the hand (the warning;
+##           default 1.0)
 ##   shadow  true: a hazy giant winds up at the screen edge (ThrowSigns)
 ##   signs   false: no edge arrow either (default true)
 ## Timing to remember: a spear is in the air for |to - from| / speed seconds
-## (or `time`); time_at_x() and tip_at() answer where and when for any clock.
+## (or `time`), plus run_up() before t0; time_at_x() and tip_at() answer
+## where and when for any clock.
 ##
 ## Spawn one on every machine with ThrownSpear.spawn(level, spec, id) (a host
 ## broadcast carrying the spec with its t0), or through a GiantThrower. Add
@@ -79,7 +98,7 @@ extends StaticBody2D
 signal struck(spear: ThrownSpear, peer: int)
 signal thudded(spear: ThrownSpear)
 
-enum State { WAITING, FLYING, STUCK, PULLED, DROPPING, DEFLECTED, DONE }
+enum State { WAITING, FLYING, STUCK, PULLED, DROPPING, DEFLECTED, REELED, DONE }
 
 ## Per kind: overall length, steel head, the front part a strike must meet,
 ## half the shaft's thickness, and the spec defaults.
@@ -103,6 +122,8 @@ const TUMBLE := 1.2
 ## Struck away by someone else: a strike on this screen within this many
 ## seconds still counts (the other strike only just reached it).
 const STRIKE_GRACE := 0.3
+## px/s a riding spear is reeled in at once its riders are down.
+const REEL := 280.0
 
 const INK := Color("2b1a17")
 const ICE_INK := Color("1d3557")
@@ -112,6 +133,10 @@ var kind := "war"
 var style := "giant"
 var from_pt := Vector2.ZERO
 var to_pt := Vector2(400, 0)
+## Where it really leaves the hand (from_pt unless it has a run-up).
+var launch_pt := Vector2.ZERO
+## Where a riding spear is reeled in to once its riders are down.
+var reel_pt := Vector2.ZERO
 var arc := 16.0
 ## Seconds from `from` to `to`.
 var flight := 1.0
@@ -132,6 +157,8 @@ var perfect := false
 var _len := 38.0
 var _head := 11.0
 var _half := 1.5
+## The path parameter at the hand: 0, or below 0 with a run-up.
+var _u0 := 0.0
 var _u_stick := 1.0
 var _stuck_tip := Vector2.ZERO
 var _stuck_angle := 0.0
@@ -207,12 +234,25 @@ func _init(spec := {}) -> void:
 	lead = float(spec.get("lead", 1.0))
 	shadow = bool(spec.get("shadow", true))
 	signs = bool(spec.get("signs", true))
+	# The run-up: straight in from the hand, at the same pace as the flight.
+	launch_pt = from_pt
+	var e: Variant = spec.get("enter", null)
+	if e is Vector2:
+		launch_pt = e
+	elif e != null and float(e) > 0.0:
+		var heading := _path_vel(0.0)
+		launch_pt = from_pt - heading * (float(e) / maxf(absf(heading.x), 0.001))
+	if launch_pt.distance_to(from_pt) > 0.5:
+		_u0 = -launch_pt.distance_to(from_pt) / maxf(from_pt.distance_to(to_pt), 1.0)
+	var r: Variant = spec.get("reel", null)
+	reel_pt = r if r is Vector2 else launch_pt
 	collision_layer = 1
 	collision_mask = 0
 	# Riding spears slide behind trunks, stumps and ledges (a bite disappears
-	# into the wood); war spears stay in front of everything, always. War
-	# spears also think after the crew, so a strike beats a hit.
-	z_index = -1 if kind == "ride" else 4
+	# into the wood); war spears fly in front of everything once they are
+	# clear of the hand (see _place). War spears also think after the crew,
+	# so a strike beats a hit.
+	z_index = -1 if kind == "ride" or style == "giant" else 4
 	process_physics_priority = 1 if kind == "war" else 0
 	# Where it bites: the arc carried on a few pixels into the wood.
 	var v_end := _path_vel(1.0)
@@ -252,6 +292,26 @@ func _now() -> float:
 	return level.clock if level else 0.0
 
 
+## Seconds of run-up before t0 (0 unless it has "enter").
+func run_up() -> float:
+	return -_u0 * flight
+
+
+## The clock time it leaves the hand.
+func launch_time() -> float:
+	return t0 + _u0 * flight
+
+
+## Seconds of run-up a throw spec has before its t0 (see "enter").
+static func run_up_of(spec: Dictionary) -> float:
+	if not spec.has("enter"):
+		return 0.0
+	var s := ThrownSpear.new(spec)
+	var r := s.run_up()
+	s.free()
+	return r
+
+
 func _physics_process(_delta: float) -> void:
 	var t := _now()
 	var before := state
@@ -272,12 +332,18 @@ func _physics_process(_delta: float) -> void:
 
 # --- where it is ------------------------------------------------------------------
 
+## The tip at path parameter u: 0 at `from`, 1 at `to`, below 0 on the
+## run-up (_u0 at the hand).
 func _path(u: float) -> Vector2:
+	if u < 0.0 and _u0 < 0.0:
+		return from_pt.lerp(launch_pt, u / _u0)
 	return from_pt.lerp(to_pt, u) + Vector2(0.0, -4.0 * arc * u * (1.0 - u))
 
 
 ## The tip's velocity at path parameter u (px/s).
 func _path_vel(u: float) -> Vector2:
+	if u < 0.0 and _u0 < 0.0:
+		return (from_pt - launch_pt) / (-_u0 * flight)
 	return ((to_pt - from_pt) + Vector2(0.0, -4.0 * arc * (1.0 - 2.0 * u))) / flight
 
 
@@ -286,8 +352,8 @@ func _path_vel(u: float) -> Vector2:
 ## "center"}. `flight_only` ignores a strike (where it would have been).
 func pose_at(t: float, flight_only := false) -> Dictionary:
 	var dt := t - t0
-	var tip := from_pt
-	var angle := _path_vel(0.0).angle()
+	var tip := launch_pt
+	var angle := _path_vel(_u0).angle()
 	if _defl_t >= 0.0 and t >= _defl_t and not flight_only:
 		var k := t - _defl_t
 		var c := _defl_c + _defl_v * k + Vector2(0.0, 350.0 * k * k)
@@ -295,7 +361,7 @@ func pose_at(t: float, flight_only := false) -> Dictionary:
 		# (An ice lance shatters at once; it lingers unseen through the grace.)
 		var done := k >= (STRIKE_GRACE if style == "ice" else TUMBLE) or (level and c.y > level.death_y + 40.0)
 		return _pose(State.DONE if done else State.DEFLECTED, c + Vector2.from_angle(a) * _len * 0.5, a, 8)
-	if dt < 0.0:
+	if dt < _u0 * flight:
 		return _pose(State.WAITING, tip, angle)
 	var fly_for := flight * _u_stick
 	if dt < fly_for or (kind == "war" and stick <= 0.0):
@@ -313,11 +379,21 @@ func pose_at(t: float, flight_only := false) -> Dictionary:
 	if kind == "ride":
 		var way := _home_tip - _stuck_tip
 		var dist := back * dt
-		if dist >= way.length():
-			return _pose(State.DONE, _home_tip, _stuck_angle)
 		var level_angle := 0.0 if dir > 0 else PI
-		var a := lerp_angle(_stuck_angle, level_angle, smoothstep(0.0, 0.35, dt))
-		return _pose(State.PULLED, _stuck_tip + way.normalized() * dist, a)
+		if dist < way.length():
+			var a := lerp_angle(_stuck_angle, level_angle, smoothstep(0.0, 0.35, dt))
+			return _pose(State.PULLED, _stuck_tip + way.normalized() * dist, a)
+		# Its riders are down: reeled in the rest of the way (if that is
+		# further on), butt first along the rope, and gone.
+		var reel := reel_pt - _home_tip
+		if reel.x * -dir <= 1.0:
+			return _pose(State.DONE, _home_tip, _stuck_angle)
+		var k := (dt - way.length() / back) * REEL
+		var reel_angle := reel.angle() + PI
+		if k >= reel.length():
+			return _pose(State.DONE, reel_pt, reel_angle)
+		var a2 := lerp_angle(level_angle, reel_angle, clampf(k / 24.0, 0.0, 1.0))
+		return _pose(State.REELED, _home_tip + reel.normalized() * k, a2)
 	# Worked loose: it drops, the point swinging down as it goes.
 	if dt < 1.2:
 		var a := _stuck_angle + dir * dt * 2.6
@@ -338,14 +414,17 @@ func tip_at(t: float) -> Vector2:
 
 
 ## The clock time at which the tip first reaches world x (heading out), or
-## INF if it never does (t0 if it starts past it).
+## INF if it never does (the moment it leaves the hand if it starts past it).
 func time_at_x(x: float) -> float:
 	var span := to_pt.x - from_pt.x
 	if absf(span) < 0.5:
 		return t0 if absf(x - from_pt.x) < 1.0 else INF
 	var u := (x - from_pt.x) / span
 	if u < 0.0:
-		return t0
+		var run := from_pt.x - launch_pt.x
+		if absf(run) < 0.5 or (x - launch_pt.x) * dir <= 0.0:
+			return launch_time()
+		return t0 + _u0 * flight * (from_pt.x - x) / run
 	if (kind == "ride" or stick > 0.0) and u > _u_stick:
 		return INF
 	return t0 + u * flight
@@ -375,6 +454,14 @@ func _place(t: float) -> void:
 	_xf_now = Transform2D(r, at)
 	position = at
 	rotation = r
+	if kind == "war" and style == "giant":
+		# Behind the scenery until its butt is clear of the hand (thrown from
+		# behind a stump, it comes out of it), then in front of everything.
+		var clear := state != State.FLYING or ((p["tip"] as Vector2).x - launch_pt.x) * dir > _len + 8.0
+		z_index = 4 if clear else -1
+	elif kind == "ride":
+		# Reeled in behind everything, the giants too.
+		z_index = -4 if state == State.REELED else -1
 	var solid := false
 	if kind == "ride":
 		solid = state in [State.FLYING, State.STUCK, State.PULLED]
@@ -671,6 +758,9 @@ func _entered(s: int) -> void:
 		State.PULLED:
 			if _on_screen():
 				Audio.play("rope", -8.0)
+		State.REELED:
+			if _on_screen():
+				Audio.play("rope", -10.0)
 		State.DROPPING:
 			Fx.chips(parent, _stuck_tip, Vector2(2, 2))
 		State.DONE:
@@ -755,7 +845,7 @@ func _draw_glint(t: float) -> void:
 func _draw_rope(t: float) -> void:
 	var a := _idx * TAU / STEPS
 	var start := (Vector2.from_angle(a) * -(_len * 0.5 + 1.0)).round()
-	var anchor := from_pt - position
+	var anchor := (reel_pt if state == State.REELED else launch_pt) - position
 	var span := minf(start.distance_to(anchor), 320.0)
 	if span < 2.0:
 		return
@@ -769,7 +859,7 @@ func _draw_rope(t: float) -> void:
 		if left < 0.45:
 			sag = lerpf(0.0, sag, clampf((left - 0.15) / 0.3, 0.0, 1.0))
 			shiver = 1.0 if left < 0.3 else 0.0
-	elif state == State.PULLED:
+	elif state == State.PULLED or state == State.REELED:
 		sag = 0.0
 	var ca := Color("c9a27a")
 	var cb := Color("7a5233")
@@ -789,17 +879,22 @@ func _draw_rope(t: float) -> void:
 func _bake_all() -> void:
 	var steps := {}
 	var fly_for := flight * _u_stick
+	steps[pose_at(launch_time())["step"]] = true
 	for i in 49:
 		steps[pose_at(t0 + fly_for * i / 48.0)["step"]] = true
 	var stuck: int = pose_at(t0 + fly_for + 0.01)["step"]
+	if kind == "ride":
+		# Hauled back level, then reeled in along the rope.
+		var back_for := _home_tip.distance_to(_stuck_tip) / back
+		for i in 9:
+			steps[pose_at(t0 + fly_for + stick + 0.05 * i)["step"]] = true
+		for i in 6:
+			steps[pose_at(t0 + fly_for + stick + back_for + 0.02 * i)["step"]] = true
 	for s: int in steps:
 		ThrownSpear.art(kind, style, s, false)
 	if kind == "war":
 		for o in range(-1, 2):
 			ThrownSpear.art(kind, style, posmod(stuck + o, STEPS), true)
-	else:
-		for i in 9:
-			ThrownSpear.art(kind, style, pose_at(t0 + fly_for + stick + 0.05 * i)["step"], false)
 
 
 ## Bakes everything a throw from `spec` will show (levels call this for

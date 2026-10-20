@@ -4,7 +4,9 @@ extends Node
 ## way its box wraps it, and checked: only the 3x5 font's characters, no
 ## {TAG} left unfilled, no row wider than its box, and never more than three
 ## rows (two is the aim). Carving names and memories, the end card's titles,
-## signs, level titles and HUD labels are checked too.
+## signs, level titles and HUD labels are checked too. And every line the
+## narrator reads must have its recorded clip in assets/voice (see
+## tools/narrate.py).
 ##
 ##   godot --headless --path . res://tools/check_lines.tscn
 ##
@@ -39,6 +41,8 @@ var _seen := {}
 var _specs := 0
 var _known := {}
 var _report: PackedStringArray = []
+## Every line the narrator reads: text -> {"speaker", "table"}.
+var _spoken := {}
 
 
 func _ready() -> void:
@@ -55,6 +59,8 @@ func _run() -> void:
 	_carvings()
 	_labels()
 	_set_crew([0])
+	_export_spoken()
+	_check_clips()
 	print("")
 	for r in _report:
 		print(r)
@@ -198,6 +204,7 @@ func _carvings() -> void:
 					var head := "" if crew.size() == 1 else Crew.name_of(who) + " FOUND "
 					_text("CarvingLore %d:%d name" % [level, index], head + str(e["name"]), Hud.TOAST_W, 1)
 				_text("CarvingLore %d:%d memory" % [level, index], e["memory"], Hud.TOAST_W, 2)
+				_speak(str(e["memory"]), "-", "CarvingLore %d:%d memory" % [level, index])
 				if OS.get_environment("LINES_DUMP") == "1":
 					print("CarvingLore %d:%d [%s]  %s - %s" % [level, index, Crew.join_names(crew), e["name"], e["memory"]])
 				_text("CarvingLore %d:%d mantel" % [level, index], "ON THE MANTEL: " + str(e["name"]), CAPTION_W, 1)
@@ -249,6 +256,7 @@ func _table(label: String, specs: Variant, width: int) -> void:
 			for line: Dictionary in Story.lines(list, finder):
 				most = maxi(most, _text(label, str(line["text"]), width, MAX_ROWS))
 				play.append("    %s: %s" % [_speaker(list, line), line["text"]])
+				_speak(str(line["text"]), _speaker(list, line), label)
 		# LINES_DUMP=1 prints each table as it reads for every crew, to proofread.
 		if OS.get_environment("LINES_DUMP") == "1":
 			print("%s  [%s]" % [label, Crew.join_names(crew)])
@@ -294,6 +302,39 @@ func _text(label: String, text: String, width: int, max_rows: int) -> int:
 		if rows.size() > 1 and PixelFont.width(rows[-1]) < mini(ORPHAN_W, width / 4):
 			_orphans.append("%s: ...%s" % [label, rows[-1]])
 	return rows.size()
+
+
+## Remembers a line the narrator reads aloud (the first table it is met in).
+func _speak(text: String, speaker: String, label: String) -> void:
+	if text != "" and not _spoken.has(text):
+		_spoken[text] = {"speaker": speaker, "table": label}
+
+
+## LINES_EXPORT=<file> writes every spoken line as JSON for the narration
+## tool (tools/narrate.py): [{"key", "text", "speaker", "table"}...].
+func _export_spoken() -> void:
+	var path := OS.get_environment("LINES_EXPORT")
+	if path == "":
+		return
+	var out: Array = []
+	for text: String in _spoken:
+		var d: Dictionary = _spoken[text]
+		out.append({"key": text.md5_text().substr(0, 12), "text": text, "speaker": d["speaker"], "table": d["table"]})
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "\t"))
+	f.close()
+	_report.append("SPOKEN LINES: %d (written to %s)" % [out.size(), path])
+
+
+## Every line read aloud has its clip (Narrator finds it by the same key).
+func _check_clips() -> void:
+	var missing := 0
+	for text: String in _spoken:
+		var path := Narrator.DIR + Narrator.key_of(text) + ".ogg"
+		if not ResourceLoader.exists(path):
+			missing += 1
+			_errors.append("no narration clip (%s): %s" % [path.get_file(), text])
+	_report.append("NARRATION: %d of %d lines have their clip" % [_spoken.size() - missing, _spoken.size()])
 
 
 func _const(script: Script, key: String) -> Variant:

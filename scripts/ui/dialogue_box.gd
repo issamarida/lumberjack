@@ -15,10 +15,13 @@ extends CanvasLayer
 ##
 ## Everyone speaks in their own chiptune voice (ChipVoice), syllable by
 ## syllable as the letters appear, at their own pace; the face bobs and its
-## jaw drops a pixel with each syllable and the name plate brightens.
+## jaw drops a pixel with each syllable and the name plate brightens. With
+## the narrator on, he reads each line aloud instead (Narrator), the text
+## keeping pace with him, and a line said on the move stays up until he has
+## finished it.
 ##
-## Enter moves straight on to the next line; holding it skips the rest of
-## the conversation (in a room, for everyone, as any tap does). In a
+## Enter stops him and moves straight on to the next line; holding it skips
+## the rest of the conversation (in a room, for everyone, as any tap does). In a
 ## conversation that stops play, jump and chop also move it on (finishing
 ## the line first), the top letterbox bar closes in and the music steps
 ## back a little.
@@ -148,6 +151,10 @@ func _open_lines(conversation: String, specs: Array, opts: Dictionary, opener: i
 	_open = true
 	_holding = false
 	_held = 0.0
+	# The film frame gives up the bottom of the screen this very frame (it
+	# may have drawn already, with the level's name in its bottom bar).
+	if Cinema.instance:
+		Cinema.instance.queue_redraw()
 	_pause = bool(opts.get("pause", false))
 	visible = true
 	if _pause:
@@ -179,9 +186,12 @@ func _process(delta: float) -> void:
 		_chars = _say.step(delta)
 		_hold = 0.0
 	elif not _pause and Net.is_host():
-		# Lines said on the move carry on by themselves.
+		# Lines said on the move carry on by themselves (once he has read
+		# them, then a breath).
 		_hold += delta
-		if _hold > 1.6 + text.length() * 0.03:
+		if _say.speaking():
+			_hold = minf(_hold, 0.0)
+		elif _hold > (0.7 if _say.narrated else 1.6 + text.length() * 0.03):
 			_hold = 0.0
 			_next_for_all()
 	_ui.queue_redraw()
@@ -216,8 +226,11 @@ func _input(event: InputEvent) -> void:
 			_tap()
 
 
-## On to the next line for everyone (in a room, the host decides).
+## On to the next line for everyone (in a room, the host decides). Whatever
+## he was reading stops here at once.
 func _tap() -> void:
+	if _say:
+		_say.hush()
 	if Net.is_host():
 		_next_for_all()
 	else:
@@ -247,6 +260,9 @@ func _next_for_all() -> void:
 ## The current line starts typing out, in its speaker's voice ("" narrates).
 func _begin_line() -> void:
 	_chars = 0.0
+	_hold = 0.0
+	if _say:
+		_say.hush()
 	_say = ChipVoice.line(str(_lines[_i]["text"]), str(_lines[_i]["name"]))
 
 
@@ -256,6 +272,10 @@ func _close() -> void:
 	_open = false
 	visible = false
 	_holding = false
+	if _say:
+		_say.hush()
+	if Cinema.instance:
+		Cinema.instance.queue_redraw()
 	if _pause:
 		get_tree().paused = false
 		if Cinema.instance:

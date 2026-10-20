@@ -45,9 +45,11 @@ func _ready() -> void:
 func throw_with(thrower: GiantThrower) -> void:
 	var keys := ["folk/%s/wave" % style]
 	for spec: Dictionary in thrower.throws:
-		var key := "folk/%s/%s" % [style, GiantArt.windup_pose(str(spec.get("kind", "war")))]
+		var kind := str(spec.get("kind", "war"))
+		var key := "folk/%s/%s" % [style, GiantArt.windup_pose(kind)]
 		if not keys.has(key):
 			keys.push_front(key)
+		GiantArt.held_spear_art(kind, GiantArt.WINDUP_AIM, str(spec.get("style", thrower.style)))
 	GiantArt.prefetch.call_deferred(keys)
 	thrower.winding.connect(func(spear: ThrownSpear) -> void: _throw = spear)
 
@@ -90,9 +92,10 @@ func _current() -> Dictionary:
 	if _throw and is_instance_valid(_throw) and _throw.level:
 		var windup: Dictionary = _windups.get(GiantArt.windup_pose(_throw.kind), {})
 		var now := _throw.level.clock
-		if now >= _throw.t0 - _throw.lead and now < _throw.t0 and not windup.is_empty():
+		var go := _throw.launch_time()
+		if now >= go - _throw.lead and now < go and not windup.is_empty():
 			return windup
-		if now >= _throw.t0 and now < _throw.t0 + 0.45 and not _release.is_empty():
+		if now >= go and now < go + 0.45 and not _release.is_empty():
 			return _release
 	return _cross if angry and not _cross.is_empty() else _calm
 
@@ -108,6 +111,9 @@ func _draw() -> void:
 	var breathe := -1.0 if fmod(_t, 3.2) < 1.4 else 0.0
 	var at := Vector2(-w / 2, -h + breathe)
 	draw_texture(tex, at)
+	# Winding up: the very spear about to fly, drawn back in his fist.
+	if _throw and is_instance_valid(_throw) and _throw.state == ThrownSpear.State.WAITING and is_same(d, _windups.get(GiantArt.windup_pose(_throw.kind))):
+		GiantArt.held_spear(self, _throw, at + (d["hands"] as Array)[0], GiantArt.WINDUP_AIM)
 	if _blink < 0.0 and not angry:
 		for e: Vector2 in d["eyes"]:
 			draw_rect(Rect2(at + e + Vector2(-2, -3), Vector2(5, 5)), GiantArt.SKIN.lerp(GiantArt.HAZE, 0.12))

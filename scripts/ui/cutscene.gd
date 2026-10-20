@@ -28,6 +28,8 @@ const BACKDROP := preload("res://shaders/backdrop.gdshader")
 const GOD_RAYS := preload("res://shaders/god_rays.gdshader")
 const BAR := 24
 const HOLD := 1.8
+## Seconds after the narrator finishes a line before the next one.
+const NARRATED_HOLD := 0.9
 const SKIP_HOLD := 0.9
 const TEXT_W := 304
 const INK := Color("120c0b")
@@ -230,8 +232,11 @@ func _process(delta: float) -> void:
 		if _chars < text.length():
 			_chars = _narration(text).step(delta)
 		elif Net.is_host():
+			# Read aloud: on once he has finished it, after a breath.
 			_hold += delta
-			if _hold >= HOLD + text.length() * 0.012:
+			if _say and _say.speaking():
+				_hold = 0.0
+			elif _hold >= (NARRATED_HOLD if _say and _say.narrated else HOLD + text.length() * 0.012):
 				_advance()
 
 	if _leaving:
@@ -295,9 +300,12 @@ func _input(event: InputEvent) -> void:
 	elif _done:
 		return
 	elif event.is_action_pressed("confirm") and not event.is_echo():
-		# A press moves on to the next line at once; keep holding to skip.
+		# A press stops the reading and moves on to the next line at once;
+		# keep holding to skip.
 		_holding = true
 		_skip_hold = 0.0
+		if _say:
+			_say.hush()
 		if not _leaving and _fade < 1.0:
 			if Net.is_host():
 				_advance()
@@ -328,6 +336,8 @@ func _narration(text: String) -> ChipVoice.Line:
 
 
 func _skip() -> void:
+	if _say:
+		_say.hush()
 	_tell("cut_skip", [])
 	if _hold_last:
 		_finish_holding()
@@ -357,6 +367,8 @@ func _on_message(kind: String, args: Array) -> void:
 			if Net.is_host() and not _skipping and not _done:
 				_skip()
 		"cut_skip":
+			if _say:
+				_say.hush()
 			if _hold_last:
 				_finish_holding()
 			else:
@@ -411,7 +423,7 @@ func _build_lake() -> void:
 	var cabin_x := 120.0
 	sprite("cabin", Cabin.bake(), Vector2(cabin_x, 120 - Cabin.H))
 	var smoke := Cabin.chimney_smoke()
-	smoke.position = Vector2(cabin_x + Cabin.W / 2.0 + 77, 120 - 141)
+	smoke.position = Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.SMOKE
 	stage.add_child(smoke)
 	var cat_at := Vector2(cabin_x + Cabin.W / 2.0, 120) + Cabin.CAT_SPOT + Vector2(-6, -10)
 	sprite("cat", Sprites.tex("cat_a"), cat_at).flip_h = true
@@ -773,6 +785,8 @@ const FIRE := Vector2(248, 132)
 
 ## The ending is framed as a 2x close-up of the armchair and the hearth.
 const HEARTH_VIEW := Vector2(120, 66)
+## The window in the wall behind his chair (its glass, in room pixels).
+const HEARTH_GLASS := Rect2i(137, 81, 48, 24)
 
 
 func _build_hearth() -> void:
@@ -793,6 +807,13 @@ func _build_hearth() -> void:
 		glow.position = g[0]
 		stage.add_child(glow)
 		actors["glow%d" % g[1]] = glow
+	# The northern lights through the window behind his chair (over the
+	# firelight glow, with the window's bars laid back on top). They come
+	# right out when the story says so.
+	var night := AuroraWindow.new(HEARTH_GLASS)
+	night.set_frame(_room_img)
+	stage.add_child(night)
+	actors["night"] = night
 
 	var fire := CPUParticles2D.new()
 	fire.texture = Sprites.tex("puff")
@@ -978,6 +999,10 @@ func _mantel_lit() -> int:
 
 func _animate_hearth(delta: float) -> void:
 	var flick := 0.85 + roundf(sin(st * 9.0) + sin(st * 23.0) * 0.6) * 0.07
+	if actors.has("night") and not (actors["night"] as AuroraWindow).bloom:
+		var lines: Array = scenes[_scene].get("lines", []) if _scene >= 0 else []
+		if line < lines.size() and str(lines[line]).contains("NORTHERN LIGHTS"):
+			(actors["night"] as AuroraWindow).bloom = true
 	if actors.has("shelf"):
 		_mantel_t += delta if _done else 0.0
 		(actors["shelf"] as CanvasItem).queue_redraw()
@@ -1021,6 +1046,52 @@ func _animate_hearth(delta: float) -> void:
 		tw.tween_callback(heart.queue_free)
 
 
+## The window behind the armchair: a deep frame of dark oak, a cross of
+## glazing bars, a sill with a little pot of heather, short plaid curtains
+## tied back. The glass is left clear for the night (AuroraWindow).
+func _paint_window(img: Image) -> void:
+	var g := HEARTH_GLASS
+	var frame := Color("3a2416")
+	var frame_hi := Color("6b4a33")
+	img.fill_rect(g.grow(4), Color("21150f"))
+	img.fill_rect(g.grow(3), frame)
+	img.fill_rect(Rect2i(g.position.x - 3, g.position.y - 3, g.size.x + 6, 1), frame_hi)
+	img.fill_rect(Rect2i(g.position.x - 3, g.position.y - 3, 1, g.size.y + 6), frame_hi)
+	img.fill_rect(g, Color(0, 0, 0, 0))
+	var mx := g.position.x + g.size.x / 2
+	var my := g.position.y + g.size.y / 2
+	img.fill_rect(Rect2i(mx - 1, g.position.y, 2, g.size.y), frame)
+	img.fill_rect(Rect2i(g.position.x, my - 1, g.size.x, 2), frame)
+	img.fill_rect(Rect2i(mx - 1, g.position.y, 1, g.size.y), frame_hi)
+	img.fill_rect(Rect2i(g.position.x, my - 1, g.size.x, 1), frame_hi)
+	# The sill, and a pot of heather on it.
+	img.fill_rect(Rect2i(g.position.x - 6, g.end.y + 3, g.size.x + 12, 3), Color("6b4a33"))
+	img.fill_rect(Rect2i(g.position.x - 6, g.end.y + 3, g.size.x + 12, 1), Color("8a6446"))
+	img.fill_rect(Rect2i(g.position.x - 6, g.end.y + 6, g.size.x + 12, 1), Color("21150f"))
+	var pot := Vector2i(g.end.x - 8, g.end.y)
+	img.fill_rect(Rect2i(pot.x, pot.y, 6, 3), Color("b0603a"))
+	img.fill_rect(Rect2i(pot.x, pot.y, 6, 1), Color("d0805a"))
+	for k in 8:
+		Branch.put(img, pot.x + k % 6, pot.y - 1 - k / 6 - (k % 3) % 2, Color("b48ae0") if k % 2 else Color("6f8f2e"))
+	# A curtain rod, and plaid curtains tied back either side.
+	img.fill_rect(Rect2i(g.position.x - 9, g.position.y - 6, g.size.x + 18, 2), Color("21150f"))
+	for side: int in [-1, 1]:
+		var x0 := g.position.x - 9 if side < 0 else g.end.x + 2
+		for y in range(g.position.y - 4, g.end.y + 2):
+			# Gathered at the tie: narrower at the middle, full at the top and hem.
+			var k := float(y - g.position.y) / g.size.y
+			var wide := int(roundf(7.0 - 3.0 * sin(clampf(k, 0.0, 1.0) * PI)))
+			for x in wide:
+				var px := x0 + (x if side < 0 else 7 - x)
+				var check := ((px / 2) + (y / 2)) % 2 == 0
+				var c := Color("a83a2e") if check else Color("7a2620")
+				if (px % 4 == 0) or (y % 4 == 0):
+					c = Color("e8d8b0") if check else c.lightened(0.15)
+				Branch.put(img, px, y, c)
+		var tie_y := g.position.y + g.size.y / 2
+		img.fill_rect(Rect2i(x0 + (3 if side < 0 else 2), tie_y, 3, 2), Color("e8b04a"))
+
+
 func _bake_chair(arm_only: bool) -> ImageTexture:
 	# A tufted leather wingback, side-on. The near arm is a separate layer so
 	# it can sit in front of Barnaby.
@@ -1053,38 +1124,27 @@ func _bake_chair(arm_only: bool) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## The last room painting baked (the window takes its bars from it).
+var _room_img: Image
+
+
 func _bake_room(axe_by_hearth := true) -> ImageTexture:
 	var img := Image.create_empty(320, 180, false, Image.FORMAT_RGBA8)
+	_room_img = img
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
-	# Log walls.
+	# Log walls of dark oak, the same as outside, warm in the firelight.
 	for y in range(0, 142):
 		var row := y % 6
-		var c := Color("6b4226") if row < 4 else (Color("3e2618") if row == 5 else Color("573420"))
+		var c := Color("5a3a26") if row < 4 else (Color("2a1a11") if row == 5 else Color("472d1d"))
 		if row == 0:
-			c = Color("8a5a34")
+			c = Color("7a5238")
 		img.fill_rect(Rect2i(0, y, 320, 1), c)
 	for i in 160:
-		Branch.put(img, rng.randi_range(0, 319), rng.randi_range(0, 140), Color("3e2618"))
-	img.fill_rect(Rect2i(0, 24, 320, 6), Color("3a2214"))
-	img.fill_rect(Rect2i(0, 24, 320, 1), Color("6b4226"))
-	# A window onto the night: stars, the moon, red curtains.
-	img.fill_rect(Rect2i(30, 46, 48, 52), Color("3e2618"))
-	img.fill_rect(Rect2i(34, 50, 40, 44), Color("1c2040"))
-	for i in 18:
-		Branch.put(img, rng.randi_range(35, 72), rng.randi_range(51, 92), Color("fff1cf") if rng.randf() < 0.6 else Color("9fb0e0"))
-	for y in range(-4, 5):
-		for x in range(-4, 5):
-			if Vector2(x, y).length() < 4.3:
-				Branch.put(img, 63 + x, 60 + y, Color("fff1cf") if x - y < 3 else Color("d9c3a5"))
-	img.fill_rect(Rect2i(53, 50, 2, 44), Color("3e2618"))
-	img.fill_rect(Rect2i(34, 71, 40, 2), Color("3e2618"))
-	for side: int in [26, 72]:
-		img.fill_rect(Rect2i(side, 44, 10, 56), Color("8a2f2a"))
-		for k in 3:
-			img.fill_rect(Rect2i(side + 2 + k * 3, 44, 1, 56), Color("5e1f1c"))
-	img.fill_rect(Rect2i(24, 42, 60, 3), Color("6b3f22"))
-	img.fill_rect(Rect2i(28, 98, 52, 3), Color("8a5a34"))
+		Branch.put(img, rng.randi_range(0, 319), rng.randi_range(0, 140), Color("2a1a11"))
+	img.fill_rect(Rect2i(0, 24, 320, 6), Color("2a1a11"))
+	img.fill_rect(Rect2i(0, 24, 320, 1), Color("5a3a26"))
+	_paint_window(img)
 	# Shelf of jars and books.
 	img.fill_rect(Rect2i(92, 74, 26, 2), Color("8a5a34"))
 	var cols := [Color("d0463b"), Color("4a6a94"), Color("4f6d3a"), Color("e8a33d"), Color("9a6234")]
@@ -1164,5 +1224,5 @@ func _bake_room(axe_by_hearth := true) -> ImageTexture:
 			var l := clampf(1.15 - d / 260.0, 0.45, 1.0)
 			var q := floorf(l * 6.0 + Sprites.bayer(x, y)) / 6.0
 			var c := img.get_pixel(x, y)
-			img.set_pixel(x, y, Color(c.r * q, c.g * q * 0.95, c.b * q * 0.85))
+			img.set_pixel(x, y, Color(c.r * q, c.g * q * 0.95, c.b * q * 0.85, c.a))
 	return ImageTexture.create_from_image(img)

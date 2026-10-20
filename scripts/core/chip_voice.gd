@@ -514,7 +514,10 @@ static func _onset_kind(part: String) -> String:
 	return "soft"
 
 
-## One line being typed out in one voice.
+## One line being typed out in one voice. If the narrator reads it (a
+## recorded clip of this very line, see Narrator), his reading starts with
+## the first letter, the text types out at his pace, and the chiptune
+## syllables stay quiet (the beats still tick, for mouths and carets).
 class Line:
 	extends RefCounted
 
@@ -523,6 +526,11 @@ class Line:
 
 	var text := ""
 	var speaker := ""
+	## Read aloud by the narrator rather than babbled.
+	var narrated := false
+	## Sounds it may make (false: types out silently, as an older bubble does).
+	var voiced := true
+	var _reading := false
 	## When each letter appears (seconds into the line).
 	var times := PackedFloat32Array()
 	## Letter index -> the syllable that starts there.
@@ -560,10 +568,21 @@ class Line:
 					wait = 0.0
 				at += wait * linger
 		_beat_len = float(voice["len"])
+		if Narrator.reads(text):
+			narrated = true
+			# The letters keep up with his voice: all shown just before he
+			# finishes the line.
+			var spoken := maxf(Narrator.length_of(text) - 0.35, 0.3)
+			var k := spoken / maxf(length(), 0.01)
+			for i in times.size():
+				times[i] *= k
 
 	## Moves the line on by `delta` seconds; returns how many letters show.
 	## Plays the newest syllable that came into view (only ever one).
 	func step(delta: float) -> int:
+		if narrated and voiced and not _reading:
+			_reading = true
+			Narrator.read(text)
 		if _shown >= text.length():
 			return _shown
 		_t += delta
@@ -575,9 +594,23 @@ class Line:
 		# Never stack syllables closer than most of one.
 		if newest >= 0 and _t - _beat >= maxf(_beat_len * 0.8, 0.065):
 			_beat = _t
-			ChipVoice.speak(speaker, events[newest])
+			if voiced and not narrated:
+				ChipVoice.speak(speaker, events[newest])
 			spoke.emit(events[newest])
 		return _shown
+
+	## Still being read aloud?
+	func speaking() -> bool:
+		return _reading and Narrator.speaking(text)
+
+	## Seconds of his reading left (0 if not narrated, or done).
+	func remaining() -> float:
+		return Narrator.remaining() if speaking() else 0.0
+
+	## Stops the reading at once (moving on, skipping), with a short fade.
+	func hush() -> void:
+		if _reading:
+			Narrator.stop(text)
 
 	## Shows the whole line at once, without a sound.
 	func skip() -> int:

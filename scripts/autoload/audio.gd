@@ -42,6 +42,9 @@ var _speech: Array[AudioStreamPlayer] = []
 var _next_speech := 0
 var _duck: AudioEffectAmplify
 var _duck_tween: Tween
+## A second, smaller step back while the narrator reads (under_voice()).
+var _voice_duck: AudioEffectAmplify
+var _voice_tween: Tween
 
 
 func _ready() -> void:
@@ -56,6 +59,8 @@ func _ready() -> void:
 	# Steps the music back while someone talks or a card is up (duck()).
 	_duck = AudioEffectAmplify.new()
 	AudioServer.add_bus_effect(_music_bus, _duck)
+	_voice_duck = AudioEffectAmplify.new()
+	AudioServer.add_bus_effect(_music_bus, _voice_duck)
 
 	var song: AudioStreamOggVorbis = MUSIC
 	song.loop = true
@@ -209,6 +214,17 @@ func duck(db: float, time := 0.5) -> void:
 		_duck_tween.kill()
 	_duck_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_duck_tween.tween_property(_duck, "volume_db", db, time)
+
+
+## The music a little quieter underneath while the narrator reads (on top
+## of any duck()).
+func under_voice(on: bool) -> void:
+	if _voice_duck == null:
+		return
+	if _voice_tween:
+		_voice_tween.kill()
+	_voice_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_voice_tween.tween_property(_voice_duck, "volume_db", -6.0 if on else 0.0, 0.25 if on else 0.7)
 
 
 func _make_bus(bus_name: String, send := "Master") -> int:

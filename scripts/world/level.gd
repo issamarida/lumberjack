@@ -74,8 +74,8 @@ func _ready() -> void:
 			register(node, n)
 	_spawning_id = null
 	if def.forest:
-		_decor.add_forest(width, 11 + def.number)
-		_decor.add_vines(width, 7 + def.number)
+		_decor.add_forest(width, 11 + def.number, def.forest_clear)
+		_decor.add_vines(width, 7 + def.number, def.forest_clear)
 	_wall(-4.0)
 	_wall(width + 4.0)
 	def.build(self)

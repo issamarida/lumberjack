@@ -195,18 +195,29 @@ const DUSK := [
 	["butterfly", 200, 60],
 ]
 
-## 8. Almost home: the original ridge path's last stretch, unchanged (its
-##    bounce pad is a red mushroom now, on the same footprint).
+## 8. Almost home: the original ridge path's last stretch (its bounce pad
+##    is a red mushroom now, on the same footprint), then the cabin in a
+##    stand of spruce and birch, with the woods going on past it.
 const HOME := [
 	["ledge", 0, 96, 80],
 	["lantern", 16, 96, false],
 	["palm", 60, -2],
 	["mushroom", 108, 150, 30],
 	["mango", 132, 104],
-	["ledge", 156, 74, 280],
+	["ledge", 156, 74, 444],
 	["sign", 168, 74, "HOME"],
 	["homestead", 158, 74],
+	["pine", 214, 74, 150],
+	["birch", 238, 74, 104],
+	["pine", 266, 74, 176],
+	["pine", 362, 74, 168],
+	["pine", 418, 74, 188],
 	["cabin", 330, 74],
+	["birch", 452, 74, 112],
+	["pine", 482, 74, 160],
+	["pine", 526, 74, 192],
+	["birch", 558, 74, 96],
+	["pine", 586, 74, 174],
 	["butterfly", 260, 40],
 ]
 
@@ -221,7 +232,7 @@ const SECTIONS := [
 	["leaves", 840, LEAVES, 20],
 	["giant", 620, GIANT, 10],
 	["dusk", 380, DUSK, 0],
-	["home", 440, HOME, 0],
+	["home", 600, HOME, 0],
 ]
 
 ## Gunnar's throws: riding spears from his hand, out from under the near
@@ -310,6 +321,8 @@ func _init() -> void:
 			layout.append(placed)
 		x += int(section[1])
 	width = x
+	# The cabin's clearing: spruce and birch of its own, no jungle.
+	forest_clear = [Vector2((spans["home"] as Vector2).x + 196.0, width + 60.0)]
 
 
 ## The crew come down off the rocks one behind another, a step apart.
@@ -362,6 +375,12 @@ func spawn(level: Level, kind: String, e: Array, at: Vector2) -> Node:
 			return _thrower
 		"bigtrunk":
 			return GiantTrunk.new(e[3], s)
+		"pine":
+			level.decor().add_pine(at.x, at.y, s, e[3])
+			return null
+		"birch":
+			level.decor().add_birch(at.x, at.y, s, e[3])
+			return null
 	return null
 
 

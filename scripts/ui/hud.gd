@@ -67,8 +67,8 @@ func toast_carving(level: int, index: int, finder: int) -> void:
 	var lore := CarvingLore.entry(level, index)
 	_toasts.append({
 		"look": CarvingLore.look(level, index), "name": lore["name"],
-		"memory": Story.wrap(lore["memory"], TOAST_W),
-		"finder": -1 if Story.solo() else finder, "t": 0.0,
+		"memory": Story.wrap(lore["memory"], TOAST_W), "said": str(lore["memory"]),
+		"finder": -1 if Story.solo() else finder, "t": 0.0, "read": false,
 	})
 	# A burst of finds: the older cards make way quickly.
 	while _toasts.size() > 3:
@@ -80,8 +80,18 @@ func _process(delta: float) -> void:
 	_carving_pulse = maxf(_carving_pulse - delta, 0.0)
 	if not _toasts.is_empty():
 		var toast: Dictionary = _toasts[0]
+		var said := str(toast["said"])
+		# The narrator reads the memory aloud (unless someone is talking).
+		if not toast["read"]:
+			toast["read"] = true
+			if Narrator.reads(said) and not (DialogueBox.instance and DialogueBox.instance.is_open()):
+				Narrator.read(said)
 		toast["t"] = float(toast["t"]) + delta * (2.0 if _toasts.size() > 1 else 1.0)
-		if float(toast["t"]) >= TOAST_TIME:
+		# The card stays up (fully) while he reads it.
+		if Narrator.speaking(said) and _toasts.size() == 1:
+			toast["t"] = minf(float(toast["t"]), TOAST_TIME - TOAST_FADE)
+		elif float(toast["t"]) >= TOAST_TIME:
+			Narrator.stop(said)
 			_toasts.pop_front()
 		queue_redraw()
 

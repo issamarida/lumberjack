@@ -106,7 +106,7 @@ const LAYOUT := [
 	["lantern", 2316, 120, false],
 	["bank", 2384, 164, 110],
 	["stump", 2384, 144, 20],
-	["stump", 2494, 96, 60, {"hinge": 1}],
+	["stump", 2494, 96, 72, {"hinge": 1}],
 	["carving", 2648, 70, 1],
 	["stump", 2734, 76, 56, {"hinge": -1}],
 	["throws", 2290, 2790, "gaps"],
@@ -151,41 +151,53 @@ const LAYOUT := [
 ## high lanes fly over his hat at the height of a jumper's chest. A riding
 ## spear's "y" is the top of its shaft (where you stand). Arcs are gentle
 ## (px of bow at the middle of the flight); see ThrownSpear for the rest.
+## Every spear leaves the hand out of sight of anyone in its zone: off screen
+## (with a run-up, "enter", when the lane is laid out from closer in) or
+## inside a stump or bank it then comes out of. A "wait" below zero lets a
+## throw with a long run-up leave before the one listed ahead of it.
 const THROWS := {
-	# The safe floor: slow, alternating low and high, all flying on past.
+	# The safe floor: slow, alternating low and high; the high ones fly on
+	# past, the low ones thud into the chopping stump behind you.
 	"lesson": {"zone": Vector2(1470, 1790), "armed": false, "start": 1.6, "throws": [
-		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 118, "wait": 3.0},
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1456, "arc": 4, "stick": 1.2, "speed": 118, "wait": 3.0},
 		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 122, "wait": 2.8},
-		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 124, "wait": 2.6},
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1456, "arc": 4, "stick": 1.2, "speed": 124, "wait": 2.6},
 		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 126, "wait": 2.6},
 		{"kind": "war", "y": 74, "y_to": 78, "from": 2060, "to": 1420, "arc": 6, "stick": 0.0, "speed": 130, "wait": 2.4},
-		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1420, "arc": 4, "stick": 0.0, "speed": 132, "wait": 2.6},
+		{"kind": "war", "y": 112, "y_to": 114, "from": 2060, "to": 1456, "arc": 4, "stick": 1.2, "speed": 132, "wait": 2.6},
 	]},
 	# Across the chasm at jumping height, harmless to anyone standing.
 	"chasm": {"zone": Vector2(1790, 2240), "armed": false, "start": 1.0, "throws": [
-		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 135, "wait": 2.3},
-		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 140, "wait": 2.5},
+		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 135, "enter": 240, "wait": 2.3},
+		{"kind": "war", "y": 76, "y_to": 84, "from": 2250, "to": 1700, "arc": 6, "stick": 0.0, "speed": 140, "enter": 240, "wait": 2.5},
 	]},
 	"gaps": {"zone": Vector2(2290, 2790), "armed": false, "start": 0.6, "throws": [
 		{"kind": "ride", "y": 128, "y_to": 124, "from": 2340, "to": 2494, "arc": 8, "speed": 84, "back": 150, "wait": 2.6},
-		{"kind": "ride", "y": 104, "y_to": 100, "from": 2510, "to": 2734, "arc": 8, "speed": 84, "back": 150, "wait": 4.0},
+		{"kind": "ride", "y": 104, "y_to": 100, "from": 2562, "to": 2734, "arc": 8, "speed": 84, "back": 150, "wait": 4.0},
 	]},
-	"both": {"zone": Vector2(2790, 3250), "armed": false, "start": 1.2, "throws": [
-		{"kind": "war", "y": 96, "y_to": 97, "from": 2740, "to": 3300, "arc": 4, "stick": 0.0, "speed": 145, "wait": 2.6},
-		{"kind": "war", "y": 56, "y_to": 62, "from": 3440, "to": 2740, "arc": 8, "stick": 0.0, "speed": 145, "wait": 2.4},
-		{"kind": "war", "y": 96, "y_to": 97, "from": 2740, "to": 3300, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.0},
-		{"kind": "war", "y": 96, "y_to": 98, "from": 3440, "to": 2740, "arc": 4, "stick": 0.0, "speed": 150, "wait": 2.8},
-		{"kind": "war", "y": 56, "y_to": 62, "from": 2740, "to": 3300, "arc": 8, "stick": 0.0, "speed": 155, "wait": 0.8},
-		{"kind": "war", "y": 96, "y_to": 98, "from": 3440, "to": 2740, "arc": 4, "stick": 0.0, "speed": 155, "wait": 2.6},
+	# The low ones come out of the stump at one end and bite into the stump
+	# at the other; the high ones fly in over them.
+	"both": {"zone": Vector2(2790, 3250), "armed": false, "start": 1.52, "throws": [
+		{"kind": "war", "y": 96, "y_to": 97, "from": 2786, "to": 3250, "arc": 4, "stick": 1.2, "speed": 145, "wait": 2.28},
+		{"kind": "war", "y": 56, "y_to": 62, "from": 3440, "to": 2740, "arc": 8, "stick": 0.0, "speed": 145, "enter": 120, "wait": 2.71},
+		{"kind": "war", "y": 96, "y_to": 97, "from": 2786, "to": 3250, "arc": 4, "stick": 1.2, "speed": 150, "wait": 0.93},
+		{"kind": "war", "y": 96, "y_to": 98, "from": 3254, "to": 2790, "arc": 4, "stick": 1.2, "speed": 150, "wait": 1.56},
+		{"kind": "war", "y": 56, "y_to": 62, "from": 2740, "to": 3300, "arc": 8, "stick": 0.0, "speed": 155, "enter": 180, "wait": 2.0},
+		{"kind": "war", "y": 96, "y_to": 98, "from": 3254, "to": 2790, "arc": 4, "stick": 1.2, "speed": 155, "wait": 1.72},
 	]},
+	# Thrown from behind the old tree; it lets you down on the bank and is
+	# reeled back behind the tree.
 	"ferry": {"zone": Vector2(3200, 3600), "armed": false, "start": 0.4, "throws": [
-		{"kind": "ride", "y": 98, "y_to": 102, "from": 3640, "to": 3306, "arc": 6, "speed": 130, "back": 120, "home": 3530, "wait": 6.6},
+		{"kind": "ride", "y": 94, "y_to": 100, "from": 3640, "to": 3306, "arc": 6, "speed": 130, "back": 120, "home": 3530, "enter": Vector2(3900, 106), "wait": 8.6},
 	]},
-	"final": {"zone": Vector2(3440, 4116), "armed": false, "start": 0.8, "throws": [
-		{"kind": "ride", "y": 110, "y_to": 108, "from": 3500, "to": 3790, "arc": 8, "speed": 92, "back": 170, "wait": 1.4},
-		{"kind": "war", "y": 99, "y_to": 100, "from": 3990, "to": 3420, "arc": 4, "stick": 0.0, "speed": 160, "wait": 2.4},
-		{"kind": "ride", "y": 84, "y_to": 82, "from": 4070, "to": 3826, "arc": 6, "speed": 96, "back": 150, "wait": 2.0},
-		{"kind": "war", "y": 110, "y_to": 113, "from": 3990, "to": 3596, "arc": 6, "stick": 1.6, "speed": 155, "wait": 2.4},
+	# The war spear at riders comes in from the clearing (its run-up leaves
+	# before the ride it meets); the one that bites into the bank's end comes
+	# out of the far bank.
+	"final": {"zone": Vector2(3440, 4116), "armed": false, "start": 2.2, "throws": [
+		{"kind": "war", "y": 97, "y_to": 100, "from": 3990, "to": 3420, "arc": 4, "stick": 0.0, "speed": 160, "enter": Vector2(4380, 93), "wait": -1.4},
+		{"kind": "ride", "y": 110, "y_to": 108, "from": 3516, "to": 3790, "arc": 8, "speed": 92, "back": 170, "wait": 3.8},
+		{"kind": "ride", "y": 84, "y_to": 82, "from": 4070, "to": 3826, "arc": 6, "speed": 96, "back": 150, "enter": 330, "wait": 2.0},
+		{"kind": "war", "y": 110, "y_to": 113, "from": 3998, "to": 3596, "arc": 6, "stick": 1.6, "speed": 155, "wait": 3.8},
 	]},
 }
 
@@ -193,30 +205,34 @@ const THROWS := {
 ## edge of his chasm, at your chest; high ones from his raised hand over it,
 ## over your hat), then quicker pairs, then riding spears into the old tree
 ## with war spears at rider height. A high one struck at the top of a jump
-## off the chasm's edge carries you over to him.
+## off the chasm's edge carries you over to him. Each one leaves his own
+## hand, so he works out "from" himself (GiantChief.from_hand); a riding
+## spear comes back to his hand, lets its riders down on his ledge, and is
+## reeled in behind him. War spears that miss thud into the face of the
+## bank below the crew.
 const WAVES := [
 	[
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 135, "wait": 2.3},
-		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 135, "wait": 2.3},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 145, "wait": 2.0},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 145, "wait": 1.6},
-		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 150, "wait": 2.0},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 155, "wait": 1.6},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 135, "wait": 2.3},
+		{"kind": "war", "y": 66, "y_to": 104, "to": 4116, "arc": 6, "stick": 0.8, "speed": 135, "wait": 2.3},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 145, "wait": 2.0},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 145, "wait": 1.6},
+		{"kind": "war", "y": 66, "y_to": 104, "to": 4116, "arc": 6, "stick": 0.8, "speed": 150, "wait": 2.0},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 155, "wait": 1.6},
 	],
 	[
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 165, "wait": 0.7},
-		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 165, "wait": 1.7},
-		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 170, "wait": 0.7},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 170, "wait": 1.6},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 0.9},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 1.5},
-		{"kind": "war", "y": 66, "y_to": 110, "from": 4405, "to": 4040, "arc": 6, "stick": 0.0, "speed": 175, "wait": 0.7},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 175, "wait": 1.8},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 165, "wait": 0.7},
+		{"kind": "war", "y": 66, "y_to": 104, "to": 4116, "arc": 6, "stick": 0.8, "speed": 165, "wait": 1.7},
+		{"kind": "war", "y": 66, "y_to": 104, "to": 4116, "arc": 6, "stick": 0.8, "speed": 170, "wait": 0.7},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 170, "wait": 1.6},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 175, "wait": 0.9},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 175, "wait": 1.5},
+		{"kind": "war", "y": 66, "y_to": 104, "to": 4116, "arc": 6, "stick": 0.8, "speed": 175, "wait": 0.7},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 175, "wait": 1.8},
 	],
 	[
-		{"kind": "ride", "y": 112, "y_to": 112, "from": 4446, "to": 4224, "arc": 6, "speed": 100, "back": 105, "home": 4482, "wait": 4.9},
-		{"kind": "war", "y": 88, "y_to": 112, "from": 4405, "to": 4040, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.8},
-		{"kind": "war", "y": 120, "y_to": 121, "from": 4330, "to": 4040, "arc": 4, "stick": 0.0, "speed": 150, "wait": 0.8},
+		{"kind": "ride", "y": 112, "y_to": 112, "to": 4224, "arc": 6, "speed": 100, "back": 105, "wait": 4.9},
+		{"kind": "war", "y": 88, "y_to": 106, "to": 4116, "arc": 4, "stick": 0.8, "speed": 150, "wait": 0.8},
+		{"kind": "war", "y": 120, "y_to": 121, "to": 4116, "arc": 4, "stick": 0.8, "speed": 150, "wait": 0.8},
 	],
 ]
 

@@ -11,7 +11,9 @@ extends RefCounted
 ##
 ## Bubbles never talk over each other: only the newest line has the voice,
 ## and an older one still typing finishes silently. Nor do they talk over
-## the dialogue bar: while it is open, bubbles type without a sound.
+## the dialogue bar: while it is open, bubbles type without a sound. With
+## the narrator on, the bubble with the voice is read aloud (and stays up
+## until he has read it).
 
 ## The bubble that has the voice now.
 static var _voiced: WeakRef
@@ -22,6 +24,7 @@ var line: ChipVoice.Line
 var _shown := 0
 var _t := 0.0
 var _beat := -INF
+var _read := false
 
 
 func _init(line_text: String, who: String) -> void:
@@ -33,6 +36,9 @@ func _init(line_text: String, who: String) -> void:
 
 ## Moves the line on by `delta` seconds; returns how many letters show.
 func step(delta: float) -> int:
+	if line.narrated and not _read and _has_voice():
+		_read = true
+		Narrator.read(text)
 	if _shown >= text.length():
 		return _shown
 	_t += delta
@@ -41,9 +47,10 @@ func step(delta: float) -> int:
 		if line.events.has(_shown):
 			newest = _shown
 		_shown += 1
-	if newest >= 0 and _has_voice() and _t - _beat >= maxf(line.beat_len() * 0.8, 0.065):
+	if newest >= 0 and _t - _beat >= maxf(line.beat_len() * 0.8, 0.065):
 		_beat = _t
-		ChipVoice.speak(speaker, line.events[newest])
+		if _has_voice() and not line.narrated:
+			ChipVoice.speak(speaker, line.events[newest])
 	return _shown
 
 
@@ -56,9 +63,13 @@ func done() -> bool:
 	return _shown >= text.length()
 
 
-## Seconds the bubble should stay up: the typing, then time to read it.
+## Seconds the bubble should stay up: the typing, then time to read it (or
+## to hear it read).
 func hold() -> float:
-	return line.length() + 1.4 + text.length() * 0.03
+	var t := line.length() + 1.4 + text.length() * 0.03
+	if line.narrated:
+		t = maxf(t, Narrator.length_of(text) + 0.8)
+	return t
 
 
 ## Seconds since the last syllable sounded (a mouth can move with it).

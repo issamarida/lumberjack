@@ -163,6 +163,7 @@ func _rebuild() -> void:
 			_items.append({"label": "MUSIC", "kind": "slider", "key": "music"})
 			_items.append({"label": "SOUNDS", "kind": "slider", "key": "sounds"})
 			_items.append({"label": "VOICES", "kind": "slider", "key": "voices"})
+			_items.append({"label": "NARRATOR", "kind": "slider", "key": "narrator"})
 			_items.append({"label": "SUN RAYS", "kind": "toggle", "key": "sun_rays"})
 			_items.append({"label": "AMBIENCE", "kind": "toggle", "key": "leaves"})
 			_items.append({"label": "CINEMATIC", "kind": "toggle", "key": "cinematic"})
@@ -524,6 +525,8 @@ func _adjust(d: int) -> void:
 				Settings.set_value(item["key"], v)
 				if item["key"] == "voices":
 					ChipVoice.preview()
+				elif item["key"] == "narrator":
+					Narrator.preview()
 				else:
 					Audio.play("tick")
 		"toggle", "check":
@@ -661,7 +664,7 @@ func _first_row_y() -> int:
 		Screen.SOLO: return 96
 		Screen.CHAPTERS: return 40
 		Screen.PAUSE: return 82
-		Screen.SETTINGS: return 56
+		Screen.SETTINGS: return 52
 		Screen.JOIN: return 54
 		Screen.CONNECTING: return 120
 		Screen.LOBBY: return 110
@@ -674,15 +677,18 @@ func _centered() -> bool:
 
 
 ## The lobby packs its rows tighter (up to six under the stumps), and so does
-## the network check under its readout.
+## the network check under its readout; the settings a little, so all ten
+## rows clear the hint along the bottom.
 func _row_h() -> int:
+	if screen == Screen.SETTINGS:
+		return 11
 	return 10 if screen in [Screen.LOBBY, Screen.CHECK] else ROW_H
 
 
 func _row_at(p: Vector2) -> int:
 	for i in _items.size():
 		var y := _first_row_y() + i * _row_h()
-		var rect := Rect2(80, y - 3, 160, ROW_H - 1) if _centered() else Rect2(LABEL_X - 10, y - 3, VALUE_R - LABEL_X + 14, ROW_H - 1)
+		var rect := Rect2(80, y - 3, 160, _row_h() - 1) if _centered() else Rect2(LABEL_X - 10, y - 3, VALUE_R - LABEL_X + 14, _row_h() - 1)
 		if rect.has_point(p):
 			return i
 	return -1
@@ -1056,7 +1062,9 @@ func _draw_home() -> void:
 	var w := 82 + cols * col_w
 	var x0 := 10
 	var h := 70 if cols == 1 else 84
-	_panel(Rect2(x0, 22, w, h), 0.74)
+	# A lighter panel than most: the northern lights through the window
+	# behind it still show.
+	_panel(Rect2(x0, 22, w, h), 0.6)
 	PixelFont.draw_wavy(self, "HOME AT LAST", x0 + w / 2.0, 27, TEXT, 2, SHADOW, _t)
 	var labels := ["MANGOES", "CHOPPED", "CARVINGS", "BEST CHAIN"]
 	var keys := ["mangoes", "chopped", "carvings", "chain"]

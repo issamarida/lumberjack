@@ -10,14 +10,18 @@ const PARALLAX := 0.3
 var _items: Array = []   # [Texture2D, Vector2]
 
 
-func _init(w := 3440, with_curtains := true) -> void:
+func _init(w := 3440, with_curtains := true, clear_of: Array = []) -> void:
 	z_index = 20
 	width = w
 	curtains = with_curtains
+	clear = clear_of
 
 
 var width := 3440
 var curtains := true
+## Stretches of the world (Vector2(x0, x1)) no curtain hangs over: they
+## scroll past at their own speed, so this is where the camera is.
+var clear: Array = []
 
 
 func _ready() -> void:
@@ -29,9 +33,22 @@ func _ready() -> void:
 		x += rng.randf_range(170.0, 300.0)
 	x = 140.0
 	while curtains and x < width * (1.0 + PARALLAX) + 200.0:
-		_items.append([_bake_curtain(rng), Vector2(x, -128 + rng.randi_range(0, 10))])
+		var curtain := _bake_curtain(rng)
+		var at := Vector2(x, -128 + rng.randi_range(0, 10))
+		if not _over_clear(x):
+			_items.append([curtain, at])
 		x += rng.randf_range(240.0, 420.0)
 	queue_redraw()
+
+
+## True if a curtain at x would come into view while the camera looks at a
+## cleared stretch (a curtain shows at x - (1 + PARALLAX) * the camera's left).
+func _over_clear(x: float) -> bool:
+	var k := 1.0 + PARALLAX
+	for span: Vector2 in clear:
+		if x >= k * (span.x - 224.0) - 56.0 and x <= k * span.y + 320.0:
+			return true
+	return false
 
 
 ## Called with the camera's top-left each frame.

@@ -16,9 +16,11 @@ extends Node2D
 ##   zone     Vector2(x0, x1): throws come while anyone stands between these x
 ##   throws   Array of throw specs, played in order and looped. Each is a
 ##            ThrownSpear spec ("kind", "style", "y", "from", "to", "y_to",
-##            "arc", "speed", "stick", "back", "home") plus "wait": seconds
-##            until the next throw. Several throws can share a moment: give
-##            the first "wait": 0.
+##            "arc", "speed", "stick", "back", "home", "enter") plus "wait":
+##            seconds until the next throw. Several throws can share a
+##            moment: give the first "wait": 0. A throw with a run-up
+##            ("enter") is thrown that much earlier, so it still passes
+##            `from` on the beat.
 ##   style    the style for throws that do not name one ("giant" or "ice")
 ##   lead     wind-up before each spear leaves the hand (default 1.0 s)
 ##   start    pause before the first throw once someone arrives (default 1.0)
@@ -46,7 +48,10 @@ signal winding(spear: ThrownSpear)
 
 var level: Level
 var zone := Vector2(0, 320)
-var throws: Array = []
+var throws: Array = []:
+	set(table):
+		throws = table
+		_run_ups.clear()
 var style := "giant"
 var lead := 1.0
 var start := 1.0
@@ -59,6 +64,8 @@ var _i := 0
 var _next := 0.0
 var _idle := 0.0
 var _done := false
+## Each throw's run-up in seconds, worked out once: index -> seconds.
+var _run_ups := {}
 
 
 func _init(opts := {}) -> void:
@@ -119,9 +126,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_idle = 0.0
 	_next -= delta
-	while _next <= 0.0 and not _done:
+	while not _done and _next <= _run_up(_i):
 		var spec: Dictionary = throws[_i]
-		throw_spec(spec)
+		# (Never so late that a run-up would cut its own wind-up short.)
+		throw_spec(spec, maxf(_next, _run_up(_i)))
 		_next += float(spec.get("wait", 2.0))
 		_i += 1
 		if _i >= throws.size():
@@ -138,15 +146,23 @@ func crew_in_zone() -> bool:
 	return false
 
 
-## Host: throws one spear now (it leaves the hand `lead` seconds from now).
-func throw_spec(spec: Dictionary) -> void:
+## Seconds of run-up throw `i` has (see ThrownSpear "enter").
+func _run_up(i: int) -> float:
+	if not _run_ups.has(i):
+		_run_ups[i] = ThrownSpear.run_up_of(throws[i])
+	return _run_ups[i]
+
+
+## Host: throws one spear now. It passes `from` (its t0) `lead` + `later`
+## seconds from now; a run-up leaves the hand that much before.
+func throw_spec(spec: Dictionary, later := 0.0) -> void:
 	if not Net.is_host():
 		return
 	var s := spec.duplicate()
 	s.erase("wait")
 	if not s.has("style"):
 		s["style"] = style
-	s["t0"] = level.clock + lead
+	s["t0"] = level.clock + lead + later
 	s["lead"] = lead
 	s["shadow"] = shadow
 	level.broadcast(self, "_throw", [_n, s])

@@ -4,7 +4,10 @@ extends CanvasLayer
 ## screen: a hazy giant rises in the background at the edge the spear will
 ## come from and winds up; 0.75 s before the spear flies into view, a glint
 ## flashes and an arrow lights up at that edge, at the height its arc will
-## cross it.
+## cross it. The giant's throwing arm swings through at that same height,
+## and the spear slides out past his hand. A spear thrown from behind
+## something already in view (a stump, a bank) gets its glint and arrow
+## where it will come out instead, and no giant.
 ##
 ## The arrow says which kind is coming: a red double chevron for a war spear
 ## (strike it or get out of the way), a golden bar with a point for a riding
@@ -14,6 +17,10 @@ extends CanvasLayer
 
 const WARN := 0.75
 const INK := Color("2b1a17")
+## How far inside the edge the hazy giant's hand lets go.
+const HAND_IN := 76.0
+## The hazy giants are mist, not solid: this see-through.
+const SHADOW_ALPHA := 0.7
 
 const ARROW_WAR := [
 	"KK...KK....",
@@ -44,6 +51,9 @@ var _shadows: Node2D
 var _top_left := Vector2.ZERO
 ## The silhouette frames for each side, once painted: [from the left, right].
 var _shadow_art: Array = [{}, {}]
+## Where (and when) each spear first shows: the hand, or the face of the
+## stump or bank it was thrown from behind. spear -> [t, world point].
+var _emerge := {}
 static var _tex := {}
 
 
@@ -81,7 +91,9 @@ func _ready() -> void:
 
 func watch(spear: ThrownSpear) -> void:
 	_spears.append(spear)
-	spear.tree_exiting.connect(func() -> void: _spears.erase(spear))
+	spear.tree_exiting.connect(func() -> void:
+		_spears.erase(spear)
+		_emerge.erase(spear))
 
 
 func _process(_delta: float) -> void:
@@ -93,6 +105,9 @@ func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam:
 		_top_left = (cam.get_screen_center_position() - View.size / 2.0).round()
+	for spear in _spears:
+		if is_instance_valid(spear) and not _emerge.has(spear):
+			_emerge[spear] = _emergence(spear)
 	if is_instance_valid(_shadows):
 		_shadows.position = _top_left
 		_shadows.queue_redraw()
@@ -106,16 +121,48 @@ func enters_view(spear: ThrownSpear) -> float:
 	var t := INF
 	var left := _top_left.x
 	var right := _top_left.x + View.size.x
-	if spear.from_pt.x >= left and spear.from_pt.x <= right:
-		t = spear.t0
-	elif spear.dir > 0 and spear.from_pt.x < left:
+	if thrown_in_view(spear):
+		t = _emerged(spear)[0]
+	elif spear.dir > 0 and spear.launch_pt.x < left:
 		t = spear.time_at_x(left)
-	elif spear.dir < 0 and spear.from_pt.x > right:
+	elif spear.dir < 0 and spear.launch_pt.x > right:
 		t = spear.time_at_x(right)
 	if is_inf(t):
 		return INF
 	var sy := spear.tip_at(t).y - _top_left.y
 	return t if sy > -12.0 and sy < View.size.y + 6.0 else INF
+
+
+## True if it first shows on this screen (it comes out from behind
+## something there, rather than in at an edge).
+func thrown_in_view(spear: ThrownSpear) -> bool:
+	var x := (_emerged(spear)[1] as Vector2).x
+	return x >= _top_left.x and x <= _top_left.x + View.size.x
+
+
+func _emerged(spear: ThrownSpear) -> Array:
+	return _emerge[spear] if _emerge.has(spear) else [spear.launch_time(), spear.launch_pt]
+
+
+## Steps along the flight from the hand until the point is out of anything
+## solid it was thrown from behind.
+func _emergence(spear: ThrownSpear) -> Array:
+	var space := level.get_world_2d().direct_space_state
+	var q := PhysicsPointQueryParameters2D.new()
+	q.collision_mask = 1
+	var t := spear.launch_time()
+	for i in 90:
+		var p := spear.tip_at(t)
+		q.position = p
+		var inside := false
+		for hit: Dictionary in space.intersect_point(q, 4):
+			if not (hit["collider"] is ThrownSpear):
+				inside = true
+				break
+		if not inside:
+			return [t, p]
+		t += 1.0 / 60.0
+	return [spear.launch_time(), spear.launch_pt]
 
 
 func _draw_ui() -> void:
@@ -130,18 +177,23 @@ func _draw_ui() -> void:
 		var war := spear.kind == "war"
 		var y := clampf(roundf(spear.tip_at(t_in).y - _top_left.y), 22.0, View.size.y - 8.0)
 		var from_left := spear.dir > 0
+		var side := 1.0 if from_left else -1.0
+		# At the edge it comes in from, or where it will come out from behind
+		# something on screen.
 		var edge_x := 0.0 if from_left else View.size.x - 1.0
+		if thrown_in_view(spear):
+			edge_x = roundf((_emerged(spear)[1] as Vector2).x - _top_left.x + side)
 		# The glint: the point catching the light just out of sight.
 		var since := now - (t_in - WARN)
 		var big := since < 0.14
 		if big or fmod(since, 0.24) < 0.08:
-			_star(Vector2(edge_x + (1 if from_left else -1), y), 3 if big else 1)
+			_star(Vector2(edge_x + side, y), 3 if big else 1)
 		# The arrow nudges inward as the spear gets close; war spears blink.
 		if war and k > 0.55 and fmod(since, 0.12) < 0.05:
 			continue
 		var tex := _arrow(war, from_left, spear.style == "ice")
 		var nudge := roundf(k * 3.0)
-		var ax := 4.0 + nudge if from_left else View.size.x - 4.0 - nudge - tex.get_width()
+		var ax := edge_x + 4.0 + nudge if from_left else edge_x - 3.0 - nudge - tex.get_width()
 		_ui.draw_texture(tex, Vector2(ax, y - floorf(tex.get_height() / 2.0)))
 
 
@@ -174,15 +226,19 @@ static func _arrow(war: bool, pointing_right: bool, ice := false) -> Texture2D:
 # --- the giants winding up in the background ------------------------------------
 
 ## For each side, the throw whose wind-up should show now: a giant rises out
-## of the mist, draws the spear back over its head, lets fly, and sinks away.
+## of the mist, draws the spear back over its head, swings it through at the
+## height it will fly, follows through as it slides out past his hand, and
+## sinks away.
 func _draw_shadows() -> void:
 	var now := level.clock
 	var best := {}  # side -> [spear, t_in]
 	for spear in _spears:
 		if not is_instance_valid(spear) or not spear.shadow or spear.state > ThrownSpear.State.FLYING:
 			continue
+		if thrown_in_view(spear):
+			continue
 		var t_in := enters_view(spear)
-		if is_inf(t_in) or now < t_in - spear.lead or now > t_in + 0.6:
+		if is_inf(t_in) or now < t_in - spear.lead or now > t_in + 1.4:
 			continue
 		var side := -1 if spear.dir > 0 else 1
 		if not best.has(side) or t_in < float(best[side][1]):
@@ -190,26 +246,37 @@ func _draw_shadows() -> void:
 	for side: int in best:
 		var spear: ThrownSpear = best[side][0]
 		var t_in: float = best[side][1]
+		# Baked facing into the screen from the left; mirrored for the right.
+		var art: Dictionary = _shadow_art[0 if side < 0 else 1]
+		if art.is_empty():
+			continue
+		# His hand lets go HAND_IN inside the edge: the swing through lasts
+		# until the point is past it.
+		var hand_x := HAND_IN if side < 0 else View.size.x - HAND_IN
+		var t_hand := spear.time_at_x(_top_left.x + hand_x)
+		if is_inf(t_hand):
+			t_hand = t_in + 0.3
+		var t_out := t_hand + 0.08
 		var u := now - (t_in - spear.lead)
 		var rise := clampf(u / 0.28, 0.0, 1.0)
 		var frame := 1
 		var sink := 0.0
 		if u < 0.28:
 			frame = 0
-		elif now > t_in - 0.18 and now < t_in + 0.12:
+		elif now > t_in - 0.12 and now < t_out:
 			frame = 2
-		elif now >= t_in + 0.12:
+		elif now >= t_out:
 			frame = 3
-			sink = clampf((now - t_in - 0.12) / 0.48, 0.0, 1.0)
-		# Baked facing into the screen from the left; mirrored for the right.
-		var art: Dictionary = _shadow_art[0 if side < 0 else 1]
-		if art.is_empty():
+			sink = clampf((now - t_out - 0.1) / 0.5, 0.0, 1.0)
+		if sink >= 1.0:
 			continue
 		var tex: Texture2D = (art["frames"] as Array)[frame]
 		var w := tex.get_width()
 		var shake := (1.0 if int(now * 22.0) % 2 == 0 else 0.0) if frame == 1 and u > 0.5 else 0.0
-		# Head just inside the edge, the rest of him out of sight and in the mist.
-		var head := GiantArt.SHADOW_HEAD
-		var y := roundf(44.0 - head.y + (1.0 - rise) * 80.0 + sink * 90.0)
-		var x := 4.0 - head.x + shake if side < 0 else View.size.x - 4.0 - (w - head.x) + shake
-		_shadows.draw_texture(tex, Vector2(x, y), Color(1, 1, 1, rise * (1.0 - sink)))
+		# The swing comes through at the height the spear crosses the edge
+		# (his head kept on screen for the highest throws).
+		var hand := GiantArt.SHADOW_HAND
+		var lane := spear.tip_at(t_in).y - _top_left.y
+		var y := roundf(maxf(lane - hand.y, 30.0 - GiantArt.SHADOW_HEAD.y) + (1.0 - rise) * 80.0 + sink * 90.0)
+		var x := hand_x - hand.x + shake if side < 0 else hand_x - (w - hand.x) + shake
+		_shadows.draw_texture(tex, Vector2(x, y), Color(1, 1, 1, SHADOW_ALPHA * rise * (1.0 - sink)))

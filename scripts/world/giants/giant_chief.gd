@@ -20,7 +20,11 @@ enum Phase { WAITING, FIGHT, SCENE, DONE }
 const SINK := 80
 ## Where a blade meets the whetstone, from the wheel's centre.
 const GRIND_AT := Vector2(-19, 2)
-const POSES := ["idle", "windup", "windupride", "throw", "laugh", "hold", "grind", "point"]
+const POSES := ["idle", "windup", "winduplow", "windupride", "throw", "throwhigh", "throwride", "laugh", "hold", "grind", "point"]
+## War spears thrown above this world y go "throwhigh" (over the crew's hats).
+const HIGH_Y := 100.0
+## Riding spears are reeled in behind him, this far along from his hand.
+const REEL_BEHIND := Vector2(110, -4)
 const CARVING_GIANT := [
 	"..KKK...",
 	".KWWWK..",
@@ -47,6 +51,8 @@ var wave := 0
 var step := -1
 
 var _thrower: GiantThrower
+## The spear he is winding up (drawn in his hand until it flies).
+var _held: ThrownSpear
 var _pose := "idle"
 var _pose_until := -1.0
 var _bubble := ""
@@ -81,13 +87,16 @@ func _init(opts := {}) -> void:
 func _ready() -> void:
 	GiantArt.prefetch.call_deferred(POSES.map(func(p: String) -> String: return "chief/" + p))
 	_thrower = GiantThrower.new({"zone": Vector2(arena_x - 120.0, trail_x + 60.0), "shadow": false, "armed": false,
-		"throws": waves[0] if waves.size() > 0 else [], "loop": false, "start": 1.0})
+		"throws": from_hand(waves[0]) if waves.size() > 0 else [], "loop": false, "start": 1.0})
 	_thrower.level = level
 	level.register(_thrower, "%s/throws" % str(level.id_of(self)))
 	add_child(_thrower)
 	for i in range(1, waves.size()):
-		_thrower.prewarm(waves[i])
+		_thrower.prewarm(from_hand(waves[i]))
 	_thrower.winding.connect(_on_winding)
+	for kind: String in ["war", "ride"]:
+		GiantArt.held_spear_art(kind, GiantArt.WINDUP_AIM)
+	GiantArt.held_spear_art("war", GiantArt.WINDUP_LOW_AIM)
 	_wheel_frames = GiantChief.bake_wheel()
 	_frame_tex = GiantChief.bake_wheel_frame()
 	_trail_tex = GiantChief.bake_trailhead()
@@ -181,20 +190,66 @@ func _wave(n: int) -> void:
 	if n == 3:
 		Audio.play("giant_laugh", -4.0)
 	if Net.is_host() and waves.size() >= n:
-		_thrower.throws = waves[n - 1]
+		_thrower.throws = from_hand(waves[n - 1])
 		_thrower.loop = n == 3
 		_thrower.restart(1.6)
 		_thrower.arm()
 
 
+## Each throw in a wave leaves from his hand: its spear starts where he
+## holds it as he lets go (low, high, or slid out underarm), and a riding
+## spear comes back to that hand, lets its riders down on his ledge, and is
+## reeled in behind him. No arrows: his wind-up says it all (a spear held
+## down low will fly low, one drawn back over his head flies high).
+func from_hand(table: Array) -> Array:
+	var out: Array = []
+	for spec: Dictionary in table:
+		var s := spec.duplicate()
+		var kind := str(s.get("kind", "war"))
+		var sink := 2.0 if kind == "ride" else 0.0
+		var y := float(s.get("y", 100.0))
+		var hand := hand_at(throw_pose(kind, y))
+		var to := Vector2(float(s["to"]), float(s.get("y_to", y)) + sink)
+		var aim := ((to - hand) + Vector2(0, -4.0 * float(s.get("arc", 6.0)))).normalized()
+		var length := float(ThrownSpear.KINDS["ride" if kind == "ride" else "war"]["len"])
+		s["from"] = (hand + aim * length * GiantArt.GRIP).round()
+		s["signs"] = false
+		if kind == "ride":
+			s.erase("home")
+			s["reel"] = hand + REEL_BEHIND
+		out.append(s)
+	return out
+
+
+## The pose he lets a spear of this kind fly from, thrown at world height y.
+static func throw_pose(kind: String, y: float) -> String:
+	if kind == "ride":
+		return "throwride"
+	return "throwhigh" if y < HIGH_Y else "throw"
+
+
+## The pose he winds a spear up in.
+func windup_pose(spear: ThrownSpear) -> String:
+	if spear.kind == "war" and spear.from_pt.y >= HIGH_Y:
+		return "winduplow"
+	return GiantArt.windup_pose(spear.kind)
+
+
+## Where his throwing hand is in a pose, in the world.
+func hand_at(pose: String) -> Vector2:
+	return global_position + Vector2(-160, -262 + SINK) + GiantArt.chief_hand(pose)
+
+
 func _on_winding(spear: ThrownSpear) -> void:
-	_pose = GiantArt.windup_pose(spear.kind)
-	_pose_until = spear.t0 + 0.35
+	_held = spear
+	_pose = windup_pose(spear)
+	_pose_until = spear.launch_time() + 0.35
+	var throw_as := throw_pose(spear.kind, spear.from_pt.y)
 	var tw := create_tween()
-	tw.tween_interval(maxf(spear.t0 - level.clock - 0.14, 0.0))
+	tw.tween_interval(maxf(spear.launch_time() - level.clock - 0.08, 0.0))
 	tw.tween_callback(func() -> void:
 		if phase == Phase.FIGHT:
-			_pose = "throw"
+			_pose = throw_as
 			Audio.play("giant_hm", -10.0, 0.15))
 
 
@@ -394,6 +449,7 @@ func _draw() -> void:
 		at += Vector2(0, -1 if int(_t * 16.0) % 2 == 0 else 0)
 	if not d.is_empty():
 		draw_texture(d["tex"], at)
+		_draw_held(at)
 	# The whetstone: a stone wheel on a timber frame, spinning while he grinds.
 	var w := wheel_at - global_position
 	draw_texture(_frame_tex, w + Vector2(-28, -24))
@@ -412,6 +468,21 @@ func _draw() -> void:
 		_draw_bubble(d)
 
 
+## The spear in his hand until it flies: drawn back over his head through
+## the wind-up, then just where it leaves his hand as he lets go (the very
+## spot it flies from).
+func _draw_held(at: Vector2) -> void:
+	if _held == null or not is_instance_valid(_held) or _held.state != ThrownSpear.State.WAITING:
+		return
+	if _pose.begins_with("windup"):
+		var aim := GiantArt.WINDUP_LOW_AIM if _pose == "winduplow" else GiantArt.WINDUP_AIM
+		GiantArt.held_spear(self, _held, at + GiantArt.chief_hand(_pose), aim)
+	elif _pose.begins_with("throw"):
+		var p := _held.pose_at(_held.launch_time())
+		var art: Array = ThrownSpear.art(_held.kind, _held.style, p["step"], false)
+		draw_texture(art[0], ((p["center"] as Vector2) - global_position).round() + (art[1] as Vector2))
+
+
 ## A speech bubble beside his head, in the pixel font.
 func _draw_bubble(d: Dictionary) -> void:
 	var rows := Story.wrap(_bubble, 112)
@@ -420,7 +491,8 @@ func _draw_bubble(d: Dictionary) -> void:
 		wmax = maxi(wmax, PixelFont.width(r))
 	var head: Vector2 = _origin(d) + (d["head"] as Vector2)
 	var size := Vector2(wmax + 8, rows.size() * 7 + 5)
-	var box := Rect2((head + Vector2(-58 - size.x, -24)).round(), size)
+	# (Clear of his hand raised over his head, and the spear in it.)
+	var box := Rect2((head + Vector2(-96 - size.x, -24)).round(), size)
 	var ink := Color("2b1a17")
 	var paper := Color("fff1cf")
 	draw_rect(box.grow(1), ink)

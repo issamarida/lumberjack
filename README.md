@@ -185,6 +185,7 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 | Music | 0–10 |
 | Sounds | 0–10 |
 | Voices | 0–10, everyone's chiptune voice as their words type out (part of Sounds) |
+| Narrator | 0–10, the storyteller reading every line aloud (0 brings back the chiptune voices) |
 | Sun rays | God rays and the glinting dust motes inside them |
 | Ambience | Drifting leaves, fireflies, rain and sparkles (landing bursts always play) |
 | Cinematic | The film look: a warm colour grade per place, a soft vignette and a little grain |
@@ -241,6 +242,12 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
   sounds the same, rising on questions and punchier on exclamations, with pauses at commas
   and full stops. Barnaby gurgles low, Pip beeps and boops, the giants rumble, cats mew and
   the narrator purrs like a typewriter. Faces bob and their jaws drop a pixel in time.
+- **The narrator.** An old storyteller reads every line aloud, narration and dialogue alike,
+  like a grandfather reading a book to a room full of children (`scripts/autoload/narrator.gd`).
+  Each line has its own recorded clip in `assets/voice/`, named after the line's text and made
+  offline by `tools/narrate.py` with an open-licensed text-to-speech voice; the text types out
+  at his pace, the music steps back a little underneath, Enter stops him and moves on, and
+  holding Enter skips the scene in silence.
 - **Film look.** One grade pass over each frame (`shaders/post/grade.gdshader`): lifted warm
   shadows, highlights that ease into cream instead of clipping, a soft vignette, ordered
   grain on the pixel grid and a whisper of halation around the brightest lights. Each place
@@ -250,7 +257,7 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
 ```
 scenes/main.tscn          entry scene
 scripts/main.gd           wiring: layers, cameras, the campaign's flow
-scripts/autoload/         Settings (+ input map), Audio, Net (rooms), Run (the campaign)
+scripts/autoload/         Settings (+ input map), Audio, Narrator, Net (rooms), Run (the campaign)
 scripts/core/             sprites, crew, pixel font, particle bursts, daylight
 scripts/player/           the lumberjack (local or puppet), chop-boost, seeds
 scripts/levels/           Campaign and the nine LevelDefs
@@ -260,8 +267,9 @@ scripts/ui/               HUD, menus and lobby, cutscenes, dialogue box, end car
 scripts/net/              the network check (NetCheck) and its second-process probe
 shaders/                  backdrop, god rays, backdrops/ per level, post/ (the film grade)
 docs/                     screenshots (ignored by Godot)
+assets/voice/             the narrator's clips, one per line (tools/narrate.py)
 tools/                    release script, pre-release check, line checker, music composer,
-                          sprite previewer
+                          narrator, sprite previewer
 ```
 
 ### Tinkering
@@ -269,7 +277,7 @@ tools/                    release script, pre-release check, line checker, music
 - Check the whole game headless: `godot --headless --path . res://tools/verify.tscn` loads
   every script and plays every level for a moment (exit code 0 = all good), and
   `godot --headless --path . res://tools/check_lines.tscn` checks every line of text for
-  every crew (only the font's letters, nothing wider than its box).
+  every crew (only the font's letters, nothing wider than its box, a narrator clip for each).
 - Edit a route in its `scripts/levels/l*_*.gd` (the `LAYOUT` table; kinds are listed in
   `scripts/levels/level_def.gd`).
 - Check the network framework from the command line (the release script runs this before
@@ -279,6 +287,10 @@ tools/                    release script, pre-release check, line checker, music
 - Try a room on one computer: run the game twice, Create Room in one and Join Room in the
   other (it finds rooms on the same machine). `HB_PORT=7800` moves both ports for testing.
 - Re-render the soundtrack: `python3 tools/compose_music.py` (needs numpy and ffmpeg).
+- Changed a line? Record it again: export the lines with
+  `LINES_EXPORT=/tmp/spoken.json godot --headless --path . res://tools/check_lines.tscn`,
+  then run `tools/narrate.py /tmp/spoken.json` (its opening comment says how to set it up);
+  only new or changed lines are rendered.
 - Preview sprite art: `python3 tools/preview_sprites.py sheet.png` (needs Pillow).
 
 ## Publishing on itch.io
