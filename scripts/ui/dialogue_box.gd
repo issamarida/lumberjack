@@ -13,15 +13,16 @@ extends CanvasLayer
 ## until the last line closes. In a room the host shows the same lines on
 ## every screen and anyone can move them on; `closed(key)` fires everywhere.
 ##
-## Everyone speaks in their own chiptune voice (ChipVoice), syllable by
-## syllable as the letters appear, at their own pace; the face bobs and its
-## jaw drops a pixel with each syllable and the name plate brightens. With
-## the narrator on, he reads each line aloud instead (Narrator), at his own
-## unhurried pace while the text types out quickly ahead of him, and a line
-## stays up until he has finished it.
+## Everyone speaks in their own recorded voice (Narrator: the storyteller
+## for narration, each speaker's own for what they say), at their own pace
+## while the text types out quickly ahead, and a line stays up until it has
+## been said; a line with no recording is spoken in the speaker's chiptune
+## voice (ChipVoice), syllable by syllable as the letters appear. The face
+## bobs and its jaw drops a pixel with each syllable, the name plate
+## brightens, and the story's key words show in colour (Story.tints).
 ##
-## Enter while a line is typing shows all of it at once (he reads on); the
-## next Enter stops him and moves on to the next line. Holding Enter skips
+## Enter while a line is typing shows all of it at once (the voice goes on);
+## the next Enter stops it and moves on to the next line. Holding Enter skips
 ## the rest of the conversation (in a room, for everyone, as any tap does).
 ## In a conversation that stops play, jump and chop do the same as Enter,
 ## the top letterbox bar closes in and the music steps back a little. With
@@ -339,7 +340,7 @@ func _draw_ui() -> void:
 	var left := int(_chars)
 	var y := top + 12
 	for r in rows:
-		PixelFont.draw(_ui, r.substr(0, clampi(left, 0, r.length())), Vector2(TEXT_X, y), TEXT)
+		PixelFont.draw_tinted(_ui, r.substr(0, clampi(left, 0, r.length())), Vector2(TEXT_X, y), TEXT, Story.tints(r))
 		left -= r.length() + 1
 		y += 7
 	if _chars >= str(l["text"]).length() and fmod(_t, 0.8) < 0.5:

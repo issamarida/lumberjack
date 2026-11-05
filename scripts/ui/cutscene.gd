@@ -676,7 +676,7 @@ func _draw_ui() -> void:
 		for r in rows:
 			var x := floorf(160 - PixelFont.width(r) / 2.0)
 			var shown := r.substr(0, clampi(left, 0, r.length()))
-			PixelFont.draw(_ui, shown, Vector2(x, y), TEXT)
+			PixelFont.draw_tinted(_ui, shown, Vector2(x, y), TEXT, Story.tints(r))
 			if caret.x < 0.0 and left >= 0 and left <= r.length():
 				caret = Vector2(x + PixelFont.width(shown) + (2 if shown != "" else 0), y)
 			left -= r.length() + 1

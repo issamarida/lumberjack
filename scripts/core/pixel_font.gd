@@ -69,6 +69,19 @@ static func draw_wavy(ci: CanvasItem, text: String, center_x: float, y: float, c
 		x += _advance(text[i]) * scale
 
 
+## Draws text with some letters in their own colour: tints[i] is a Color for
+## letter i, or null for `color` (Story.tints marks the story's key words).
+static func draw_tinted(ci: CanvasItem, text: String, pos: Vector2, color: Color, tints: Array) -> void:
+	text = text.to_upper()
+	var origin := pos.floor()
+	for i in text.length():
+		var ch := text[i]
+		var c: Color = tints[i] if i < tints.size() and tints[i] != null else color
+		for p: Vector2 in _pixels(ch):
+			ci.draw_rect(Rect2(origin + p, Vector2.ONE), c)
+		origin.x += _advance(ch)
+
+
 static func _run(ci: CanvasItem, text: String, pos: Vector2, color: Color, scale: int) -> void:
 	var px := Vector2(scale, scale)
 	var origin := pos

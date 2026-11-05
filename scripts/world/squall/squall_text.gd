@@ -38,7 +38,7 @@ const PLAN := [
 
 const WAKE := [
 	{"npc": SQUALL, "text": "WHO GOES THERE? LITTLE AXES? I CHASED YOU SOUTH ONCE ALREADY."},
-	{"npc": SQUALL, "text": "SOUTH... GO BACK SOUTH, LITTLE AXES."},
+	{"npc": SQUALL, "text": "NO GIANTS CAME TO SEE ME OFF THIS YEAR. SO HERE I SIT. GO BACK SOUTH."},
 	{"who": "barnaby", "solo": "NOT A CHANCE. THAT'S MY HOUSE YOU'RE SITTING ON.", "crew": "NOT A CHANCE. THAT'S OUR HOUSE YOU'RE SITTING ON."},
 ]
 
@@ -85,7 +85,7 @@ const CREW_BARKS := {
 
 const SIGH := [
 	{"npc": SQUALL, "text": "OH... OH, THAT'S BETTER."},
-	{"npc": SQUALL, "text": "I HAD FORGOTTEN HOW TO STOP. ROUND AND ROUND, EVERY AUTUMN..."},
+	{"npc": SQUALL, "text": "EVERY AUTUMN SOMEBODY SEES ME OFF. THIS YEAR NOBODY DID, AND I FORGOT HOW TO STOP."},
 	{"npc": SQUALL, "solo": "THANK YOU, LITTLE AXE. NEXT YEAR I'LL COME BY GENTLE.", "crew": "THANK YOU, LITTLE AXES. NEXT YEAR I'LL COME BY GENTLE."},
 	{"who": "otto", "text": "LOOK. A RAINBOW, RIGHT OVER THE LAKE.", "else": "barnaby"},
 ]

@@ -196,8 +196,8 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 | --- | --- |
 | Music | 0–10 |
 | Sounds | 0–10 |
-| Voices | 0–10, everyone's chiptune voice as their words type out (part of Sounds) |
-| Narrator | 0–10, the storyteller reading every line aloud (0 brings back the chiptune voices) |
+| Voices | 0–10, everyone in the story speaking in their own voice (0: silent) |
+| Narrator | 0–10, the storyteller reading the narration aloud (0: a soft chiptune purr) |
 | Sun rays | God rays and the glinting dust motes inside them |
 | Ambience | Drifting leaves, fireflies, rain and sparkles (landing bursts always play) |
 | Cinematic | The film look: a warm colour grade per place, a soft vignette and a little grain |
@@ -260,14 +260,22 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
   vowel group as the letters appear, pitched from the word's own letters so a word always
   sounds the same, rising on questions and punchier on exclamations, with pauses at commas
   and full stops. Barnaby gurgles low, Pip beeps and boops, the giants rumble, cats mew and
-  the narrator purrs like a typewriter. Faces bob and their jaws drop a pixel in time.
-- **The narrator.** An old storyteller reads every line aloud, narration and dialogue alike,
-  like a grandfather reading a book to a room full of children (`scripts/autoload/narrator.gd`).
-  Each line has its own recorded clip in `assets/voice/`, named after the line's text and made
-  offline by `tools/narrate.py` with an open-licensed text-to-speech voice. The text types
-  out quickly while he reads on at his own unhurried pace, the music steps back a little
-  underneath, the next line waits for him, Enter stops him and moves on, and holding Enter
-  skips the scene in silence.
+  the narrator purrs like a typewriter. Faces bob and their jaws drop a pixel in time. Any
+  line without a recording is spoken this way.
+- **A voice for everyone.** An old storyteller reads the narration (the cutscenes, the
+  carvings' memories) like a grandfather reading a book to a room full of children, and
+  everyone in the story speaks in their own voice (`scripts/autoload/narrator.gd`): Barnaby
+  warm and gravelly, Hilde clipped and clear, Pip high and quick, Otto deep and slow, the five
+  villagers, Gunnar and the chief booming from giant throats, and the Old Squall howling
+  through its own wind and echo. Every clip is in `assets/voice/`, found by who says it and
+  what they say (so Hilde's line said by Barnaby in a solo run is Barnaby's own recording),
+  and made offline by `tools/narrate.py` from blends of Kokoro-82M's stock synthetic voices
+  (Apache-2.0; no real person's voice is cloned). The text types out quickly while the voice
+  speaks at its own pace, the music steps back a little underneath, the next line waits,
+  Enter stops it and moves on, and holding Enter skips the scene in silence.
+- **Key words in colour.** The words the story turns on (the Old Squall, Moss and home, the
+  giants and their moot, the high pass north, the carvings) are picked out in their own
+  colours wherever they are said, so a glance at a line tells you what it is about.
 - **Light.** Sun shafts are a screen pass (`shaders/god_rays.gdshader`) that marches toward
   the sun through what is drawn: bright sky between the trunks lets light through, anything
   dark blocks it, so beams pour through the gaps and every silhouette casts a shadow down
@@ -291,7 +299,7 @@ scripts/ui/               HUD, menus and lobby, cutscenes, dialogue box, end car
 scripts/net/              the network check (NetCheck) and its second-process probe
 shaders/                  backdrop, god rays, backdrops/ per level, post/ (the film grade)
 docs/                     screenshots (ignored by Godot)
-assets/voice/             the narrator's clips, one per line (tools/narrate.py)
+assets/voice/             every voice clip: the storyteller's and the cast's (tools/narrate.py)
 tools/                    release script, pre-release check, line checker, music composer,
                           narrator, sprite previewer
 ```
@@ -301,7 +309,7 @@ tools/                    release script, pre-release check, line checker, music
 - Check the whole game headless: `godot --headless --path . res://tools/verify.tscn` loads
   every script and plays every level for a moment (exit code 0 = all good), and
   `godot --headless --path . res://tools/check_lines.tscn` checks every line of text for
-  every crew (only the font's letters, nothing wider than its box, a narrator clip for each).
+  every crew (only the font's letters, nothing wider than its box, a voice clip for each).
 - Edit a route in its `scripts/levels/l*_*.gd` (the `LAYOUT` table; kinds are listed in
   `scripts/levels/level_def.gd`).
 - Check the network framework from the command line (the release script runs this before

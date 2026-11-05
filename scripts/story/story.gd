@@ -17,6 +17,54 @@ class_name Story
 ## {WHO} (the speaker) and {FINDER}. The 3x5 font is capitals only, so lines
 ## are written in capitals; wrap() keeps long ones inside the screen.
 
+## The story's key words, picked out in colour wherever they are said, so a
+## glance at a line tells you what it is about: the storm, home, the giants,
+## the road north, the carvings. Longest first (so OLD SQUALL wins over
+## SQUALL); whole words only, and their plurals and possessives.
+const KEYWORDS := [
+	["OLD SQUALL", Color("c9b0ff")], ["SQUALL", Color("c9b0ff")], ["STORM", Color("c9b0ff")],
+	["MOSS", Color("ffd27a")], ["KETTLE", Color("ffd27a")], ["CABIN", Color("ffd27a")], ["HOME", Color("ffd27a")], ["LAKE", Color("ffd27a")],
+	["GIANT", Color("ff9e6e")], ["CHIEF", Color("ff9e6e")], ["MOOT", Color("ff9e6e")], ["SPEAR", Color("ff9e6e")],
+	["HIGH PASS", Color("a8e4ff")], ["NORTH", Color("a8e4ff")], ["STORMCRAG", Color("a8e4ff")], ["SNOW", Color("a8e4ff")],
+	["CARVING", Color("e8b07a")],
+]
+
+
+## One colour (or null) per letter of `text`, for the key words in it.
+static func tints(text: String) -> Array:
+	var out: Array = []
+	out.resize(text.length())
+	for kw: Array in KEYWORDS:
+		var word: String = kw[0]
+		var from := 0
+		while true:
+			var at := text.find(word, from)
+			if at < 0:
+				break
+			from = at + 1
+			var end := at + word.length()
+			# Whole words, with an S or 'S on the end at most.
+			if at > 0 and _letter(text[at - 1]):
+				continue
+			if end < text.length() and text[end] == "S":
+				end += 1
+			elif end + 1 < text.length() and text[end] == "'" and text[end + 1] == "S":
+				end += 2
+			if end < text.length() and _letter(text[end]):
+				continue
+			var free := true
+			for i in range(at, end):
+				free = free and out[i] == null
+			if free:
+				for i in range(at, end):
+					out[i] = kw[1]
+	return out
+
+
+static func _letter(ch: String) -> bool:
+	return (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9")
+
+
 ## Crew members present, in order (indices into Crew).
 static func crew() -> Array:
 	return Net.crew()

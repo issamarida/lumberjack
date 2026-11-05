@@ -1,25 +1,35 @@
 extends Node
-## The storyteller: an old man reading the story aloud to a room full of
-## children, every line of it, narration and dialogue alike, in one warm
-## recorded voice (made offline by tools/narrate.py: one clip per line in
-## assets/voice, named after the line's text). Its own volume is the
-## NARRATOR setting; at 0, everyone has their chiptune voices back.
+## The voices of the story, recorded offline by tools/narrate.py (one clip
+## per line in assets/voice).
 ##
-## A line he reads has no chiptune babble (ChipVoice.Line asks here), its
-## text types out at his pace, and the music steps back a little while he
-## speaks. Moving on to the next line stops him cleanly; so does skipping.
-## He holds his breath while the game is paused.
+## The storyteller, an old man reading the book aloud to a room full of
+## children, reads the narration: the cutscenes, the memories of the
+## carvings, anything nobody in the story says. Everyone in the story speaks
+## in their own voice: Barnaby, Hilde, Pip and Otto, the villagers, the
+## giants, the Old Squall (the cats keep their mews). A clip is found by the
+## speaker's name and the line's text, so a line Hilde has, said by Barnaby
+## in a solo run, is Barnaby's own recording.
 ##
-##   if Narrator.reads(text): Narrator.read(text)
-##   Narrator.speaking(text)    # still reading this line?
+## Two volumes: NARRATOR for the storyteller, VOICES for the cast. At 0 they
+## fall silent and the chiptune voices come back in their place (ChipVoice).
+## A line read aloud has no chiptune babble, its text types out ahead of the
+## voice, and the music steps back a little while it is spoken. Moving on to
+## the next line stops it cleanly; so does skipping. Everyone holds their
+## breath while the game is paused.
+##
+##   if Narrator.reads(text, who): Narrator.read(text, who)
+##   Narrator.speaking(text)    # still saying this line?
 ##   Narrator.stop()            # a short fade, then silence
 
 const DIR := "res://assets/voice/"
 ## Seconds of fade when a line is cut short.
 const FADE := 0.08
+## Speakers who have no recorded voice (they mew).
+const UNVOICED := ["MOSS", "SMUDGE", "CAT"]
 
 var _player: AudioStreamPlayer
-var _bus := 0
+var _story_bus := 0
+var _cast_bus := 0
 ## key -> AudioStream, or null if there is no clip for it.
 var _clips := {}
 var _text := ""
@@ -28,12 +38,8 @@ var _fade: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_bus = AudioServer.get_bus_index("Narrator")
-	if _bus == -1:
-		AudioServer.add_bus()
-		_bus = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(_bus, "Narrator")
-		AudioServer.set_bus_send(_bus, "Master")
+	_story_bus = _bus("Narrator")
+	_cast_bus = _bus("Cast")
 	_player = AudioStreamPlayer.new()
 	_player.bus = "Narrator"
 	add_child(_player)
@@ -42,60 +48,84 @@ func _ready() -> void:
 	_apply_volume()
 
 
-## The clip's file name for a line: the first 12 hex digits of the MD5 of
-## its text, exactly as shown (tools/narrate.py names them the same way).
-static func key_of(text: String) -> String:
-	return text.md5_text().substr(0, 12)
+func _bus(bus_name: String) -> int:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i == -1:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus_name)
+		AudioServer.set_bus_send(i, "Master")
+	return i
 
 
-## The recorded clip for this line, or null.
-func clip(text: String) -> AudioStream:
-	var key := key_of(text)
+## The clip's file name for a line said by `speaker` ("" for the
+## storyteller): the first 12 hex digits of the MD5 of the text exactly as
+## shown, after "SPEAKER|" for anyone but him (tools/narrate.py names them
+## the same way).
+static func key_of(text: String, speaker := "") -> String:
+	return (text if speaker == "" else speaker + "|" + text).md5_text().substr(0, 12)
+
+
+## True if this speaker has a recorded voice at all.
+static func voiced(speaker: String) -> bool:
+	return not UNVOICED.has(speaker)
+
+
+## The recorded clip for this line in this voice, or null.
+func clip(text: String, speaker := "") -> AudioStream:
+	var key := key_of(text, speaker)
 	if not _clips.has(key):
 		var path := DIR + key + ".ogg"
 		_clips[key] = load(path) if ResourceLoader.exists(path) else null
 	return _clips[key]
 
 
-## True if he will read this line (the narrator is on, and it has a clip).
-func reads(text: String) -> bool:
-	return Settings.narrator > 0 and text != "" and clip(text) != null
+## The volume setting for this speaker's voice (NARRATOR or VOICES).
+static func level_for(speaker: String) -> int:
+	return Settings.narrator if speaker == "" else Settings.voices
 
 
-## Seconds his reading of this line lasts (0 without a clip).
-func length_of(text: String) -> float:
-	var c := clip(text)
+## True if this line will be heard in its recorded voice (that voice is
+## turned up, and the line has a clip).
+func reads(text: String, speaker := "") -> bool:
+	return level_for(speaker) > 0 and text != "" and voiced(speaker) and clip(text, speaker) != null
+
+
+## Seconds the recording of this line lasts (0 without a clip).
+func length_of(text: String, speaker := "") -> float:
+	var c := clip(text, speaker)
 	return c.get_length() if c else 0.0
 
 
-## Reads a line aloud, stopping whatever he was reading.
-func read(text: String) -> void:
-	var c := clip(text)
-	if c == null or Settings.narrator <= 0:
+## Says a line aloud, stopping whatever was being said.
+func read(text: String, speaker := "") -> void:
+	var c := clip(text, speaker)
+	if c == null or level_for(speaker) <= 0:
 		return
 	if _fade:
 		_fade.kill()
 	_text = text
 	_player.stop()
+	_player.bus = "Narrator" if speaker == "" else "Cast"
 	_player.volume_db = 0.0
 	_player.stream = c
 	_player.play()
 	Audio.under_voice(true)
 
 
-## Still reading (this line, if given)?
+## Still saying something (this line, if given)?
 func speaking(text := "") -> bool:
 	return _player.playing and (text == "" or text == _text)
 
 
-## Seconds left of the line he is reading.
+## Seconds left of the line being said.
 func remaining() -> float:
 	if not _player.playing or _player.stream == null:
 		return 0.0
 	return maxf(_player.stream.get_length() - _player.get_playback_position(), 0.0)
 
 
-## Stops reading with a short fade (only if it is this line, if given).
+## Stops with a short fade (only if it is this line, if given).
 func stop(text := "") -> void:
 	if not _player.playing or (text != "" and text != _text):
 		return
@@ -108,7 +138,7 @@ func stop(text := "") -> void:
 	Audio.under_voice(false)
 
 
-## He waits, mid-word, while the game is paused, and reads on after.
+## Everyone waits, mid-word, while the game is paused, and goes on after.
 func _process(_delta: float) -> void:
 	var o := Overlay.instance
 	var hold := o != null and o.is_open() and o.screen == Overlay.Screen.PAUSE
@@ -121,13 +151,19 @@ func preview() -> void:
 	read("HOME AT LAST.")
 
 
+## A line to hear the VOICES level by.
+func preview_cast() -> void:
+	read("HOME AT LAST.", "BARNABY")
+
+
 func _ended() -> void:
 	_text = ""
 	Audio.under_voice(false)
 
 
 func _apply_volume() -> void:
-	AudioServer.set_bus_mute(_bus, Settings.narrator <= 0)
-	AudioServer.set_bus_volume_db(_bus, linear_to_db(pow(Settings.narrator / 10.0, 1.6)))
-	if Settings.narrator <= 0 and _player.playing:
+	for pair: Array in [[_story_bus, Settings.narrator], [_cast_bus, Settings.voices]]:
+		AudioServer.set_bus_mute(pair[0], int(pair[1]) <= 0)
+		AudioServer.set_bus_volume_db(pair[0], linear_to_db(pow(int(pair[1]) / 10.0, 1.6)))
+	if _player.playing and AudioServer.is_bus_mute(AudioServer.get_bus_index(_player.bus)):
 		stop()

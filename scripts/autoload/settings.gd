@@ -15,8 +15,8 @@ const KEYS := ["music", "sounds", "voices", "narrator", "sun_rays", "leaves", "c
 
 var music := 7          ## 0..10
 var sounds := 8         ## 0..10
-var voices := 7         ## 0..10: the chiptune voices under the text (part of sounds)
-var narrator := 8       ## 0..10: the storyteller reading every line aloud (0: chiptune voices instead)
+var voices := 8         ## 0..10: everyone in the story speaking in their own voice (chiptune for a line with no recording)
+var narrator := 8       ## 0..10: the storyteller reading the narration aloud (0: chiptune purr)
 var sun_rays := true    ## god rays + floating motes
 var leaves := true      ## ambience: drifting leaves and dusk fireflies (landing bursts always play)
 var cinematic := true   ## the film look: colour grade, vignette, a little grain (FilmGrade)

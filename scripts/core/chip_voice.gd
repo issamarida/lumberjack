@@ -519,10 +519,10 @@ static func _onset_kind(part: String) -> String:
 
 
 ## One line being typed out in one voice (TYPE_SPEED times its speaking
-## rate). If the narrator reads it (a recorded clip of this very line, see
-## Narrator), his reading starts with the first letter and goes on at his
-## own pace however soon the text is all there, and the chiptune syllables
-## stay quiet (the beats still tick, for mouths and carets).
+## rate). If it has a recording in the speaker's own voice (Narrator), the
+## voice starts with the first letter and goes on at its own pace however
+## soon the text is all there, and the chiptune syllables stay quiet (the
+## beats still tick, for mouths and carets).
 class Line:
 	extends RefCounted
 
@@ -531,7 +531,7 @@ class Line:
 
 	var text := ""
 	var speaker := ""
-	## Read aloud by the narrator rather than babbled.
+	## Said aloud in its recorded voice rather than babbled.
 	var narrated := false
 	## Sounds it may make (false: types out silently, as an older bubble does).
 	var voiced := true
@@ -573,14 +573,14 @@ class Line:
 					wait = 0.0
 				at += wait * linger / ChipVoice.TYPE_SPEED
 		_beat_len = float(voice["len"])
-		narrated = Narrator.reads(text)
+		narrated = Narrator.reads(text, speaker)
 
 	## Moves the line on by `delta` seconds; returns how many letters show.
 	## Plays the newest syllable that came into view (only ever one).
 	func step(delta: float) -> int:
 		if narrated and voiced and not _reading:
 			_reading = true
-			Narrator.read(text)
+			Narrator.read(text, speaker)
 		if _shown >= text.length():
 			return _shown
 		_t += delta
@@ -615,7 +615,7 @@ class Line:
 	func skip() -> int:
 		if narrated and voiced and not _reading:
 			_reading = true
-			Narrator.read(text)
+			Narrator.read(text, speaker)
 		_shown = text.length()
 		_t = length()
 		return _shown

@@ -524,7 +524,10 @@ func _adjust(d: int) -> void:
 			if v != int(Settings.get(item["key"])):
 				Settings.set_value(item["key"], v)
 				if item["key"] == "voices":
-					ChipVoice.preview()
+					if Narrator.reads("HOME AT LAST.", "BARNABY"):
+						Narrator.preview_cast()
+					else:
+						ChipVoice.preview()
 				elif item["key"] == "narrator":
 					Narrator.preview()
 				else:

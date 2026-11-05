@@ -11,9 +11,9 @@ extends RefCounted
 ##
 ## Bubbles never talk over each other: only the newest line has the voice,
 ## and an older one still typing finishes silently. Nor do they talk over
-## the dialogue bar: while it is open, bubbles type without a sound. With
-## the narrator on, the bubble with the voice is read aloud (and stays up
-## until he has read it).
+## the dialogue bar: while it is open, bubbles type without a sound. A line
+## with a recording is said aloud in the speaker's own voice (Narrator), and
+## the bubble stays up until it has been said.
 
 ## The bubble that has the voice now.
 static var _voiced: WeakRef
@@ -38,7 +38,7 @@ func _init(line_text: String, who: String) -> void:
 func step(delta: float) -> int:
 	if line.narrated and not _read and _has_voice():
 		_read = true
-		Narrator.read(text)
+		Narrator.read(text, speaker)
 	if _shown >= text.length():
 		return _shown
 	_t += delta
@@ -68,7 +68,7 @@ func done() -> bool:
 func hold() -> float:
 	var t := line.length() + 1.4 + text.length() * 0.03
 	if line.narrated:
-		t = maxf(t, Narrator.length_of(text) + 0.8)
+		t = maxf(t, Narrator.length_of(text, speaker) + 0.8)
 	return t
 
 

@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Records the narrator: one voice clip for every line of story text.
+"""Records the story's voices: one clip for every line, in its speaker's voice.
 
-An old storyteller reads the whole book aloud, narration and dialogue alike,
-in one warm, unhurried voice. The voice is Kokoro-82M (hexgrad/Kokoro-82M,
-Apache-2.0), run locally: a blend of three of its stock speakers (see VOICE),
-read a little slower than usual, its melody lowered inside the model, its
-pauses opened up, and warmed with a touch of EQ. Each line becomes
-assets/voice/<key>.ogg, where key is the first 12 hex digits of md5(text as
-UTF-8), so the game finds a line's clip from the text it is about to show.
+An old storyteller reads the narration (the cutscenes, the carvings'
+memories) in one warm, unhurried voice; everyone in the story speaks in a
+voice of their own (CAST): Barnaby, Hilde, Pip and Otto, the five villagers,
+the giants, and the Old Squall. Every voice is Kokoro-82M (hexgrad/Kokoro-82M,
+Apache-2.0), run locally: blends of its stock synthetic speakers (no real
+person's voice is cloned), each at its own pace, its melody moved inside the
+model, a body size (bigger folk are rendered quicker, then slowed, which
+lowers the throat as well as the note), its pauses opened up and a touch of
+EQ. Each line becomes assets/voice/<key>.ogg, where key is the first 12 hex
+digits of md5("SPEAKER|text" as UTF-8), or of the text alone for the
+storyteller, so the game finds a clip from who is speaking and what they say
+(Narrator.key_of).
 
 Setup, once (outside the repo; the venv is several GB with CUDA torch):
 
@@ -77,6 +82,8 @@ class Voice:
     pitch: float = -1.5                   # semitones, applied to the model's own pitch curve
     warmth_db: float = 2.0                # low shelf at 160 Hz
     high_cut: float = 9500.0              # soft (12 dB/octave) top end, Hz; 0 to skip
+    size: float = 1.0                     # body: >1 rendered faster then slowed by this much (a bigger throat)
+    fx: str = ""                          # "storm": a howl of wind and echo round the voice
 
 
 # An old British storyteller: George's grain and accent, Michael's warmth, and a
@@ -84,6 +91,38 @@ class Voice:
 # Picked over seven other blends and settings by Whisper intelligibility, a
 # UTMOS naturalness score, pitch and pace (about 125 Hz and 2.5 words a second).
 VOICE = Voice(blend=(("bm_george", 0.5), ("am_michael", 0.25), ("am_santa", 0.25)), pitch=-2.5)
+
+# Everyone else, by the name the game shows over their lines. Kept apart from the
+# storyteller (none of them leans on his George and Santa) and from each other by
+# blend, accent, pace, pitch and size.
+CAST: dict[str, Voice] = {
+    "": VOICE,
+    # The crew. Barnaby warm and gravelly, Hilde clipped and clear, Pip high and
+    # quick, Otto deep, slow and soft.
+    "BARNABY": Voice(blend=(("bm_lewis", 0.55), ("am_onyx", 0.45)), speed=0.95, pitch=-0.5, warmth_db=2.5),
+    "HILDE": Voice(blend=(("bf_emma", 0.7), ("bf_isabella", 0.3)), speed=1.0, pitch=-0.5, warmth_db=1.0),
+    "PIP": Voice(blend=(("am_puck", 0.6), ("am_liam", 0.4)), lang="a", speed=1.06, pitch=3.5, warmth_db=0.0, size=0.94),
+    "OTTO": Voice(blend=(("bm_daniel", 0.5), ("am_echo", 0.5)), speed=0.84, pitch=-3.0, warmth_db=3.0),
+    # The storm village.
+    "ELDER": Voice(blend=(("bm_fable", 0.6), ("bm_daniel", 0.4)), speed=0.86, pitch=-2.0, warmth_db=2.0),
+    "MAUDE": Voice(blend=(("bf_isabella", 0.6), ("bf_lily", 0.4)), speed=0.92, pitch=-1.0, warmth_db=1.5),
+    "BRAM": Voice(blend=(("am_adam", 0.6), ("bm_lewis", 0.4)), lang="a", speed=0.95, pitch=-1.0, warmth_db=2.0),
+    "FENN": Voice(blend=(("bm_fable", 0.7), ("am_eric", 0.3)), speed=0.97, pitch=0.0, warmth_db=1.5),
+    "NELL": Voice(blend=(("bf_alice", 0.6), ("af_nicole", 0.4)), speed=1.04, pitch=0.5, warmth_db=1.0),
+    # The giants: big throats, slow and booming.
+    "GUNNAR": Voice(blend=(("am_fenrir", 0.6), ("am_adam", 0.4)), lang="a", speed=0.92, pitch=-5.0, warmth_db=4.0, size=1.18),
+    "CHIEF HALLDOR": Voice(blend=(("bm_fable", 0.5), ("am_onyx", 0.5)), speed=0.88, pitch=-5.5, warmth_db=5.0, size=1.26),
+    "GIANT": Voice(blend=(("am_adam", 1.0),), lang="a", speed=0.9, pitch=-5.0, warmth_db=4.0, size=1.2),
+    # The storm itself: wind in a chimney the size of a mountain.
+    "THE OLD SQUALL": Voice(blend=(("am_echo", 0.5), ("am_fenrir", 0.5)), lang="a", speed=0.86, pitch=-7.0,
+                            warmth_db=3.0, size=1.32, fx="storm"),
+}
+
+
+def voice_for(speaker: str) -> Voice:
+    if speaker in CAST:
+        return CAST[speaker]
+    return CAST["GIANT"] if "GIANT" in speaker else CAST["BARNABY"]
 
 # How long the voice rests on a punctuation mark inside a line, in seconds of silence.
 # Left alone, Kokoro hurries through them (about 0.05 s at a comma, 0.1 s between
@@ -123,8 +162,8 @@ SPOKEN: dict[str, str] = {
 # --------------------------------------------------------------------------
 # Text.
 # --------------------------------------------------------------------------
-def key_of(text: str) -> str:
-    return hashlib.md5(text.encode("utf-8")).hexdigest()[:12]
+def key_of(text: str, speaker: str = "") -> str:
+    return hashlib.md5((text if speaker == "" else speaker + "|" + text).encode("utf-8")).hexdigest()[:12]
 
 
 def normalise(text: str) -> str:
@@ -290,6 +329,24 @@ def decode(path: str) -> np.ndarray:
     return np.frombuffer(raw, "<f4").astype(np.float64)
 
 
+def storm(x: np.ndarray) -> np.ndarray:
+    """The Old Squall: its words come out of a howl. Wind under them, swelling
+    with the voice, and the voice thrown back off the mountain twice."""
+    rng = np.random.default_rng(7)
+    env = ndimage.uniform_filter1d(np.abs(x), SR // 20)
+    env /= env.max() + 1e-9
+    wind = signal.lfilter(*signal.butter(2, [180 / (SR / 2), 900 / (SR / 2)], "band"), rng.standard_normal(len(x)))
+    wind *= 0.05 + 0.25 * env
+    out = x + wind * np.abs(x).max() * 0.35
+    pad = int(0.5 * SR)
+    out = np.concatenate([out, np.zeros(pad)])
+    for delay, gain in ((0.11, 0.32), (0.23, 0.18), (0.37, 0.09)):
+        d = int(delay * SR)
+        echo = biquad(np.concatenate([np.zeros(d), x]), "lowpass", 1800.0)[: len(out)]
+        out[: len(echo)] += echo * gain
+    return out
+
+
 # --------------------------------------------------------------------------
 # The voice.
 # --------------------------------------------------------------------------
@@ -301,12 +358,16 @@ class Narrator:
         from kokoro import KModel, KPipeline
 
         self.torch = torch
+        self.KPipeline = KPipeline
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model = KModel(repo_id=self.REPO).to(device).eval()
-        self.g2p = KPipeline(lang_code=voice.lang, repo_id=self.REPO, model=False)
+        self.pipes: dict = {}
         self.use(voice)
 
     def use(self, voice: Voice) -> None:
+        if voice.lang not in self.pipes:
+            self.pipes[voice.lang] = self.KPipeline(lang_code=voice.lang, repo_id=self.REPO, model=False)
+        self.g2p = self.pipes[voice.lang]
         packs = [self.g2p.load_single_voice(name) * w for name, w in voice.blend]
         self.voice, self.pack = voice, (sum(packs) / sum(w for _, w in voice.blend)).float()
 
@@ -327,7 +388,7 @@ class Narrator:
             d_en = m.bert_encoder(m.bert(ids, attention_mask=(~mask).int())).transpose(-1, -2)
             d = m.predictor.text_encoder(d_en, style, n, mask)
             h, _ = m.predictor.lstm(d)
-            frames = torch.sigmoid(m.predictor.duration_proj(h)).sum(axis=-1) / self.voice.speed
+            frames = torch.sigmoid(m.predictor.duration_proj(h)).sum(axis=-1) / (self.voice.speed * self.voice.size)
             dur = torch.round(frames).clamp(min=1).long().squeeze()
             last = len(tokens)  # the line's last sound, before its closing marks (ids are padded by one)
             while last and (tokens[last - 1] in PAUSES or tokens[last - 1] == " "):
@@ -346,13 +407,21 @@ class Narrator:
     def shape_pitch(self, f0):
         """Lowers the predicted melody before the vocoder sings it. The vocoder keeps the
         voice's own throat, so this ages it cleanly where a pitch shifter would smear it."""
-        return f0 * 2.0 ** (self.voice.pitch / 12.0)
+        # (A big body is slowed down afterwards, which lowers the note too: sing
+        # it that much higher here, so `pitch` is the note that is heard.)
+        return f0 * 2.0 ** (self.voice.pitch / 12.0) * self.voice.size
 
     def read(self, spoken: str, seed: int = 0) -> np.ndarray:
         """Speaks one line, then ages and warms it."""
         self.torch.manual_seed(seed)
         x = self.speak(self.phonemes(spoken))
         v = self.voice
+        if v.size != 1.0:
+            # Played back slower (or quicker): the whole throat grows (or shrinks).
+            up, down = int(round(v.size * 100)), 100
+            x = signal.resample_poly(x, up, down)
+        if v.fx == "storm":
+            x = storm(x)
         if v.warmth_db:
             x = biquad(x, "lowshelf", 160.0, v.warmth_db)
         if v.high_cut:
@@ -373,12 +442,14 @@ def main() -> None:
     with open(args.export, encoding="utf-8") as f:
         lines = json.load(f)
     for line in lines:
-        if key_of(line["text"]) != line["key"]:
-            sys.exit(f"key mismatch for {line['text']!r}: {line['key']} != {key_of(line['text'])}")
+        line.setdefault("speaker", "")
+        if key_of(line["text"], line["speaker"]) != line["key"]:
+            sys.exit(f"key mismatch for {line['text']!r}: {line['key']} != {key_of(line['text'], line['speaker'])}")
     spoken = {l["key"]: normalise(l["text"]) for l in lines}
+    voices = {l["key"]: repr(voice_for(l["speaker"])) for l in lines}
     if args.dry_run:
         for l in lines:
-            print(f"{l['key']}  {spoken[l['key']]}")
+            print(f"{l['key']}  {l['speaker'] or 'STORYTELLER':14} {spoken[l['key']]}")
         return
 
     previous = {}
@@ -390,8 +461,13 @@ def main() -> None:
     def clip(key: str) -> str:
         return os.path.join(args.out, key + ".ogg")
 
-    todo = [l for l in lines if args.force or not os.path.exists(clip(l["key"]))
-            or previous.get(l["key"], {}).get("spoken") != spoken[l["key"]]]
+    def stale(l: dict) -> bool:
+        was = previous.get(l["key"], {})
+        # (A storyteller's clip from before the cast has no voice noted: it is his.)
+        return was.get("spoken") != spoken[l["key"]] or was.get("voice", voices[l["key"]] if l["speaker"] == "" else None) != voices[l["key"]]
+
+    todo = [l for l in lines if args.force or not os.path.exists(clip(l["key"])) or stale(l)]
+    todo.sort(key=lambda l: l["speaker"])
     print(f"{len(lines)} lines, {len(todo)} to render")
 
     seconds = {k: r["seconds"] for k, r in previous.items()}
@@ -399,10 +475,13 @@ def main() -> None:
         narrator = Narrator(device=args.device)
         for i, l in enumerate(todo, 1):
             key = l["key"]
+            v = voice_for(l["speaker"])
+            if narrator.voice != v:
+                narrator.use(v)
             x = master(narrator.read(spoken[key], seed=int(key, 16) % 2**31))
             encode(x, clip(key))
             seconds[key] = round(len(x) / SR, 2)
-            print(f"[{i}/{len(todo)}] {key} {seconds[key]:5.2f}s  {spoken[key]}")
+            print(f"[{i}/{len(todo)}] {key} {l['speaker'] or 'STORYTELLER':14} {seconds[key]:5.2f}s  {spoken[key]}")
 
     keep = {l["key"] for l in lines}
     for name in sorted(os.listdir(args.out)):
@@ -411,7 +490,8 @@ def main() -> None:
             os.remove(os.path.join(args.out, name))
             print(f"removed {name}")
 
-    table = [{"key": l["key"], "text": l["text"], "spoken": spoken[l["key"]], "seconds": seconds[l["key"]]}
+    table = [{"key": l["key"], "speaker": l["speaker"], "text": l["text"], "spoken": spoken[l["key"]],
+              "voice": voices[l["key"]], "seconds": seconds[l["key"]]}
              for l in sorted(lines, key=lambda l: l["key"])]
     with open(TABLE, "w", encoding="utf-8") as f:
         json.dump(table, f, ensure_ascii=False, indent=1)

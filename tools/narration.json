@@ -1,1898 +1,2826 @@
 [
  {
-  "key": "0097bc63f485",
+  "key": "010172308142",
+  "speaker": "BARNABY",
+  "text": "THANK YOU. HOME'S THIS WAY.",
+  "spoken": "Thank you. Home's this way.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.32
+ },
+ {
+  "key": "02e94fa6c847",
+  "speaker": "OTTO",
+  "text": "LOOK. A RAINBOW, RIGHT OVER THE LAKE.",
+  "spoken": "Look. A rainbow, right over the lake.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.21
+ },
+ {
+  "key": "058bb0bde79c",
+  "speaker": "GUNNAR",
+  "text": "THIS YEAR IT SLIPPED BY US IN THE NIGHT. SO TODAY WE PRACTISE, FOR WHEN IT COMES BACK.",
+  "spoken": "This year it slipped by us in the night. So today we practise, for when it comes back.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 5.74
+ },
+ {
+  "key": "05bf128dadb2",
+  "speaker": "PIP",
+  "text": "A CAT UP A ROOF? I'M GREAT AT HEIGHTS!",
+  "spoken": "A cat up a roof? I'm great at heights!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.24
+ },
+ {
+  "key": "05edb4558fb3",
+  "speaker": "BARNABY",
+  "text": "OFF THE MOUNTAIN IN ONE PIECE. ONE RIDGE LEFT.",
+  "spoken": "Off the mountain in one piece. One ridge left.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.44
+ },
+ {
+  "key": "0649d622c51c",
+  "speaker": "GUNNAR",
+  "text": "OI! LITTLE FELLA! UP HERE!",
+  "spoken": "Oi! Little fella! Up here!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 2.46
+ },
+ {
+  "key": "064dc3243f96",
+  "speaker": "THE OLD SQUALL",
+  "text": "OOF!",
+  "spoken": "Oof…",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 1.46
+ },
+ {
+  "key": "0a50314162f8",
+  "speaker": "BARNABY",
+  "text": "SUNSHINE! AND THESE ARE MY OWN WOODS. I'D KNOW THEM ANYWHERE.",
+  "spoken": "Sunshine! And these are my own woods. I'd know them anywhere.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.08
+ },
+ {
+  "key": "0bd2892108c8",
+  "speaker": "BARNABY",
+  "text": "THERE IT IS. HOME. MOSS WILL HAVE THE KETTLE ON.",
+  "spoken": "There it is. Home. Moss will have the kettle on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.7
+ },
+ {
+  "key": "0d3f7abc3e34",
+  "speaker": "ELDER",
   "text": "THREE MORE TO GO. AND LOOK, THE CLOUD'S ALREADY THINNING.",
   "spoken": "Three more to go. And look, the cloud's already thinning.",
-  "seconds": 4.13
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.23
  },
  {
-  "key": "015be09b0463",
-  "text": "NEVER AGAIN.",
-  "spoken": "Never again.",
-  "seconds": 1.36
+  "key": "0dc499704d43",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WELL, I'LL BE. A LITTLE GIANT! CUTS AS CLEAN AS NEW SNOW.",
+  "spoken": "Well, I'll be. A little giant! Cuts as clean as new snow.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.54
  },
  {
-  "key": "017c582ece9a",
-  "text": "THANK YOU, LITTLE AXE. NEXT YEAR I'LL COME BY GENTLE.",
-  "spoken": "Thank you, little axe. Next year I'll come by gentle.",
-  "seconds": 4.33
+  "key": "0e306b33daf4",
+  "speaker": "ELDER",
+  "text": "ANY OF THE FOUR WILL DO. LOOK FOR THE GLUM FACES UNDER THE TARPS.",
+  "spoken": "Any of the four will do. Look for the glum faces under the tarps.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.67
  },
  {
-  "key": "057584be7771",
-  "text": "THE TOBOGGAN BY THE DOOR! IT'S THE ONLY WAY DOWN NOW!",
-  "spoken": "The toboggan by the door! It's the only way down now!",
-  "seconds": 3.92
+  "key": "0e335e15980e",
+  "speaker": "BARNABY",
+  "text": "THE WHOLE FOREST IS COMING DOWN! RUN!",
+  "spoken": "The whole forest is coming down! Run!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.73
  },
  {
-  "key": "063d176c0283",
-  "text": "CAN WE OUTRUN A STORM? LET'S FIND OUT!",
-  "spoken": "Can we outrun a storm? Let's find out!",
-  "seconds": 3.28
- },
- {
-  "key": "08d6ba49d103",
-  "text": "AND THE NORTHERN LIGHTS ARE OUT OVER IT. THE SAME AS UP ON THE PASS.",
-  "spoken": "And the northern lights are out over it. The same as up on the pass.",
-  "seconds": 4.63
- },
- {
-  "key": "091cc6da57bc",
-  "text": "ME AND MY BIG MOUTH.",
-  "spoken": "Me and my big mouth.",
-  "seconds": 2.09
- },
- {
-  "key": "0ae3d2d548e2",
-  "text": "A VILLAGE. LOOKS LIKE THE SQUALL GOT THERE FIRST.",
-  "spoken": "A village. Looks like the Squall got there first.",
-  "seconds": 3.51
- },
- {
-  "key": "0bada7921267",
-  "text": "BIT RAGGED, THESE CUTS. BACK HOME I'D HAVE DONE THEM CLEANER.",
-  "spoken": "Bit [ragged](/ɹˈæɡɪd/), these cuts. Back home I'd have done them cleaner.",
-  "seconds": 4.41
- },
- {
-  "key": "0be6573a9f5d",
-  "text": "IT CAME EARLY THIS YEAR, AND ANGRY. THE RIVER ROSE IN THE NIGHT: ROOFS TORN OPEN, STORES SCATTERED, OUR BRIDGE GONE.",
-  "spoken": "It came early this year, and angry. The river rose in the night: roofs torn open, stores scattered, our bridge gone.",
-  "seconds": 8.81
- },
- {
-  "key": "0cbc415a512b",
-  "text": "SUN'S GOING DOWN. BEST BE HOME BY DARK.",
-  "spoken": "Sun's going down. Best be home by dark.",
-  "seconds": 3.46
- },
- {
-  "key": "0ebd52555ac4",
-  "text": "FOUR OF US ARE IN A FIX. THE NOTICE BOARD IN THE SQUARE KEEPS COUNT.",
-  "spoken": "Four of us are in a fix. The notice board in the square keeps count.",
-  "seconds": 4.95
- },
- {
-  "key": "0efae7115800",
-  "text": "IT'S SO SHINY...",
-  "spoken": "It's so shiny…",
-  "seconds": 1.49
+  "key": "0f3d2a71a3ec",
+  "speaker": "BARNABY",
+  "text": "THE TOBOGGAN BY THE DOOR! EVERYONE ON, QUICK!",
+  "spoken": "The toboggan by the door! Everyone on, quick!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.23
  },
  {
   "key": "0f5277a9a1f4",
+  "speaker": "",
   "text": "A CAT IN HILDE'S CAP. SHE PRETENDS TO HATE IT.",
   "spoken": "A cat in [Hilde's](/hˈɪldəz/) cap. She pretends to hate it.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.73
  },
  {
+  "key": "0fd3edfdcf36",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL TOOK EVERY CARVING I HAD.",
+  "spoken": "The Squall took every carving I had.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.56
+ },
+ {
+  "key": "108c8db6c31d",
+  "speaker": "BARNABY",
+  "text": "THE NORTHERN LIGHTS. EVERY FIRST FROST, MOSS AND I SIT ON THE PORCH AND WATCH THEM COME OUT.",
+  "spoken": "The northern lights. Every first frost, Moss and I sit on the porch and watch them come out.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.51
+ },
+ {
   "key": "11025a5a8766",
+  "speaker": "",
   "text": "IT LOOKS LIKE IT'S PLOTTING SOMETHING. IT IS.",
   "spoken": "It looks like it's plotting something. It is.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.15
  },
  {
+  "key": "11b9d1476907",
+  "speaker": "HILDE",
+  "text": "SPARKS RISE FIRST. STAND CLEAR, THEN GO.",
+  "spoken": "Sparks rise first. Stand clear, then go.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.26
+ },
+ {
+  "key": "11d26734a47a",
+  "speaker": "BRAM",
+  "text": "THE OLD WILLOW BY THE MILL POND SPLIT IN THE STORM. BRING ME THREE LOGS OF IT.",
+  "spoken": "The old willow by the mill pond split in the storm. Bring me three logs of it.",
+  "voice": "Voice(blend=(('am_adam', 0.6), ('bm_lewis', 0.4)), lang='a', speed=0.95, pitch=-1.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.67
+ },
+ {
   "key": "1252d062211e",
+  "speaker": "",
   "text": "HIS VERY FIRST CARVING. THREE LEGS, AND PROUD OF EVERY ONE.",
   "spoken": "His very first carving. Three legs, and proud of every one.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.67
  },
  {
   "key": "12860809994e",
+  "speaker": "",
   "text": "PIP NEVER LET THE WOODPILE GET LOW.",
   "spoken": "Pip never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 2.75
  },
  {
-  "key": "12eb45186333",
-  "text": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACKS.",
-  "spoken": "A promise is a promise. The north road is yours, lumberjacks.",
-  "seconds": 4.87
+  "key": "12bc5835e7ae",
+  "speaker": "HILDE",
+  "text": "MIND THE SPOUTS. THEY DRIP BEFORE THEY GUSH.",
+  "spoken": "Mind the spouts. They drip before they gush.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.79
  },
  {
-  "key": "1521b4f2c501",
-  "text": "LISTEN TO THAT SAW SING.",
-  "spoken": "Listen to that saw sing.",
-  "seconds": 2.06
- },
- {
-  "key": "15f7cb2104c4",
-  "text": "ONE AXE, AND THE OLD PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE.",
-  "spoken": "One axe, and the old path north: the only way back to Moss and the kettle.",
-  "seconds": 5.35
- },
- {
-  "key": "18f255bfc45a",
-  "text": "WELL NOW. SOMEBODY WALKED OUT OF THE OLD SQUALL ON TWO FEET.",
-  "spoken": "Well now. Somebody walked out of the Old Squall on two feet.",
-  "seconds": 4.26
- },
- {
-  "key": "198b5765ee0a",
+  "key": "139b42e814b1",
+  "speaker": "FENN",
   "text": "THERE SHE STANDS: FINEST BRIDGE ON THE RIVER, AND ONCE A RAFT.",
   "spoken": "There she stands: finest bridge on the river, and once a raft.",
-  "seconds": 4.45
- },
- {
-  "key": "19ed3eef401d",
-  "text": "THE PALMS ARE THROWING THEIR SUPPER AT US.",
-  "spoken": "The palms are throwing their supper at us.",
-  "seconds": 3.07
- },
- {
-  "key": "19f7027f679f",
-  "text": "EVEN THE GRASS IS LYING DOWN.",
-  "spoken": "Even the grass is lying down.",
-  "seconds": 2.45
- },
- {
-  "key": "1a14b569add2",
-  "text": "MOSS? SINCE WHEN ARE YOU THE SIZE OF THE MOON?",
-  "spoken": "Moss? Since when are you the size of the moon?",
-  "seconds": 3.17
- },
- {
-  "key": "1aeaf970a2cd",
-  "text": "THE NORTHERN LIGHTS. EVERY FIRST FROST, MOSS AND I SIT ON THE PORCH AND WATCH THEM COME OUT.",
-  "spoken": "The northern lights. Every first frost, Moss and I sit on the porch and watch them come out.",
-  "seconds": 6.46
- },
- {
-  "key": "1b71f92c59d9",
-  "text": "THIS YEAR IT SLIPPED BY US EARLY. NOW IT'S SAT DOWN OVER YOUR LAKE, AND IT WON'T BUDGE.",
-  "spoken": "This year it slipped by us early. Now it's sat down over your lake, and it won't budge.",
-  "seconds": 5.92
- },
- {
-  "key": "1cd95f795697",
-  "text": "WIND AT OUR BACKS! JUMP WITH IT!",
-  "spoken": "Wind at our backs! Jump with it!",
-  "seconds": 2.62
- },
- {
-  "key": "1de57de3399c",
-  "text": "AVALANCHE!",
-  "spoken": "Avalanche!",
-  "seconds": 1.21
- },
- {
-  "key": "1e358e87cce0",
-  "text": "IT STUCK ONE IN THE ROCK. STAND ON IT.",
-  "spoken": "It stuck one in the rock. Stand on it.",
-  "seconds": 2.98
- },
- {
-  "key": "21429093eaca",
-  "text": "WATCH THE FLASHES. REMEMBER THE GROUND.",
-  "spoken": "Watch the flashes. Remember the ground.",
-  "seconds": 3.17
- },
- {
-  "key": "21635f9e9cf6",
-  "text": "THE HIGH PASS. OVER THE TOP AND DOWN THE OTHER SIDE, AND I'M HOME.",
-  "spoken": "The high pass. Over the top and down the other side, and I'm home.",
-  "seconds": 4.74
- },
- {
-  "key": "217f6ee37825",
-  "text": "THEN HE'S WATCHING THEM NOW. WAITING ON YOU.",
-  "spoken": "Then he's watching them now. Waiting on you.",
-  "seconds": 3.17
- },
- {
-  "key": "21faec4b3d68",
-  "text": "BARNABY. RUN.",
-  "spoken": "Barnaby. Run.",
-  "seconds": 1.87
- },
- {
-  "key": "2304ff71d892",
-  "text": "FEATHERS PUFFED UP AGAINST THE COLD, LIKE EVERY OWL ON THE FIRST FROSTY NIGHT.",
-  "spoken": "Feathers puffed up against the cold, like every owl on the first frosty night.",
-  "seconds": 5.41
- },
- {
-  "key": "24a6db7a87a6",
-  "text": "THE SQUALL'S FLATTENED THE WHOLE WOOD. THE OLD PATH RUNS RIGHT THROUGH IT, SO THROUGH IT I GO.",
-  "spoken": "The Squall's flattened the whole wood. The old path runs right through it, so through it I go.",
-  "seconds": 6.35
- },
- {
-  "key": "27b66eee1b8a",
-  "text": "AS FOR THE OLD SQUALL, IT RAINED ITSELF OUT OVER THE LAKE, SOFT AND WARM.",
-  "spoken": "As for the Old Squall, it rained itself out over the lake, soft and warm.",
-  "seconds": 5.32
- },
- {
-  "key": "2ab24dfaa05e",
-  "text": "THE SQUALL'S MOVED ON NORTH. SAME WAY WE'RE GOING.",
-  "spoken": "The Squall's moved on north. Same way we're going.",
-  "seconds": 3.82
- },
- {
-  "key": "2c55ff517c74",
-  "text": "HAAA HA HA HA!",
-  "spoken": "Hahaha!",
-  "seconds": 1.17
- },
- {
-  "key": "2ed105f87940",
-  "text": "EVERYTHING'S GOING ALL WHITE... AND SOFT...",
-  "spoken": "Everything's going all white… and soft…",
-  "seconds": 3.21
- },
- {
-  "key": "2ef80e8fb1e5",
-  "text": "SMOKE IN EVERY CHIMNEY, AND THE SUN COME OUT TO SEE IT. WELL, WELL.",
-  "spoken": "Smoke in every chimney, and the sun come out to see it. Well, well.",
-  "seconds": 5.17
- },
- {
-  "key": "2f321d93234a",
-  "text": "BARNABY MET IT ONCE, HE SAYS. IT GROWS WITH EVERY TELLING.",
-  "spoken": "Barnaby met it once, he says. It grows with every telling.",
-  "seconds": 4.54
- },
- {
-  "key": "2f7aea8ba129",
-  "text": "ICE SPEARS! STEP ASIDE, OR STRIKE ONE IN THE AIR!",
-  "spoken": "Ice spears! Step aside, or strike one in the air!",
-  "seconds": 4.0
- },
- {
-  "key": "301b8c3c3463",
-  "text": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, THEN ON.",
-  "spoken": "The last fire before the top. Warm hands, then on.",
+  "voice": "Voice(blend=(('bm_fable', 0.7), ('am_eric', 0.3)), lang='b', speed=0.97, pitch=0.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.25
  },
  {
-  "key": "30d95a2ce4b8",
-  "text": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEAR.",
-  "spoken": "Smudge hasn't left my lap since. Thank you, dear.",
-  "seconds": 3.77
+  "key": "1461064e88f9",
+  "speaker": "PIP",
+  "text": "A FOOD HUNT? NOW THAT'S MY KIND OF FAVOUR!",
+  "spoken": "A food hunt? Now that's my kind of favour!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.47
  },
  {
-  "key": "3151667f432c",
+  "key": "150488518286",
+  "speaker": "BARNABY",
+  "text": "IT'S ALL COMING DOWN! RUN!",
+  "spoken": "It's all coming down! Run!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.22
+ },
+ {
+  "key": "150c913def6b",
+  "speaker": "PIP",
+  "text": "WE'RE RIDING A SPEAR. AGAIN!",
+  "spoken": "We're riding a spear. Again!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.93
+ },
+ {
+  "key": "15a52a02c3e2",
+  "speaker": "BARNABY",
+  "text": "IT FELT THAT!",
+  "spoken": "It felt that!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.25
+ },
+ {
+  "key": "15f7cb2104c4",
+  "speaker": "",
+  "text": "ONE AXE, AND THE OLD PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE.",
+  "spoken": "One axe, and the old path north: the only way back to Moss and the kettle.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.35
+ },
+ {
+  "key": "171154c70aea",
+  "speaker": "THE OLD SQUALL",
+  "text": "WHO GOES THERE? LITTLE AXES? I CHASED YOU SOUTH ONCE ALREADY.",
+  "spoken": "Who goes there? Little axes? I chased you south once already.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 6.2
+ },
+ {
+  "key": "171d351cea82",
+  "speaker": "BARNABY",
+  "text": "LASHED WITH ROPE? THOSE ARE FROM OUR RAFT!",
+  "spoken": "Lashed with rope? Those are from our raft!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.97
+ },
+ {
+  "key": "183c35a22a1e",
+  "speaker": "PIP",
+  "text": "...AND WHAT'S MAKING THAT THUMPING?",
+  "spoken": "And what's making that thumping?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.54
+ },
+ {
+  "key": "19aa71b2c792",
+  "speaker": "MAUDE",
+  "text": "IT'S SMUDGE, MY CAT. SHE BOLTED AT THE THUNDER, RIGHT UP THE HIGHEST ROOF.",
+  "spoken": "It's Smudge, my cat. She bolted at the thunder, right up the highest roof.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.88
+ },
+ {
+  "key": "1a254310ac91",
+  "speaker": "PIP",
+  "text": "IT DROPPED ONE OF OUR CARVINGS! IT HAD IT ALL THIS TIME!",
+  "spoken": "It dropped one of our carvings! It had it all this time!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.92
+ },
+ {
+  "key": "1af00989f274",
+  "speaker": "OTTO",
+  "text": "AND THERE'S STORMCRAG. WITH THE SQUALL SAT ON TOP OF IT LIKE A HEN.",
+  "spoken": "And there's Stormcrag. With the Squall sat on top of it like a hen.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.49
+ },
+ {
+  "key": "1b23fb15ab88",
+  "speaker": "BARNABY",
+  "text": "HOLD STILL A MOMENT. I'LL WHITTLE YOU ONE.",
+  "spoken": "Hold still a moment. I'll whittle you one.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.87
+ },
+ {
+  "key": "1b29f2d14a86",
+  "speaker": "BARNABY",
+  "text": "GUNNAR? WHAT ARE YOU DOING THIS SIDE OF THE MOUNTAIN?",
+  "spoken": "[Gunnar](/ɡˈʌnɑː/)? What are you doing this side of the mountain?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.97
+ },
+ {
+  "key": "21a9dc124056",
+  "speaker": "THE OLD SQUALL",
   "text": "SOUTH! SOUTH WITH YOU!",
   "spoken": "South! South with you!",
-  "seconds": 2.2
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 2.94
  },
  {
-  "key": "32a0e33ead1d",
-  "text": "THE CHIEF SAID IT: WAIT FOR IT TO STOOP, THEN GO FOR ITS EYE.",
-  "spoken": "The Chief said it: wait for it to stoop, then go for its eye.",
-  "seconds": 4.26
+  "key": "220fb7de5a14",
+  "speaker": "CHIEF HALLDOR",
+  "text": "GUNNAR'S LITTLE ONE! CROSS MY THROWS, AND YOU EAT AT MY FIRE!",
+  "spoken": "[Gunnar's](/ɡˈʌnɑːz/) little one! Cross my throws, and you eat at my fire!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.22
+ },
+ {
+  "key": "22e267c19341",
+  "speaker": "BARNABY",
+  "text": "SMOKE FROM THE CHIMNEY. MOSS KEPT THE KETTLE ON.",
+  "spoken": "Smoke from the chimney. Moss kept the kettle on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.23
+ },
+ {
+  "key": "2304ff71d892",
+  "speaker": "",
+  "text": "FEATHERS PUFFED UP AGAINST THE COLD, LIKE EVERY OWL ON THE FIRST FROSTY NIGHT.",
+  "spoken": "Feathers puffed up against the cold, like every owl on the first frosty night.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.41
+ },
+ {
+  "key": "231d631c25ae",
+  "speaker": "BARNABY",
+  "text": "STAY CLOSE, EVERYONE. IT'S ALL GOING WHITE...",
+  "spoken": "Stay close, everyone. It's all going white…",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.38
+ },
+ {
+  "key": "231f62ef9628",
+  "speaker": "PIP",
+  "text": "LOOK, DOWN THERE! THE CABIN! THE WINDOW'S LIT!",
+  "spoken": "Look, down there! The cabin! The window's lit!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.97
+ },
+ {
+  "key": "246a5aa7d0fe",
+  "speaker": "BARNABY",
+  "text": "FIRST OF THE WINTER. WHEN IT SETTLES, THE CHIEF SAID, THE PASS SHUTS.",
+  "spoken": "First of the winter. When it settles, the Chief said, the pass shuts.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.59
+ },
+ {
+  "key": "2522a4c4c63d",
+  "speaker": "BRAM",
+  "text": "LISTEN TO THAT SAW SING.",
+  "spoken": "Listen to that saw sing.",
+  "voice": "Voice(blend=(('am_adam', 0.6), ('bm_lewis', 0.4)), lang='a', speed=0.95, pitch=-1.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.59
+ },
+ {
+  "key": "25fd2034910a",
+  "speaker": "BARNABY",
+  "text": "THE HIGH PASS. OVER THE TOP AND DOWN THE OTHER SIDE, AND WE'RE HOME.",
+  "spoken": "The high pass. Over the top and down the other side, and we're home.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.17
+ },
+ {
+  "key": "27b66eee1b8a",
+  "speaker": "",
+  "text": "AS FOR THE OLD SQUALL, IT RAINED ITSELF OUT OVER THE LAKE, SOFT AND WARM.",
+  "spoken": "As for the Old Squall, it rained itself out over the lake, soft and warm.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.32
+ },
+ {
+  "key": "28c17ed6a837",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL'S FLATTENED THE WHOLE WOOD. THE OLD PATH RUNS RIGHT THROUGH IT, SO THROUGH IT I GO.",
+  "spoken": "The Squall's flattened the whole wood. The old path runs right through it, so through it I go.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.48
+ },
+ {
+  "key": "28c5931d5960",
+  "speaker": "BARNABY",
+  "text": "WATCH THE FROST LINES! THAT'S WHERE THEY FLY!",
+  "spoken": "Watch the frost lines! That's where they fly!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.06
+ },
+ {
+  "key": "28e386f3156c",
+  "speaker": "PIP",
+  "text": "WHEEEEEEEE!",
+  "spoken": "[Wheeee](/wiː/)!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 0.72
+ },
+ {
+  "key": "29eba0657c7c",
+  "speaker": "BARNABY",
+  "text": "IT SMASHED MY RAFT. I'M HEADED NORTH, FOR HOME. IS THE ROAD OPEN?",
+  "spoken": "It smashed my raft. I'm headed north, for home. Is the road open?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.99
+ },
+ {
+  "key": "2a554380abd4",
+  "speaker": "CHIEF HALLDOR",
+  "text": "HO HO! QUICK FEET! NOW FASTER!",
+  "spoken": "Ho ho! Quick feet! Now faster!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 3.96
+ },
+ {
+  "key": "2ab2eb9bd4b8",
+  "speaker": "PIP",
+  "text": "IT FELT THAT!",
+  "spoken": "It felt that!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.03
+ },
+ {
+  "key": "2b1a9861d754",
+  "speaker": "BARNABY",
+  "text": "THAT'S NO CLOUD. THAT'S THE OLD SQUALL, SITTING SQUAT ON OUR LAKE.",
+  "spoken": "That's no cloud. That's the Old Squall, sitting squat on our lake.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.34
+ },
+ {
+  "key": "2c2b20c45c9b",
+  "speaker": "BARNABY",
+  "text": "THANK YOU, CHIEF. WE'LL TELL THEM BACK HOME HOW YOU THROW.",
+  "spoken": "Thank you, Chief. We'll tell them back home how you throw.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.6
+ },
+ {
+  "key": "2c34ffe3ef0f",
+  "speaker": "PIP",
+  "text": "THEY'RE ALL POINTED AT ME! MOVE!",
+  "spoken": "They're all pointed at me! Move!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.92
+ },
+ {
+  "key": "2c710a6ede27",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WELL, I'LL BE. A LITTLE FISH! CUTS AS CLEAN AS NEW SNOW.",
+  "spoken": "Well, I'll be. A little fish! Cuts as clean as new snow.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.41
+ },
+ {
+  "key": "2c7bccba11d4",
+  "speaker": "THE OLD SQUALL",
+  "text": "THEN FREEZE!",
+  "spoken": "Then freeze!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 2.02
+ },
+ {
+  "key": "2ca068925cdd",
+  "speaker": "BARNABY",
+  "text": "SEE THE SNOW STREAKING? THAT'S A GUST ON ITS WAY. DIG IN.",
+  "spoken": "See the snow streaking? That's a gust on its way. Dig in.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.11
+ },
+ {
+  "key": "2db3687bbe60",
+  "speaker": "BARNABY",
+  "text": "LOOKS JUST LIKE MOSS. HOPE THE OLD BOY'S MINDING THAT KETTLE.",
+  "spoken": "Looks just like Moss. Hope the old boy's minding that kettle.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.82
+ },
+ {
+  "key": "2e20ecaef04d",
+  "speaker": "NELL",
+  "text": "EVERY LAST BITE! NOW TAKE SOME FOR THE ROAD. YOU LOOK HALF STARVED.",
+  "spoken": "Every last bite! Now take some for the road. You look half starved.",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.43
+ },
+ {
+  "key": "2e627e3791d3",
+  "speaker": "OTTO",
+  "text": "THEN HE'S WATCHING THEM NOW. WAITING ON YOU.",
+  "spoken": "Then he's watching them now. Waiting on you.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.12
+ },
+ {
+  "key": "2eb83e6b9165",
+  "speaker": "BARNABY",
+  "text": "CRACKED THROUGH THE HEART, THAT LOG. IT WON'T HOLD ME LONG.",
+  "spoken": "Cracked through the heart, that log. It won't hold me long.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.52
+ },
+ {
+  "key": "2ec40bb30456",
+  "speaker": "NELL",
+  "text": "FOOD HAS A WAY OF HIDING IN THE ODDEST CORNERS. LOOK HIGH AND LOW.",
+  "spoken": "Food has a way of hiding in the oddest corners. Look high and low.",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.37
+ },
+ {
+  "key": "2f321d93234a",
+  "speaker": "",
+  "text": "BARNABY MET IT ONCE, HE SAYS. IT GROWS WITH EVERY TELLING.",
+  "spoken": "Barnaby met it once, he says. It grows with every telling.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.54
+ },
+ {
+  "key": "2f5d68e0a862",
+  "speaker": "BARNABY",
+  "text": "HE'LL BE WATCHING THEM TONIGHT. FROM MY CHAIR, NO DOUBT.",
+  "spoken": "He'll be watching them tonight. From my chair, no doubt.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.65
+ },
+ {
+  "key": "3044949356e0",
+  "speaker": "BARNABY",
+  "text": "ICE, FALLING LIKE FRUIT. STRIKE IT IN THE AIR, THE WAY THE GIANTS DO.",
+  "spoken": "Ice, falling like fruit. Strike it in the air, the way the giants do.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.75
+ },
+ {
+  "key": "30b868a3a59f",
+  "speaker": "BARNABY",
+  "text": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, THEN ON.",
+  "spoken": "The last fire before the top. Warm hands, then on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.85
+ },
+ {
+  "key": "314670f9ed4e",
+  "speaker": "CHIEF HALLDOR",
+  "text": "RED ONES FIRST! STRIKE 'EM, DON'T DODGE 'EM!",
+  "spoken": "Red ones first! Strike 'em, don't dodge 'em!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 4.22
+ },
+ {
+  "key": "32e004573558",
+  "speaker": "BARNABY",
+  "text": "THE EDGES ARE GOING!",
+  "spoken": "The edges are going!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.71
+ },
+ {
+  "key": "32e67ab6cd93",
+  "speaker": "BARNABY",
+  "text": "LISTEN... THE RAIN HAS STOPPED.",
+  "spoken": "Listen… the rain has stopped.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.5
+ },
+ {
+  "key": "3333a82fc6e7",
+  "speaker": "BARNABY",
+  "text": "THE TOBOGGAN BY THE DOOR! IT'S THE ONLY WAY DOWN NOW!",
+  "spoken": "The toboggan by the door! It's the only way down now!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.42
  },
  {
   "key": "3340cc486d5d",
+  "speaker": "",
   "text": "CARVED HIS FIRST WINTER ON THE CREW. IT STILL LOOKS SURPRISED.",
   "spoken": "Carved his first winter on the crew. It still looks surprised.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.21
  },
  {
-  "key": "35dd3367bf65",
-  "text": "MUSHROOMS CAME UP ALL OVER THE ROOFS IN THE RAIN. BIG RED ONES. THEY'RE TERRIBLY BOUNCY.",
-  "spoken": "Mushrooms came up all over the roofs in the rain. Big red ones. They're terribly bouncy.",
-  "seconds": 6.53
+  "key": "340acde74322",
+  "speaker": "PIP",
+  "text": "IS THAT... SNOW?",
+  "spoken": "Is that… snow?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.61
  },
  {
-  "key": "363d411c11bf",
-  "text": "WILLOW. SOFT AS BUTTER UNDER THE KNIFE.",
-  "spoken": "Willow. Soft as butter under the knife.",
-  "seconds": 2.96
- },
- {
-  "key": "3667fbc461ed",
-  "text": "THE EDGES ARE GOING!",
-  "spoken": "The edges are going!",
-  "seconds": 1.85
+  "key": "369f526178ee",
+  "speaker": "BARNABY",
+  "text": "DOWNHILL ALL THE WAY NOW. HOME, AND THE KETTLE.",
+  "spoken": "Downhill all the way now. Home, and the kettle.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.28
  },
  {
   "key": "36d14268fc54",
+  "speaker": "",
   "text": "FOR FORTY YEARS, BARNABY HAD FELLED TIMBER BY THE LAKE.",
   "spoken": "For forty years, Barnaby had felled timber by the lake.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.94
  },
  {
   "key": "374f2a66eed9",
+  "speaker": "",
   "text": "CARVED MID-LEAP, THE WAY THEY CLIMB THE FALLS.",
   "spoken": "Carved mid-leap, the way they climb the falls.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.38
  },
  {
-  "key": "38539b22c850",
-  "text": "OFF THE MOUNTAIN IN ONE PIECE. ONE RIDGE LEFT.",
-  "spoken": "Off the mountain in one piece. One ridge left.",
-  "seconds": 3.81
+  "key": "38518bfc19d7",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL TOOK EVERY CARVING WE HAD.",
+  "spoken": "The Squall took every carving we had.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.54
  },
  {
-  "key": "390d2ce256db",
-  "text": "WIND AT MY BACK. JUMP WITH IT, NOT AGAINST IT.",
-  "spoken": "Wind at my back. Jump with it, not against it.",
-  "seconds": 3.71
+  "key": "39aac3b5ca30",
+  "speaker": "BARNABY",
+  "text": "THAT BLACK CLOUD, SQUATTING OVER THE LAKE. NO CLOUD SITS THAT STILL.",
+  "spoken": "That black cloud, squatting over the lake. No cloud sits that still.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.5
  },
  {
-  "key": "3933d1f2eada",
-  "text": "WE CAME SOUTH TO TRADE OUR CARVINGS. HERE. THIS ONE'S FOR YOU.",
-  "spoken": "We came south to trade our carvings. Here. This one's for you.",
-  "seconds": 4.77
+  "key": "3b757df97b33",
+  "speaker": "PIP",
+  "text": "A PROPER CLIMB! LAST ONE UP'S A WET SOCK!",
+  "spoken": "A proper climb! Last one up's a wet sock!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.56
  },
  {
-  "key": "3ab54d0250b0",
-  "text": "...STILL IN ONE PIECE. GOOD THING THE CHIEF SHARPENED THIS AXE.",
-  "spoken": "Still in one piece. Good thing the Chief sharpened this axe.",
-  "seconds": 4.18
+  "key": "3bfe8b3ad3d9",
+  "speaker": "THE OLD SQUALL",
+  "text": "I... CAN'T... STOP...",
+  "spoken": "I… can't… stop…",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 3.69
  },
  {
-  "key": "3aebe32c4d12",
-  "text": "WELL... IF YOU'RE SURE. THE OVEN'S LIT, AT LEAST. SMELL THAT.",
-  "spoken": "Well… if you're sure. The oven's lit, at least. Smell that.",
-  "seconds": 5.16
+  "key": "3c21ca91c259",
+  "speaker": "BARNABY",
+  "text": "WELL. NORTH IS NORTH.",
+  "spoken": "Well. North is north.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.13
  },
  {
-  "key": "3b5f97045186",
-  "text": "SAW THE OLD SQUALL GO OUT LIKE A CANDLE FROM UP TOP. NICE ARM!",
-  "spoken": "Saw the Old Squall go out like a candle from up top. Nice arm!",
-  "seconds": 4.72
+  "key": "4027a200cdb4",
+  "speaker": "BARNABY",
+  "text": "AGAIN! RUN!",
+  "spoken": "Again! Run!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.73
  },
  {
-  "key": "3bb4fe981c31",
-  "text": "CLOUD OR NO CLOUD, I'M STARVING. WHEN'S SUPPER?",
-  "spoken": "Cloud or no cloud, I'm starving. When's supper?",
-  "seconds": 3.71
+  "key": "41d5a51f2343",
+  "speaker": "BARNABY",
+  "text": "AND THE NORTHERN LIGHTS ARE OUT OVER IT. THE SAME AS UP ON THE PASS.",
+  "spoken": "And the northern lights are out over it. The same as up on the pass.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.07
  },
  {
-  "key": "3bb51654cfac",
-  "text": "SHE'S UP ON THE HIGHEST ROOF IN THE OLD TOWN, AND SHE WON'T COME DOWN FOR ANYONE.",
-  "spoken": "She's up on the highest roof in the old town, and she won't come down for anyone.",
-  "seconds": 5.2
+  "key": "428b50880b4d",
+  "speaker": "FENN",
+  "text": "THE RIVER TOOK OUR BRIDGE. BUT LOOK: PLANKS ALL DOWN THE BANK, STILL LASHED WITH ROPE.",
+  "spoken": "The river took our bridge. But look: planks all down the bank, still lashed with rope.",
+  "voice": "Voice(blend=(('bm_fable', 0.7), ('am_eric', 0.3)), lang='b', speed=0.97, pitch=0.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.61
  },
  {
-  "key": "3c2aa6bcdcdd",
-  "text": "BUT THERE'S PLANKS WASHED UP ALL DOWN THE BANK. STOUT ONES, STILL LASHED WITH ROPE.",
-  "spoken": "But there's planks washed up all down the bank. Stout ones, still lashed with rope.",
-  "seconds": 5.88
+  "key": "429a0d372b7d",
+  "speaker": "PIP",
+  "text": "LOOK UP! THE SKY'S ON FIRE! GREEN FIRE!",
+  "spoken": "Look up! The sky's on fire! Green fire!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.92
  },
  {
-  "key": "3cb7fa4e03e5",
-  "text": "TOO WIDE FOR ONE CHOP. TWO, THEN. STEADY!",
-  "spoken": "Too wide for one chop. Two, then. Steady!",
-  "seconds": 3.86
- },
- {
-  "key": "3db4fc083589",
-  "text": "BIT RAGGED, THESE CUTS. BACK HOME WE'D HAVE DONE THEM CLEANER.",
-  "spoken": "Bit [ragged](/ɹˈæɡɪd/), these cuts. Back home we'd have done them cleaner.",
-  "seconds": 4.34
- },
- {
-  "key": "404121d848c7",
-  "text": "EVERYONE IN ONE PIECE?",
-  "spoken": "Everyone in one piece?",
-  "seconds": 2.04
- },
- {
-  "key": "4115e8e9336d",
-  "text": "LOOK AT THOSE CUTS. CLEAN AS FRESH SNOW.",
-  "spoken": "Look at those cuts. Clean as fresh snow.",
-  "seconds": 3.19
- },
- {
-  "key": "41d8a6bbaef6",
-  "text": "I HAD FORGOTTEN HOW TO STOP. ROUND AND ROUND, EVERY AUTUMN...",
-  "spoken": "I had forgotten how to stop. Round and round, every autumn…",
-  "seconds": 4.63
+  "key": "438651411760",
+  "speaker": "BARNABY",
+  "text": "LEAN INTO THE WIND!",
+  "spoken": "Lean in to the wind!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.66
  },
  {
   "key": "449e9a631f4f",
+  "speaker": "",
   "text": "A PIKE AS LONG AS AN OAR. THIS ONE STAYED PUT.",
   "spoken": "A pike as long as an oar. This one stayed put.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.89
  },
  {
-  "key": "4625f3c94320",
-  "text": "THANK YOU. HOME'S THIS WAY.",
-  "spoken": "Thank you. Home's this way.",
-  "seconds": 2.42
+  "key": "4502254d9bb2",
+  "speaker": "OTTO",
+  "text": "CRACKED THROUGH THE HEART. IT WON'T HOLD US LONG.",
+  "spoken": "Cracked through the heart. It won't hold us long.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.09
  },
  {
   "key": "468f7e6e87af",
+  "speaker": "",
   "text": "THE LAKE'S OLDEST RESIDENT, AND MOSS'S OLDEST ENEMY.",
   "spoken": "The lake's oldest resident, and Moss's oldest enemy.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.3
  },
  {
+  "key": "46f749438534",
+  "speaker": "HILDE",
+  "text": "WE'LL HOLD THE LADDER.",
+  "spoken": "We'll hold the ladder.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.33
+ },
+ {
   "key": "4721fdc8fc59",
+  "speaker": "",
   "text": "PALE BIRCH. SET IT ON A SNOWBANK AND IT VANISHES.",
   "spoken": "Pale birch. Set it on a snowbank and it vanishes.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.0
  },
  {
-  "key": "47e45ed0cf6a",
-  "text": "NOT ANYONE WITH AN AXE OUR SIZE.",
-  "spoken": "Not anyone with an axe our size.",
-  "seconds": 3.03
- },
- {
-  "key": "481b03494c33",
-  "text": "SMOKE FROM THE CHIMNEY. MOSS KEPT THE KETTLE ON.",
-  "spoken": "Smoke from the chimney. Moss kept the kettle on.",
-  "seconds": 3.52
- },
- {
-  "key": "4869586d75cb",
-  "text": "NOW TAKE SOME FOR THE ROAD. YOU LOOK HALF STARVED.",
-  "spoken": "Now take some for the road. You look half starved.",
-  "seconds": 3.52
- },
- {
-  "key": "488cbcfe8f78",
-  "text": "KEEP IT. I'LL FIND SOMETHING ON THE WAY.",
-  "spoken": "Keep it. I'll find something on the way.",
-  "seconds": 2.79
+  "key": "47ff02d58fff",
+  "speaker": "BARNABY",
+  "text": "OR CLIMB TWO FLAKES IN A ROW. EITHER WAY UP.",
+  "spoken": "Or climb two flakes in a row. Either way up.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.18
  },
  {
   "key": "48bff13ed0a6",
+  "speaker": "",
   "text": "OTTO NEVER LET THE WOODPILE GET LOW.",
   "spoken": "[Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.0
  },
  {
   "key": "48f720d68850",
+  "speaker": "",
   "text": "CARVED WHILE SNOWED IN AT THE TOP OF THE PASS. IT LOOKS COLD.",
   "spoken": "Carved while snowed in at the top of the pass. It looks cold.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.43
  },
  {
-  "key": "494b4ed38b6b",
-  "text": "FIRST BREAD SINCE THE SQUALL. YOU'RE SURE YOU WON'T...? NO?",
-  "spoken": "First bread since the Squall. You're sure you won't…? No?",
-  "seconds": 4.29
+  "key": "490e981f9947",
+  "speaker": "OTTO",
+  "text": "SHE'LL FLOAT, IF THE RIVER EVER COMES BACK FOR HER.",
+  "spoken": "She'll float, if the river ever comes back for her.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.29
  },
  {
-  "key": "4a89bfdc01db",
-  "text": "AGAIN! AGAIN!",
-  "spoken": "Again! Again!",
-  "seconds": 1.86
+  "key": "49682f74e1bd",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WE FELL TREES FOR ROPE-POLES, TO HAUL A STORM DOWN. NEVER LEARNED TO MAKE THEM PRETTY.",
+  "spoken": "We fell trees for rope-poles, to haul a storm down. Never learned to make them pretty.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 6.47
  },
  {
-  "key": "4ad8ba07fe95",
-  "text": "OR CLIMB TWO FLAKES IN A ROW. EITHER WAY UP.",
-  "spoken": "Or climb two flakes in a row. Either way up.",
-  "seconds": 3.45
+  "key": "49ef9b485432",
+  "speaker": "BARNABY",
+  "text": "MIND THE SPOUTS. THEY DRIP BEFORE THEY GUSH.",
+  "spoken": "Mind the spouts. They drip before they gush.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.98
  },
  {
-  "key": "4b27c2a8c0ce",
-  "text": "WELL, I'LL BE. A LITTLE CAT!",
-  "spoken": "Well, I'll be. A little cat!",
-  "seconds": 2.88
- },
- {
-  "key": "4b356833512a",
-  "text": "THERE'S THE LAKE!",
-  "spoken": "There's the lake!",
-  "seconds": 1.45
- },
- {
-  "key": "4c4ccb6d7f83",
-  "text": "NOT A CHANCE. THAT'S OUR HOUSE YOU'RE SITTING ON.",
-  "spoken": "Not a chance. That's our house you're sitting on.",
-  "seconds": 3.48
- },
- {
-  "key": "4c562a53b21c",
-  "text": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, EVERYONE, THEN ON.",
-  "spoken": "The last fire before the top. Warm hands, everyone, then on.",
-  "seconds": 5.04
+  "key": "4a45c5693f6b",
+  "speaker": "ELDER",
+  "text": "IT CLIMBS BESIDE THE FALLS. AND MIND THE SKY: THE SQUALL WENT THAT WAY TOO.",
+  "spoken": "It climbs beside the falls. And mind the sky: the Squall went that way too.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.75
  },
  {
   "key": "4c5d2b12bbe9",
+  "speaker": "",
   "text": "BARNABY'S FIRST OWL. IT STILL LOOKS SURPRISED ABOUT IT.",
   "spoken": "Barnaby's first owl. It still looks surprised about it.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.07
  },
  {
   "key": "4c800158c04a",
+  "speaker": "",
   "text": "AND WHEN IT CAME BY NEXT AUTUMN, IT CAME BY GENTLE.",
   "spoken": "And when it came by next autumn, it came by gentle.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.72
  },
  {
+  "key": "4cac1b0f0466",
+  "speaker": "THE OLD SQUALL",
+  "text": "NO GIANTS CAME TO SEE ME OFF THIS YEAR. SO HERE I SIT. GO BACK SOUTH.",
+  "spoken": "No giants came to see me off this year. So here I sit. Go back south.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 6.79
+ },
+ {
+  "key": "4d0f9b31dea2",
+  "speaker": "THE OLD SQUALL",
+  "text": "HOO HOO!",
+  "spoken": "Hoohoo!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 1.68
+ },
+ {
+  "key": "4d3df525c503",
+  "speaker": "BARNABY",
+  "text": "THANK YOU, CHIEF. I WON'T FORGET YOUR FIRE.",
+  "spoken": "Thank you, Chief. I won't forget your fire.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.03
+ },
+ {
+  "key": "4e2b070ff814",
+  "speaker": "BARNABY",
+  "text": "AND THERE'S STORMCRAG. WITH THE SQUALL SAT ON TOP OF IT LIKE A HEN.",
+  "spoken": "And there's Stormcrag. With the Squall sat on top of it like a hen.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.33
+ },
+ {
+  "key": "4e60053acb86",
+  "speaker": "HILDE",
+  "text": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH US YET.",
+  "spoken": "Sky's gone black over the hills. The Squall's not done with us yet.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.83
+ },
+ {
+  "key": "4eaecac6e516",
+  "speaker": "NELL",
+  "text": "THE FLOOD BURST OUR STOREHOUSE. TEN LOTS OF WINTER STORES, ALL OVER THE ORCHARD.",
+  "spoken": "The flood burst our storehouse. Ten lots of winter stores, all over the orchard.",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.32
+ },
+ {
+  "key": "4eda6cd8b097",
+  "speaker": "FENN",
+  "text": "THEN THEY'VE COME TO THE RIGHT PLACE. THREE WILL DO. MIND THE DRIFTWOOD, IT SNAPS.",
+  "spoken": "Then they've come to the right place. Three will do. Mind the driftwood, it snaps.",
+  "voice": "Voice(blend=(('bm_fable', 0.7), ('am_eric', 0.3)), lang='b', speed=0.97, pitch=0.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.5
+ },
+ {
+  "key": "4f7d44ee4613",
+  "speaker": "BARNABY",
+  "text": "IS THAT A BOOT? THAT'S A BOOT.",
+  "spoken": "Is that a boot? That's a boot.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.43
+ },
+ {
+  "key": "4f8d38e15adb",
+  "speaker": "GUNNAR",
+  "text": "LITTLE FOLK? A WHOLE CREW, ON MOOT DAY? YOU PICKED A MORNING FOR IT.",
+  "spoken": "Little folk? A whole crew, on moot day? You picked a morning for it.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 4.92
+ },
+ {
   "key": "4ffdfce3d2c3",
+  "speaker": "",
   "text": "IT SAT ON THE SILL AND KEPT AN EYE OUT FOR SQUALLS.",
   "spoken": "It sat on the sill and kept an eye out for squalls.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.7
  },
  {
-  "key": "51de52a24e6b",
-  "text": "CRACKED THROUGH THE HEART. IT WON'T HOLD US LONG.",
-  "spoken": "Cracked through the heart. It won't hold us long.",
-  "seconds": 3.17
+  "key": "521d3aa77555",
+  "speaker": "GUNNAR",
+  "text": "GO ON HOME, THEN! AND MIND THE RED ONES!",
+  "spoken": "Go on home, then! And mind the red ones!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 3.29
  },
  {
-  "key": "525960e9decf",
-  "text": "LASHED WITH ROPE? THOSE ARE FROM OUR RAFT!",
-  "spoken": "Lashed with rope? Those are from our raft!",
-  "seconds": 3.33
- },
- {
-  "key": "52b194ae83eb",
-  "text": "SHE'LL FLOAT, IF THE RIVER EVER COMES BACK FOR HER.",
-  "spoken": "She'll float, if the river ever comes back for her.",
-  "seconds": 3.35
- },
- {
-  "key": "537def4dae34",
-  "text": "THE OLD WILLOW BY THE MILL POND SPLIT IN THE SQUALL. GOOD WOOD, ACROSS THE WATER.",
-  "spoken": "The old willow by the mill pond split in the Squall. Good wood, across the water.",
-  "seconds": 5.98
- },
- {
-  "key": "54ada199cc07",
-  "text": "WE'VE MENDED WORSE THAN A FEW ROOFS. POINT THE WAY.",
-  "spoken": "We've mended worse than a few roofs. Point the way.",
-  "seconds": 3.65
+  "key": "535c3b18ed86",
+  "speaker": "ELDER",
+  "text": "GO ON, THEN. THE FALLS ARE A FINE SIGHT IN THE MORNING.",
+  "spoken": "Go on, then. The falls are a fine sight in the morning.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.26
  },
  {
   "key": "550841d9db52",
+  "speaker": "",
   "text": "OUTSIDE, THE NORTHERN LIGHTS CAME OUT OVER THE LAKE, JUST FOR THEM.",
   "spoken": "Outside, the northern lights came out over the lake, just for them.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.35
  },
  {
-  "key": "5535e898a089",
-  "text": "...DID ANYONE ELSE FEEL THAT?",
-  "spoken": "Did anyone else feel that?",
-  "seconds": 2.1
+  "key": "555a52db2e09",
+  "speaker": "ELDER",
+  "text": "WELL NOW. SOMEBODY WALKED OUT OF THE OLD SQUALL.",
+  "spoken": "Well now. Somebody walked out of the Old Squall.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.48
  },
  {
-  "key": "5622cf5f12e4",
-  "text": "MIND THE SPOUTS. THEY DRIP BEFORE THEY GUSH.",
-  "spoken": "Mind the spouts. They drip before they gush.",
-  "seconds": 3.17
+  "key": "560785abc36f",
+  "speaker": "ELDER",
+  "text": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACKS.",
+  "spoken": "A promise is a promise. The north road is yours, lumberjacks.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.65
  },
  {
   "key": "5646eeca58d5",
+  "speaker": "",
   "text": "SHE SWEARS ITS FEATHERS RUFFLE BEFORE A STORM.",
   "spoken": "She swears its feathers ruffle before a storm.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.44
  },
  {
-  "key": "57ae5ca3ddb6",
-  "text": "HOLD STILL A MOMENT. I'LL MAKE YOU ONE.",
-  "spoken": "Hold still a moment. I'll make you one.",
-  "seconds": 3.06
+  "key": "569c97640c9f",
+  "speaker": "CHIEF HALLDOR",
+  "text": "A HUNDRED YEARS NOBODY'S CROSSED MY THROWS. NOT EVEN THE SQUALL!",
+  "spoken": "A hundred years nobody's crossed my throws. Not even the Squall!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.32
  },
  {
-  "key": "58b5ded7ea75",
-  "text": "KEEP IT. WE'LL FIND SOMETHING ON THE WAY.",
-  "spoken": "Keep it. We'll find something on the way.",
-  "seconds": 2.83
+  "key": "56c24f770372",
+  "speaker": "BARNABY",
+  "text": "THAT'S NEW SNOW ON THOSE LEDGES. IT WON'T HOLD YOU FOR LONG.",
+  "spoken": "That's new snow on those ledges. It won't hold you for long.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.75
  },
  {
-  "key": "58b7637baf3d",
-  "text": "NOW HEAR THIS. EVERY AUTUMN THE OLD SQUALL ROLLS OFF OUR MOUNTAIN, AND WE SEE IT OFF WITH A SPEAR IN ITS BELLY.",
-  "spoken": "Now hear this. Every autumn the Old Squall rolls off our mountain, and we see it off with a spear in its belly.",
-  "seconds": 7.57
+  "key": "56cb257f10f7",
+  "speaker": "BARNABY",
+  "text": "WATCH THE FLASHES. REMEMBER THE GROUND.",
+  "spoken": "Watch the flashes. Remember the ground.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.94
+ },
+ {
+  "key": "584a403c660d",
+  "speaker": "ELDER",
+  "text": "IT CAME EARLY, AND ANGRY. TOOK OUR BRIDGE, OUR ROOFS, OUR WINTER STORES.",
+  "spoken": "It came early, and angry. Took our bridge, our roofs, our winter stores.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.65
+ },
+ {
+  "key": "5890af5a787d",
+  "speaker": "BARNABY",
+  "text": "A LAKE WITH A CABIN ON IT? MOSS IS DOWN THERE, MINDING THE KETTLE!",
+  "spoken": "A lake with a cabin on it? Moss is down there, minding the kettle!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.33
+ },
+ {
+  "key": "59430d4cb0b5",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WELL, I'LL BE. A LITTLE OWL! CUTS AS CLEAN AS NEW SNOW.",
+  "spoken": "Well, I'll be. A little owl! Cuts as clean as new snow.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.32
+ },
+ {
+  "key": "5943af56d139",
+  "speaker": "GUNNAR",
+  "text": "...WHICH IS OPEN. RED SPEARS STING: HIT ONE ON THE FLY, IT'LL THROW YOU SKY HIGH.",
+  "spoken": "Which is open. Red spears sting: hit one on the fly, it'll throw you sky high.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 5.75
+ },
+ {
+  "key": "5957e9a842d8",
+  "speaker": "BARNABY",
+  "text": "IT SMASHED OUR RAFT. WE'RE HEADED NORTH, FOR HOME. IS THE ROAD OPEN?",
+  "spoken": "It smashed our raft. We're headed north, for home. Is the road open?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.01
  },
  {
   "key": "5a0bff184d98",
+  "speaker": "",
   "text": "IT ALWAYS GUARDED THE CABIN DOOR. SOON IT WILL AGAIN.",
   "spoken": "It always guarded the cabin door. Soon it will again.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.9
  },
  {
-  "key": "5ae8cb12bc87",
-  "text": "MIND THE COCONUTS. SOME THINGS NEVER CHANGE.",
-  "spoken": "Mind the coconuts. Some things never change.",
-  "seconds": 3.56
+  "key": "5ab92a14c029",
+  "speaker": "CHIEF HALLDOR",
+  "text": "AND WHEN YOU MEET IT: STRIKE WHAT FLIES, STAND ON WHAT STICKS, CHOP IT WHERE IT STOOPS.",
+  "spoken": "And when you meet it: strike what flies, stand on what sticks, chop it where it stoops.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 6.09
+ },
+ {
+  "key": "5b95409d1e64",
+  "speaker": "ELDER",
+  "text": "SMOKE IN EVERY CHIMNEY, AND THE SUN COME OUT TO SEE IT. WELL, WELL.",
+  "spoken": "Smoke in every chimney, and the sun come out to see it. Well, well.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.11
  },
  {
   "key": "5b9c0b3ebdee",
+  "speaker": "",
   "text": "HILDE AND PIP NEVER LET THE WOODPILE GET LOW.",
   "spoken": "[Hilde](/hˈɪldə/) and Pip never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.46
  },
  {
-  "key": "5b9c9ea6b351",
-  "text": "IT'S ALL COMING DOWN! RUN!",
-  "spoken": "It's all coming down! Run!",
-  "seconds": 2.42
+  "key": "5bb4d34e2c0b",
+  "speaker": "THE OLD SQUALL",
+  "text": "OH... OH, THAT'S BETTER.",
+  "spoken": "Oh… oh, that's better.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 3.38
+ },
+ {
+  "key": "5be5ab10cc73",
+  "speaker": "BARNABY",
+  "text": "WIND AT MY BACK. JUMP WITH IT, NOT AGAINST IT.",
+  "spoken": "Wind at my back. Jump with it, not against it.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.19
  },
  {
   "key": "5c0d724471d9",
+  "speaker": "",
   "text": "THEY WOKE ON A RIVERBANK FAR FROM HOME, THE CARVINGS SCATTERED IN THE MUD.",
   "spoken": "They woke on a riverbank far from home, the carvings scattered in the mud.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.95
  },
  {
   "key": "5c16f0ef70b5",
+  "speaker": "",
   "text": "MOSS IN A KNITTED CAP. HE DID NOT CARE FOR IT.",
   "spoken": "Moss in a knitted cap. He did not care for it.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.49
  },
  {
-  "key": "5c7221cec832",
-  "text": "AND THERE'S STORMCRAG. WITH THE SQUALL SAT ON TOP OF IT LIKE A HEN.",
-  "spoken": "And there's Stormcrag. With the Squall sat on top of it like a hen.",
-  "seconds": 4.71
- },
- {
   "key": "5cabe9a7ebc6",
+  "speaker": "",
   "text": "HE WOKE ON A RIVERBANK FAR FROM HOME, HIS CARVINGS SCATTERED IN THE MUD.",
   "spoken": "He woke on a riverbank far from home, his carvings scattered in the mud.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.88
  },
  {
+  "key": "5d097a50a2e8",
+  "speaker": "PIP",
+  "text": "THE EDGES ARE GOING!",
+  "spoken": "The edges are going!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.11
+ },
+ {
+  "key": "5ea17c6fef37",
+  "speaker": "HILDE",
+  "text": "SEE THE SCORCH MARKS? LIGHTNING KEEPS COMING BACK TO THE SAME SPOTS.",
+  "spoken": "See the scorch marks? Lightning keeps coming back to the same spots.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.01
+ },
+ {
+  "key": "5ee65c5e5dfb",
+  "speaker": "CHIEF HALLDOR",
+  "text": "GO NOW. WHEN THE FIRST SNOW SETTLES, THE PASS SHUTS TILL SPRING.",
+  "spoken": "Go now. When the first snow settles, the pass shuts till spring.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.34
+ },
+ {
+  "key": "5fcbb82a9760",
+  "speaker": "BARNABY",
+  "text": "WE'VE NOTHING BUT OUR CARVINGS. A SEAT AT YOUR FIRE'S WORTH ONE.",
+  "spoken": "We've nothing but our carvings. A seat at your fire's worth one.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.04
+ },
+ {
+  "key": "6004afc27e1a",
+  "speaker": "BARNABY",
+  "text": "LOW ONES, JUMP. HIGH ONES, STAY DOWN.",
+  "spoken": "Low ones, jump. High ones, stay down.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.23
+ },
+ {
   "key": "604986e80e70",
+  "speaker": "",
   "text": "THEY HAD LEFT THE VILLAGE EVERY CRUMB. BY DUSK, THEIR STOMACHS GROWLED.",
   "spoken": "They had left the village every crumb. By dusk, their stomachs growled.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 5.09
  },
  {
-  "key": "60fcf9ade216",
-  "text": "IT DROPPED ONE OF OUR CARVINGS! IT HAD IT ALL THIS TIME!",
-  "spoken": "It dropped one of our carvings! It had it all this time!",
-  "seconds": 3.83
+  "key": "608419a819f2",
+  "speaker": "HILDE",
+  "text": "THAT BLACK CLOUD, SQUATTING OVER THE LAKE. NO CLOUD SITS THAT STILL.",
+  "spoken": "That black cloud, squatting over the lake. No cloud sits that still.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.09
  },
  {
-  "key": "6273dbb587d0",
-  "text": "AGAIN! I'M ENJOYING THIS!",
-  "spoken": "Again! I'm enjoying this!",
-  "seconds": 2.35
+  "key": "629d220e20d7",
+  "speaker": "PIP",
+  "text": "WE'RE CROSSING THAT ON PURPOSE?",
+  "spoken": "We're crossing that on purpose?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.63
+ },
+ {
+  "key": "62c525111c80",
+  "speaker": "NELL",
+  "text": "WELL... THE OVEN'S LIT, AT LEAST. SMELL THAT.",
+  "spoken": "Well… the oven's lit, at least. Smell that.",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.68
+ },
+ {
+  "key": "6317c49cfaac",
+  "speaker": "BARNABY",
+  "text": "RIGHT. EVERY AXE WE'VE GOT AGAINST ONE OLD STORM. STAY CLOSE.",
+  "spoken": "Right. Every axe we've got against one old storm. Stay close.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.53
  },
  {
   "key": "6324d63e43e1",
+  "speaker": "",
   "text": "BARNABY'S VERY FIRST CARVING. KEPT FOR LUCK.",
   "spoken": "Barnaby's very first carving. Kept for luck.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.6
  },
  {
-  "key": "634584d7c7ee",
-  "text": "THANK YOU, LITTLE AXES. NEXT YEAR I'LL COME BY GENTLE.",
-  "spoken": "Thank you, little axes. Next year I'll come by gentle.",
-  "seconds": 4.52
+  "key": "63be664b87f9",
+  "speaker": "ELDER",
+  "text": "TWO MORE TO GO. AND LOOK, THE CLOUD'S ALREADY THINNING.",
+  "spoken": "Two more to go. And look, the cloud's already thinning.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.1
+ },
+ {
+  "key": "64ab44b478ee",
+  "speaker": "BARNABY",
+  "text": "BRANCHES COMING DOWN! CHOP ONE IN THE AIR AND YOU'LL FLY ACROSS!",
+  "spoken": "Branches coming down! Chop one in the air and you'll fly across!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.94
  },
  {
   "key": "64f33c8bdb1a",
+  "speaker": "",
   "text": "THEN, IN A QUIET GLADE: A RING OF PLUMP MUSHROOMS.",
   "spoken": "Then, in a quiet glade: a ring of plump mushrooms.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.23
  },
  {
   "key": "65c818267548",
+  "speaker": "",
   "text": "HIS FAVOURITE SPOT, SUN OR SNOW. CARVED FROM LIFE.",
   "spoken": "His favourite spot, sun or snow. Carved from life.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.13
  },
  {
-  "key": "6606bd202e30",
-  "text": "TOO WIDE FOR ONE CHOP. TWO, THEN.",
-  "spoken": "Too wide for one chop. Two, then.",
-  "seconds": 3.02
- },
- {
-  "key": "672866b66ec9",
-  "text": "ENOUGH! DARK AS NIGHT, THEN!",
-  "spoken": "Enough! Dark as night, then!",
-  "seconds": 2.56
+  "key": "67b839d804c4",
+  "speaker": "BARNABY",
+  "text": "KEEP IT. I'LL FIND SOMETHING ON THE WAY.",
+  "spoken": "Keep it. I'll find something on the way.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.62
  },
  {
   "key": "67ee56e0e3a8",
+  "speaker": "",
   "text": "CARVED THE NIGHT BEFORE THE RAFT LEFT. HE'S WAITING STILL.",
   "spoken": "Carved the night before the raft left. He's waiting still.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.16
  },
  {
-  "key": "68b75a10203d",
-  "text": "EVERYONE OUT OF THE SNOW? GOOD. ONE RIDGE LEFT.",
-  "spoken": "Everyone out of the snow? Good. One ridge left.",
-  "seconds": 4.1
+  "key": "69dc204b2038",
+  "speaker": "BARNABY",
+  "text": "DOWNHILL ALL THE WAY NOW. COME ON, THE KETTLE'S WAITING.",
+  "spoken": "Downhill all the way now. Come on, the kettle's waiting.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.74
  },
  {
-  "key": "69cd9a45ab02",
-  "text": "HE'LL BE WATCHING THEM TONIGHT. FROM MY CHAIR, NO DOUBT.",
-  "spoken": "He'll be watching them tonight. From my chair, no doubt.",
-  "seconds": 4.0
- },
- {
-  "key": "6b71a00b839b",
-  "text": "LISTEN... THE RAIN HAS STOPPED.",
-  "spoken": "Listen… the rain has stopped.",
-  "seconds": 2.58
- },
- {
-  "key": "6c63fbd49610",
-  "text": "HO HO! QUICK FEET! LET'S TRY THEM FASTER!",
-  "spoken": "Ho ho! Quick feet! Let's try them faster!",
-  "seconds": 3.75
+  "key": "6b5c92db66cd",
+  "speaker": "OTTO",
+  "text": "NOBODY WITH AN AXE OUR SIZE.",
+  "spoken": "Nobody with an axe our size.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.54
  },
  {
   "key": "6cc12f40b929",
+  "speaker": "",
   "text": "EVERY AUTUMN HE RAFTED SOUTH TO TRADE HIS CARVINGS AT THE SOUTHERN MARKET.",
   "spoken": "Every autumn he rafted south to trade his carvings at the southern market.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 5.1
  },
  {
-  "key": "6cc9f1751db2",
-  "text": "NOBODY'S CROSSED MY THROWS IN A HUNDRED YEARS! NOT EVEN THE SQUALL!",
-  "spoken": "Nobody's crossed my throws in a hundred years! Not even the Squall!",
-  "seconds": 4.96
+  "key": "6d6a9d10e293",
+  "speaker": "CHIEF HALLDOR",
+  "text": "FAIR TRADE, THEN. HAND ME THAT AXE OF YOURS.",
+  "spoken": "Fair trade, then. Hand me that axe of yours.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 4.02
+ },
+ {
+  "key": "6e55bd424f56",
+  "speaker": "BARNABY",
+  "text": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH ME YET.",
+  "spoken": "Sky's gone black over the hills. The Squall's not done with me yet.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.22
+ },
+ {
+  "key": "6e938ad945d0",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WELL, I'LL BE. A LITTLE CAT! CUTS AS CLEAN AS NEW SNOW.",
+  "spoken": "Well, I'll be. A little cat! Cuts as clean as new snow.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.38
+ },
+ {
+  "key": "6ed5c55927a2",
+  "speaker": "OTTO",
+  "text": "ICICLES. STRIKE THEM AS THEY FALL, SAME AS THE GIANTS' SPEARS.",
+  "spoken": "Icicles. Strike them as they fall, same as the giants' spears.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.64
  },
  {
   "key": "6f3e37751af2",
+  "speaker": "",
   "text": "WHITTLED ON THE RAFT, ONE BEND OF THE RIVER AT A TIME.",
   "spoken": "Whittled on the raft, one bend of the river at a time.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.85
  },
  {
   "key": "6f4d766c3eb9",
+  "speaker": "",
   "text": "SO LIFELIKE THAT MOSS TRIED TO EAT IT. TWICE.",
   "spoken": "So lifelike that Moss tried to eat it. Twice.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.54
  },
  {
-  "key": "6ffb2437a0ed",
-  "text": "THE SQUALL'S GOT HOLD OF THESE OLD TRUNKS. BE READY TO RUN.",
-  "spoken": "The Squall's got hold of these old trunks. Be ready to run.",
-  "seconds": 4.29
+  "key": "703959449c0c",
+  "speaker": "OTTO",
+  "text": "...DID ANYONE ELSE FEEL THAT?",
+  "spoken": "Did anyone else feel that?",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.18
  },
  {
-  "key": "72101d9d3ae3",
-  "text": "BLESS YOU, DEAR. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE.",
-  "spoken": "Bless you, dear. Now my stove can burn and my chimney can smoke.",
-  "seconds": 4.89
+  "key": "70922f65ea26",
+  "speaker": "ELDER",
+  "text": "STRANGE. THE GIANTS ALWAYS TURN IT BACK, LONG BEFORE IT GETS THIS FAR.",
+  "spoken": "Strange. The giants always turn it back, long before it gets this far.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.3
+ },
+ {
+  "key": "70a848d132ff",
+  "speaker": "OTTO",
+  "text": "EVEN THE GRASS IS LYING DOWN.",
+  "spoken": "Even the grass is lying down.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.42
+ },
+ {
+  "key": "712286d04492",
+  "speaker": "BARNABY",
+  "text": "THE CHIEF SAID IT: WAIT FOR IT TO STOOP, THEN GO FOR ITS EYE.",
+  "spoken": "The Chief said it: wait for it to stoop, then go for its eye.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.81
  },
  {
   "key": "723331bb00c2",
+  "speaker": "",
   "text": "PIP AND OTTO NEVER LET THE WOODPILE GET LOW.",
   "spoken": "Pip and [Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.4
  },
  {
-  "key": "72601d25b798",
-  "text": "THE RIVER TOOK OUR BRIDGE IN THE NIGHT. EVERY LAST BOARD OF IT.",
-  "spoken": "The river took our bridge in the night. Every last board of it.",
-  "seconds": 4.26
+  "key": "726d9e073b1a",
+  "speaker": "BARNABY",
+  "text": "IT DROPPED ONE OF OUR CARVINGS! IT HAD IT ALL THIS TIME!",
+  "spoken": "It dropped one of our carvings! It had it all this time!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.48
  },
  {
-  "key": "73308b3c765b",
-  "text": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH ME YET.",
-  "spoken": "Sky's gone black over the hills. The Squall's not done with me yet.",
-  "seconds": 4.9
+  "key": "72da0ceebee1",
+  "speaker": "BARNABY",
+  "text": "MOSS? SINCE WHEN ARE YOU THE SIZE OF THE MOON?",
+  "spoken": "Moss? Since when are you the size of the moon?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.92
  },
  {
   "key": "7346064214b1",
+  "speaker": "",
   "text": "MOSS THE CAT MINDED THE KETTLE.",
   "spoken": "Moss the cat minded the kettle.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 2.55
  },
  {
-  "key": "7485741664ba",
+  "key": "73fea1b3c167",
+  "speaker": "BARNABY",
   "text": "THANK YOU, GUNNAR! WE'LL CARVE YOU SOMETHING!",
   "spoken": "Thank you, [Gunnar](/ɡˈʌnɑː/)! We'll carve you something!",
-  "seconds": 3.29
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.02
  },
  {
-  "key": "76aee4f16b33",
-  "text": "A PROPER CLIMB! LAST ONE UP'S A WET SOCK!",
-  "spoken": "A proper climb! Last one up's a wet sock!",
-  "seconds": 3.32
+  "key": "75b2b75a918d",
+  "speaker": "OTTO",
+  "text": "LISTEN... THE RAIN HAS STOPPED.",
+  "spoken": "Listen… the rain has stopped.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.75
  },
  {
-  "key": "771a832b2814",
-  "text": "GUNNAR? WHAT ARE YOU DOING THIS SIDE OF THE MOUNTAIN?",
-  "spoken": "[Gunnar](/ɡˈʌnɑː/)? What are you doing this side of the mountain?",
-  "seconds": 3.1
+  "key": "7662c798d2d3",
+  "speaker": "GUNNAR",
+  "text": "CHIEF'S AT THE FAR END. TELL HIM GUNNAR SENT YOU!",
+  "spoken": "Chief's at the far end. Tell him [Gunnar](/ɡˈʌnɑː/) sent you!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 3.28
  },
  {
-  "key": "77b228f1749e",
-  "text": "NO HARD FEELINGS, CHIEF? ABOUT THE CUTS.",
-  "spoken": "No hard feelings, Chief? About the cuts.",
-  "seconds": 3.53
+  "key": "76eb9343d938",
+  "speaker": "BARNABY",
+  "text": "SUN'S GOING DOWN. BEST BE HOME BY DARK.",
+  "spoken": "Sun's going down. Best be home by dark.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.07
+ },
+ {
+  "key": "7785d4a06a47",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL'S FLATTENED THE WHOLE WOOD. THE OLD PATH RUNS RIGHT THROUGH IT. STAY CLOSE, ALL OF YOU.",
+  "spoken": "The Squall's flattened the whole wood. The old path runs right through it. Stay close, all of you.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 6.07
  },
  {
   "key": "77c89174837f",
+  "speaker": "",
   "text": "TASTED FINE. FELT FINE.",
   "spoken": "Tasted fine. Felt fine.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 2.58
  },
  {
   "key": "77dd3eb03560",
+  "speaker": "",
   "text": "PIP'S FIRST FISH. THE REAL ONE WAS A GOOD DEAL SMALLER.",
   "spoken": "Pip's first fish. The real one was a good deal smaller.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.04
  },
  {
   "key": "789825ba2034",
+  "speaker": "",
   "text": "CARVED WHILE LAST AUTUMN'S SQUALL RATTLED THE SHUTTERS.",
   "spoken": "Carved while last autumn's Squall rattled the shutters.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 4.0
  },
  {
-  "key": "78bcdc698f51",
-  "text": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACK.",
-  "spoken": "A promise is a promise. The north road is yours, lumberjack.",
-  "seconds": 4.76
- },
- {
-  "key": "793b5e4e3594",
-  "text": "MOSS KEPT THE KETTLE ON. ALL WE HAVE TO DO IS GET PAST THAT.",
-  "spoken": "Moss kept the kettle on. All we have to do is get past that.",
-  "seconds": 4.46
- },
- {
-  "key": "7a4f6ada0917",
-  "text": "DID THE LITTLE FELLA JUST CALL OUR CUTS RAGGED?",
-  "spoken": "Did the little fella just call our cuts [ragged](/ɹˈæɡɪd/)?",
-  "seconds": 3.46
- },
- {
-  "key": "7ad1611d8ccf",
-  "text": "THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.",
-  "spoken": "The fire crackled, and Moss curled up in his lap.",
-  "seconds": 3.58
- },
- {
-  "key": "7ae2bb21531c",
-  "text": "OVER MY LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!",
-  "spoken": "Over my lake? Moss is down there, minding the kettle!",
-  "seconds": 3.92
- },
- {
-  "key": "7b27bcd2ef6d",
-  "text": "THE WHOLE WOOD SMELLS OF RAIN AND RESIN.",
-  "spoken": "The whole wood smells of rain and resin.",
-  "seconds": 2.88
- },
- {
-  "key": "7bc3772d3ebd",
-  "text": "IS THAT... SNOW?",
-  "spoken": "Is that… snow?",
-  "seconds": 1.93
- },
- {
-  "key": "7d5645216681",
-  "text": "SPECKLED WITH EVERY PAINT POT IN THE CABIN.",
-  "spoken": "Speckled with every paint pot in the cabin.",
-  "seconds": 2.96
- },
- {
-  "key": "7dc18994bda5",
-  "text": "GO ON HOME, THEN! AND KEEP YOUR CUTS TIDY!",
-  "spoken": "Go on home, then! And keep your cuts tidy!",
-  "seconds": 3.56
- },
- {
-  "key": "7dd0f73706cf",
-  "text": "THE SQUALL'S GOT HOLD OF THESE OLD TRUNKS. THEY WON'T STAND LONG.",
-  "spoken": "The Squall's got hold of these old trunks. They won't stand long.",
-  "seconds": 4.49
- },
- {
-  "key": "7ef7f00448f6",
-  "text": "THE EYE! CHOP A FLAKE, UP TO IT!",
-  "spoken": "The eye! Chop a flake, up to it!",
-  "seconds": 2.87
- },
- {
-  "key": "7f99c27a3a8c",
-  "text": "WE'LL HOLD THE LADDER.",
-  "spoken": "We'll hold the ladder.",
-  "seconds": 1.59
- },
- {
-  "key": "7fc9f2dd65fd",
-  "text": "FEET PLANTED, CHIN UP. NO STORM WAS GOING TO SHIFT IT.",
-  "spoken": "Feet planted, chin up. No storm was going to shift it.",
-  "seconds": 4.28
- },
- {
-  "key": "8084807ca121",
-  "text": "MY EYE!",
-  "spoken": "My eye!",
-  "seconds": 1.07
- },
- {
-  "key": "81504fc37dfa",
-  "text": "CARVED WITH ITS EYES SHUT. OWLS NEED THEIR REST TOO.",
-  "spoken": "Carved with its eyes shut. Owls need their rest too.",
-  "seconds": 4.02
- },
- {
-  "key": "820a448d45ae",
-  "text": "NOW TAKE SOME FOR THE ROAD. YOU ALL LOOK HALF STARVED.",
-  "spoken": "Now take some for the road. You all look half starved.",
-  "seconds": 3.77
- },
- {
-  "key": "8248e4c0258d",
-  "text": "AND DON'T FRET ABOUT A DUNKING. THE POND'S COLD, NOT DEEP.",
-  "spoken": "And don't fret about a dunking. The pond's cold, not deep.",
-  "seconds": 4.6
- },
- {
-  "key": "826d30e0399b",
-  "text": "OH, THANK GOODNESS. IT'S SMUDGE, MY CAT. SHE BOLTED AT THE THUNDER.",
-  "spoken": "Oh, thank goodness. It's Smudge, my cat. She bolted at the thunder.",
-  "seconds": 5.47
- },
- {
-  "key": "82d2382561fe",
-  "text": "OTTO CARVED IT WHILE SNOWED IN UP HERE. IT HAS HIS FROWN.",
-  "spoken": "[Otto](/ˈɒtQ/) carved it while snowed in up here. It has his frown.",
-  "seconds": 4.29
- },
- {
-  "key": "830b269e58e6",
-  "text": "AND NOT A CLOUD OVER IT.",
-  "spoken": "And not a cloud over it.",
-  "seconds": 1.95
- },
- {
-  "key": "8356bac270c8",
-  "text": "AGAIN! RUN!",
-  "spoken": "Again! Run!",
-  "seconds": 1.78
- },
- {
-  "key": "83b9eeaffe1d",
-  "text": "SOUTH... GO BACK SOUTH, LITTLE AXES.",
-  "spoken": "South… go back south, little axes.",
-  "seconds": 3.4
- },
- {
-  "key": "84e83aee0d3d",
-  "text": "WHO IN THE WORLD CHOPPED THESE?",
-  "spoken": "Who in the world chopped these?",
-  "seconds": 2.3
- },
- {
-  "key": "85ed0a27d20a",
-  "text": "DID ANYONE ELSE HEAR THAT CREAK?",
-  "spoken": "Did anyone else hear that creak?",
-  "seconds": 2.44
- },
- {
-  "key": "860cf64ab745",
-  "text": "WELL NOW. A WHOLE CREW WALKED OUT OF THE OLD SQUALL ON THEIR FEET.",
-  "spoken": "Well now. A whole crew walked out of the Old Squall on their feet.",
-  "seconds": 4.41
- },
- {
-  "key": "863c320f956d",
-  "text": "THAT'S NO CLOUD. THAT'S THE OLD SQUALL, SITTING SQUAT ON OUR LAKE.",
-  "spoken": "That's no cloud. That's the Old Squall, sitting squat on our lake.",
-  "seconds": 4.76
- },
- {
-  "key": "864718f8a5c0",
-  "text": "BRANCHES COMING DOWN! CHOP ONE IN THE AIR AND YOU'LL FLY ACROSS!",
-  "spoken": "Branches coming down! Chop one in the air and you'll fly across!",
-  "seconds": 4.54
- },
- {
-  "key": "865305957cf4",
-  "text": "CRACKED THROUGH THE HEART, THAT LOG. IT WON'T HOLD ME LONG.",
-  "spoken": "Cracked through the heart, that log. It won't hold me long.",
-  "seconds": 4.01
- },
- {
-  "key": "870e7eacd59e",
-  "text": "IT CAUGHT ME ON THE RIVER TOO, AND SMASHED MY RAFT. I'M HEADED NORTH, FOR HOME. IS THE ROAD OPEN?",
-  "spoken": "It caught me on the river too, and smashed my raft. I'm headed north, for home. Is the road open?",
-  "seconds": 7.24
- },
- {
-  "key": "87701b231444",
-  "text": "HOME AT LAST.",
-  "spoken": "Home at last.",
-  "seconds": 1.5
- },
- {
-  "key": "877c448dadf3",
-  "text": "THERE IT IS. HOME. MOSS WILL HAVE THE KETTLE ON.",
-  "spoken": "There it is. Home. Moss will have the kettle on.",
-  "seconds": 4.0
- },
- {
-  "key": "88047abf3499",
-  "text": "THE TOP! AND A LODGE, JUST DOWN THE OTHER SIDE.",
-  "spoken": "The top! And a lodge, just down the other side.",
-  "seconds": 3.73
- },
- {
-  "key": "8820cde24393",
-  "text": "LOAVES, CHEESE, HONEY, JAM: TEN LOTS IN ALL. NOT A CRUMB TO SPARE.",
-  "spoken": "Loaves, cheese, honey, jam: ten lots in all. Not a crumb to spare.",
-  "seconds": 5.8
- },
- {
-  "key": "89e75f89d213",
-  "text": "SO YOU'RE THE ONE WITH OPINIONS ABOUT MY STUMPS!",
-  "spoken": "So you're the one with opinions about my stumps!",
-  "seconds": 3.42
- },
- {
-  "key": "8a7d5ec0e874",
-  "text": "MOSS ON THE PORCH RAIL, EARS UP AT THE NORTHERN LIGHTS.",
-  "spoken": "Moss on the porch rail, ears up at the northern lights.",
-  "seconds": 3.77
- },
- {
-  "key": "8b87ef701b33",
-  "text": "OOF!",
-  "spoken": "Oof…",
-  "seconds": 0.92
- },
- {
-  "key": "8b8eb397f760",
-  "text": "THEN THE STARS BEGAN TO HUM.",
-  "spoken": "Then the stars began to hum.",
-  "seconds": 2.5
- },
- {
-  "key": "8be0da4cbfa3",
-  "text": "WELL, I'LL BE. A LITTLE BEAR!",
-  "spoken": "Well, I'll be. A little bear!",
-  "seconds": 2.83
- },
- {
-  "key": "8d4fa31efa21",
-  "text": "LADS! SPEARS!",
-  "spoken": "Lads! Spears!",
-  "seconds": 1.95
- },
- {
-  "key": "8d987d4af6d3",
-  "text": "MOSS, CURLED ROUND THE KETTLE TO KEEP IT COMPANY.",
-  "spoken": "Moss, curled round the kettle to keep it company.",
-  "seconds": 3.24
- },
- {
-  "key": "8d9a89a24e83",
-  "text": "THANK YOU, CHIEF. AND SORRY ABOUT THE STUMPS.",
-  "spoken": "Thank you, Chief. And sorry about the stumps.",
-  "seconds": 3.48
- },
- {
-  "key": "8ff0a49d83c8",
-  "text": "NOT A CHANCE. THAT'S MY HOUSE YOU'RE SITTING ON.",
-  "spoken": "Not a chance. That's my house you're sitting on.",
-  "seconds": 3.56
- },
- {
-  "key": "905041f1447a",
-  "text": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEARS.",
-  "spoken": "Smudge hasn't left my lap since. Thank you, dears.",
-  "seconds": 3.87
- },
- {
-  "key": "90a2e999657c",
-  "text": "RIGHT. ONE OLD LUMBERJACK AGAINST ONE OLD STORM.",
-  "spoken": "Right. One old lumberjack against one old storm.",
-  "seconds": 4.29
- },
- {
-  "key": "90dccf358dc9",
-  "text": "THE GREAT AUTUMN STORM CAME DOWN OFF THE NORTHERN MOUNTAINS, FURIOUS.",
-  "spoken": "The great autumn storm came down off the northern mountains, furious.",
-  "seconds": 4.77
- },
- {
-  "key": "912370abb3cd",
-  "text": "OI! LITTLE FELLA! UP HERE!",
-  "spoken": "Oi! Little fella! Up here!",
-  "seconds": 2.71
- },
- {
-  "key": "9251d4d3e90c",
-  "text": "HOO HOO! BACK YOU GO.",
-  "spoken": "Hoo hoo! Back you go.",
-  "seconds": 2.13
- },
- {
-  "key": "92601c0be96d",
-  "text": "HILDE AND OTTO NEVER LET THE WOODPILE GET LOW.",
-  "spoken": "[Hilde](/hˈɪldə/) and [Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
-  "seconds": 3.63
- },
- {
-  "key": "929190f12afb",
-  "text": "THEN FREEZE!",
-  "spoken": "Then freeze!",
-  "seconds": 1.42
- },
- {
-  "key": "92c6a925d1a5",
-  "text": "SEE THE SNOW STREAKING? THAT'S A GUST ON ITS WAY. DIG IN.",
-  "spoken": "See the snow streaking? That's a gust on its way. Dig in.",
-  "seconds": 4.62
- },
- {
-  "key": "93a4120e1110",
-  "text": "BARNABY WAS TOO HUNGRY TO BE FUSSY.",
-  "spoken": "Barnaby was too hungry to be fussy.",
-  "seconds": 3.02
- },
- {
-  "key": "94c5b970f909",
-  "text": "LOOK UP! THE SKY'S ON FIRE! GREEN FIRE!",
-  "spoken": "Look up! The sky's on fire! Green fire!",
-  "seconds": 3.75
- },
- {
-  "key": "954980e6a0e5",
-  "text": "THE WHOLE FOREST IS COMING DOWN! RUN!",
-  "spoken": "The whole forest is coming down! Run!",
-  "seconds": 3.17
- },
- {
-  "key": "95619fc2e02b",
-  "text": "FAIR TRADE, THEN. HAND ME THOSE AXES OF YOURS.",
-  "spoken": "Fair trade, then. Hand me those axes of yours.",
-  "seconds": 4.07
- },
- {
-  "key": "95ef7080cda8",
-  "text": "WHEN THE SPARKS RISE, I STAND CLEAR. THEN I GO.",
-  "spoken": "When the sparks rise, I stand clear. Then I go.",
-  "seconds": 3.9
- },
- {
-  "key": "967f85d039c5",
-  "text": "SUN'S GOING DOWN. LET'S BE HOME BY DARK.",
-  "spoken": "Sun's going down. Let's be home by dark.",
-  "seconds": 3.49
- },
- {
-  "key": "96e085a40122",
-  "text": "HALF THE ROOFS IN THE VILLAGE ARE OPEN TO THE SKY, AND I'VE NOT A STICK OF TIMBER LEFT.",
-  "spoken": "Half the roofs in the village are open to the sky, and I've not a stick of timber left.",
-  "seconds": 5.75
- },
- {
-  "key": "972f3d8050e4",
-  "text": "...WE WILL?",
-  "spoken": "We will?",
-  "seconds": 1.02
- },
- {
-  "key": "97400ee2224f",
-  "text": "FIRST OF THE WINTER. WHEN IT SETTLES, THE CHIEF SAID, THE PASS SHUTS.",
-  "spoken": "First of the winter. When it settles, the Chief said, the pass shuts.",
-  "seconds": 5.19
- },
- {
-  "key": "97d7d3c1af59",
-  "text": "I... CAN'T... STOP...",
-  "spoken": "I… can't… stop…",
-  "seconds": 2.75
- },
- {
-  "key": "98754d0fcefd",
-  "text": "FAIR TRADE, THEN. HAND ME THAT AXE OF YOURS.",
-  "spoken": "Fair trade, then. Hand me that axe of yours.",
-  "seconds": 3.78
- },
- {
-  "key": "99c05cd15306",
-  "text": "HE HAD LEFT THE VILLAGE EVERY CRUMB. BY DUSK, HIS STOMACH WAS GROWLING.",
-  "spoken": "He had left the village every crumb. By dusk, his stomach was growling.",
-  "seconds": 5.21
- },
- {
-  "key": "9a1fbc599615",
-  "text": "SUNSHINE! AND THESE ARE MY OWN WOODS. I'D KNOW THEM ANYWHERE.",
-  "spoken": "Sunshine! And these are my own woods. I'd know them anywhere.",
-  "seconds": 4.59
- },
- {
-  "key": "9a469314b51b",
-  "text": "A FOOD HUNT? NOW THAT'S MY KIND OF FAVOUR!",
-  "spoken": "A food hunt? Now that's my kind of favour!",
-  "seconds": 3.33
- },
- {
-  "key": "9a683bc646f4",
-  "text": "THEN SOMEWHERE THERE'S A FOOT.",
-  "spoken": "Then somewhere there's a foot.",
-  "seconds": 2.37
- },
- {
-  "key": "9afd759ff9a1",
-  "text": "SPARKS RISE FIRST. STAND CLEAR, THEN GO.",
-  "spoken": "Sparks rise first. Stand clear, then go.",
-  "seconds": 3.85
- },
- {
-  "key": "9b066ecd006f",
-  "text": "WHEEEEEEEE!",
-  "spoken": "[Wheeee](/wiː/)!",
-  "seconds": 0.88
- },
- {
-  "key": "9ca08d63bb57",
-  "text": "IS THE CAT SUPPOSED TO BE THAT BIG?",
-  "spoken": "Is the cat supposed to be that big?",
-  "seconds": 2.65
- },
- {
-  "key": "9cb445161f06",
-  "text": "STOP THAT!",
-  "spoken": "Stop that!",
-  "seconds": 1.21
- },
- {
-  "key": "9cd78abcda1f",
-  "text": "PUFFED UP AGAINST THE COLD. HILDE KNITTED IT A SCARF.",
-  "spoken": "Puffed up against the cold. [Hilde](/hˈɪldə/) knitted it a scarf.",
-  "seconds": 3.92
- },
- {
-  "key": "9d11b8f2dfdc",
-  "text": "AND IF IT THROWS THINGS AT YOU: STRIKE WHAT FLIES, STAND ON WHAT STICKS, AND CHOP IT WHERE IT STOOPS.",
-  "spoken": "And if it throws things at you: strike what flies, stand on what sticks, and chop it where it stoops.",
-  "seconds": 6.74
- },
- {
-  "key": "9dfc48ece80d",
-  "text": "SUNSHINE! AND THESE ARE OUR OWN WOODS. HOME'S JUST THROUGH THEM.",
-  "spoken": "Sunshine! And these are our own woods. Home's just through them.",
-  "seconds": 4.61
- },
- {
-  "key": "9e6fadf62e5c",
-  "text": "EVERY LAST BITE! YOU'VE SAVED OUR WINTER.",
-  "spoken": "Every last bite! You've saved our winter.",
-  "seconds": 3.19
- },
- {
-  "key": "9f4db65b9e68",
-  "text": "BUT GO NOW. THE FIRST SNOW OF WINTER IS COMING, AND WHEN IT SETTLES, THE PASS SHUTS TILL SPRING.",
-  "spoken": "But go now. The first snow of winter is coming, and when it settles, the pass shuts till spring.",
-  "seconds": 6.74
- },
- {
-  "key": "9f5bd549ca00",
-  "text": "SEE THE SCORCH MARKS? LIGHTNING KEEPS COMING BACK TO THE SAME SPOTS.",
-  "spoken": "See the scorch marks? Lightning keeps coming back to the same spots.",
-  "seconds": 4.68
- },
- {
-  "key": "9f8369ab3ce1",
-  "text": "FEET PLANTED, CHIN UP. OTTO SAYS IT'S BARNABY TO THE LIFE.",
-  "spoken": "Feet planted, chin up. [Otto](/ˈɒtQ/) says it's Barnaby to the life.",
-  "seconds": 4.67
- },
- {
-  "key": "9faa1e9f253c",
-  "text": "DOWNHILL ALL THE WAY NOW. HOME, AND THE KETTLE.",
-  "spoken": "Downhill all the way now. Home, and the kettle.",
-  "seconds": 3.71
- },
- {
-  "key": "a04a5aaeb3b2",
+  "key": "78a668fabfbe",
+  "speaker": "HILDE",
   "text": "AND IT REACHES FURTHER. FEEL THAT SWING.",
   "spoken": "And it reaches further. Feel that swing.",
-  "seconds": 3.27
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.77
  },
  {
-  "key": "a1188c7e6f66",
-  "text": "HA! OFF YOU GO, LITTLE ONES.",
-  "spoken": "Ha! Off you go, little ones.",
-  "seconds": 2.78
- },
- {
-  "key": "a1ac574904b8",
-  "text": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH US YET.",
-  "spoken": "Sky's gone black over the hills. The Squall's not done with us yet.",
-  "seconds": 4.87
- },
- {
-  "key": "a318db79c65d",
-  "text": "ALL RIGHT, ALL RIGHT. THE STUMPS ARE OURS. WE'RE STRONG, NOT TIDY.",
-  "spoken": "All right, all right. The stumps are ours. We're strong, not tidy.",
-  "seconds": 5.28
- },
- {
-  "key": "a36daa89b0d6",
-  "text": "THE HOT CHOCOLATE WAS JUST RIGHT.",
-  "spoken": "The hot chocolate was just right.",
-  "seconds": 2.62
- },
- {
-  "key": "a4dd21556fe4",
-  "text": "RIGHT. EVERY AXE WE'VE GOT AGAINST ONE OLD STORM. STAY CLOSE.",
-  "spoken": "Right. Every axe we've got against one old storm. Stay close.",
-  "seconds": 4.96
- },
- {
-  "key": "a517467e7865",
-  "text": "OVER OUR LAKE? MOSS IS DOWN THERE, MINDING THE KETTLE!",
-  "spoken": "Over our lake? Moss is down there, minding the kettle!",
-  "seconds": 3.92
- },
- {
-  "key": "a56eec203ef6",
-  "text": "THAT CLOUD WE SAW FROM THE FALLS. I KNEW IT.",
-  "spoken": "That cloud we saw from the falls. I knew it.",
-  "seconds": 3.51
- },
- {
-  "key": "a7c2fcf70a38",
-  "text": "...RAGGED?",
-  "spoken": "[Ragged](/ɹˈæɡɪd/)?",
-  "seconds": 1.04
- },
- {
-  "key": "aa6346a9e603",
-  "text": "THEN THEY'VE FETCHED UP IN THE RIGHT PLACE. THREE WILL DO. MIND THE DRIFTWOOD, IT SNAPS.",
-  "spoken": "Then they've fetched up in the right place. Three will do. Mind the driftwood, it snaps.",
-  "seconds": 6.08
- },
- {
-  "key": "ab64afc0788b",
-  "text": "YOU WANT WIND? HAVE WIND!",
-  "spoken": "You want wind? Have wind!",
-  "seconds": 2.5
- },
- {
-  "key": "abc026ad6055",
-  "text": "NO HARD FEELINGS. HOP ON MY RIDING SPEAR, AND I'LL THROW YOU HOME!",
-  "spoken": "No hard feelings. Hop on my riding spear, and I'll throw you home!",
-  "seconds": 4.95
- },
- {
-  "key": "abd31d68cb92",
-  "text": "STRONG'S A START.",
-  "spoken": "Strong's a start.",
-  "seconds": 1.61
- },
- {
-  "key": "afc5bf857606",
-  "text": "SO YOU'RE THE ONES WITH OPINIONS ABOUT MY STUMPS!",
-  "spoken": "So you're the ones with opinions about my stumps!",
-  "seconds": 3.51
- },
- {
-  "key": "b1193aadecb8",
-  "text": "PAWS DEEP IN A HONEY POT, AND NOT A BIT SORRY.",
-  "spoken": "Paws deep in a honey pot, and not a bit sorry.",
-  "seconds": 3.54
- },
- {
-  "key": "b1ca7fd5d3f2",
-  "text": "THE FLOOD BURST OUR STOREHOUSE AND SCATTERED THE WINTER STORES ALL OVER THE ORCHARD.",
-  "spoken": "The flood burst our storehouse and scattered the winter stores all over the orchard.",
-  "seconds": 5.62
- },
- {
-  "key": "b33143fcf211",
-  "text": "AN AXE EACH, AND THE PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE.",
-  "spoken": "An axe each, and the path north: the only way back to Moss and the kettle.",
-  "seconds": 5.29
- },
- {
-  "key": "b3ed0d3454ec",
-  "text": "HOO HOO!",
-  "spoken": "Hoohoo!",
-  "seconds": 0.99
- },
- {
-  "key": "b4b32b903f6e",
-  "text": "PAWS DEEP IN A HONEY POT. PIP ONCE TRIED TO LICK IT.",
-  "spoken": "Paws deep in a honey pot. Pip once tried to lick it.",
-  "seconds": 4.04
- },
- {
-  "key": "b5974c116cbd",
-  "text": "GO ON, THEN. THE FALLS ARE A FINE SIGHT IN THE MORNING.",
-  "spoken": "Go on, then. The falls are a fine sight in the morning.",
-  "seconds": 4.24
- },
- {
-  "key": "b62886c47ae8",
-  "text": "IT CHASED HIM SOUTH AND BROKE HIS RAFT ON THE RAPIDS.",
-  "spoken": "It chased him south and broke his raft on the rapids.",
-  "seconds": 3.77
- },
- {
-  "key": "b6d91de98c9d",
-  "text": "ANY OF THE FOUR WILL DO. LOOK FOR THE GLUM FACES UNDER THE TARPS.",
-  "spoken": "Any of the four will do. Look for the glum faces under the tarps.",
-  "seconds": 4.71
- },
- {
-  "key": "ba37c3109c14",
-  "text": "THE FIRE CRACKLED, AND MOSS CURLED UP IN BARNABY'S LAP.",
-  "spoken": "The fire crackled, and Moss curled up in Barnaby's lap.",
-  "seconds": 3.98
- },
- {
-  "key": "bc0c255a9eb8",
-  "text": "STAY CLOSE, EVERYONE. IT'S ALL GOING WHITE...",
-  "spoken": "Stay close, everyone. It's all going white…",
-  "seconds": 3.63
- },
- {
-  "key": "be3982717236",
-  "text": "A VILLAGE! LOOKS LIKE THE SQUALL GOT THERE FIRST.",
-  "spoken": "A village! Looks like the Squall got there first.",
+  "key": "79bd76477c79",
+  "speaker": "BARNABY",
+  "text": "THAT'S MOSS. AND NO. NO, HE IS NOT.",
+  "spoken": "That's Moss. And no. No, he is not.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.44
  },
  {
-  "key": "becd10bf7a4d",
-  "text": "LAST ONE IN DOES THE DISHES.",
-  "spoken": "Last one in does the dishes.",
-  "seconds": 2.6
+  "key": "7ad1611d8ccf",
+  "speaker": "",
+  "text": "THE FIRE CRACKLED, AND MOSS CURLED UP IN HIS LAP.",
+  "spoken": "The fire crackled, and Moss curled up in his lap.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.58
  },
  {
-  "key": "bf64ee93bce6",
-  "text": "TWO MORE TO GO. AND LOOK, THE CLOUD'S ALREADY THINNING.",
-  "spoken": "Two more to go. And look, the cloud's already thinning.",
-  "seconds": 3.97
+  "key": "7b3ac62e565a",
+  "speaker": "BARNABY",
+  "text": "SEE THE SCORCH MARKS? LIGHTNING KEEPS COMING BACK TO THE SAME SPOTS.",
+  "spoken": "See the scorch marks? Lightning keeps coming back to the same spots.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.39
  },
  {
-  "key": "c0f501471427",
-  "text": "OTTO GAVE IT HIS OWN BEARD. NOBODY HAD THE HEART TO SAY.",
-  "spoken": "[Otto](/ˈɒtQ/) gave it his own beard. Nobody had the heart to say.",
-  "seconds": 4.46
+  "key": "7c0686dd6c1b",
+  "speaker": "BARNABY",
+  "text": "HOLD ON, MOSS! I'M COMING DOWN THE QUICK WAY!",
+  "spoken": "Hold on, Moss! I'm coming down the quick way!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.23
  },
  {
-  "key": "c3c3ac777728",
-  "text": "THANK YOU. COME ON, ALL OF YOU. HOME'S THIS WAY.",
-  "spoken": "Thank you. Come on, all of you. Home's this way.",
-  "seconds": 4.0
+  "key": "7d5645216681",
+  "speaker": "",
+  "text": "SPECKLED WITH EVERY PAINT POT IN THE CABIN.",
+  "spoken": "Speckled with every paint pot in the cabin.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.96
  },
  {
-  "key": "c3da732cdf0a",
-  "text": "LEAVE IT TO US.",
-  "spoken": "Leave it to us.",
-  "seconds": 1.39
- },
- {
-  "key": "c5037bfa307c",
-  "text": "LEND US A HAND, AND I'LL OPEN IT FOR YOU MYSELF.",
-  "spoken": "Lend us a hand, and I'll open it for you myself.",
-  "seconds": 3.69
- },
- {
-  "key": "c6de0442965a",
-  "text": "EVERYONE WAS FAR TOO HUNGRY TO BE FUSSY.",
-  "spoken": "Everyone was far too hungry to be fussy.",
-  "seconds": 3.37
- },
- {
-  "key": "c6ed980ce798",
-  "text": "SO AM I. MOSTLY ABOUT BREAKFAST!",
-  "spoken": "So am I. Mostly about breakfast!",
-  "seconds": 2.88
- },
- {
-  "key": "c7e2fed246ac",
-  "text": "I CAME SOUTH TO TRADE MY CARVINGS, BUT THE SQUALL TOOK EVERY ONE.",
-  "spoken": "I came south to trade my carvings, but the Squall took every one.",
-  "seconds": 4.78
- },
- {
-  "key": "c87959a15b9c",
-  "text": "BUT THIS YEAR, THE OLD SQUALL CAME EARLY.",
-  "spoken": "But this year, the Old Squall came early.",
-  "seconds": 2.99
- },
- {
-  "key": "c9dc7ed3ef47",
-  "text": "THANK YOU, GUNNAR! I'LL CARVE YOU SOMETHING!",
-  "spoken": "Thank you, [Gunnar](/ɡˈʌnɑː/)! I'll carve you something!",
-  "seconds": 3.27
- },
- {
-  "key": "c9ebff8c7d38",
-  "text": "WE BARRED THE NORTH GATE WHEN THE WATER ROSE, AND NOBODY HERE HAS THE HEART TO LIFT IT.",
-  "spoken": "We barred the north gate when the water rose, and nobody here has the heart to lift it.",
-  "seconds": 5.89
- },
- {
-  "key": "ca3665a9cb75",
-  "text": "THE TOBOGGAN BY THE DOOR! EVERYONE ON, QUICK!",
-  "spoken": "The toboggan by the door! Everyone on, quick!",
-  "seconds": 3.61
- },
- {
-  "key": "ca6c5b5dd638",
-  "text": "WE'RE RIDING A SPEAR. AGAIN!",
-  "spoken": "We're riding a spear. Again!",
-  "seconds": 2.67
- },
- {
-  "key": "cabe19f310cf",
-  "text": "LEAVE IT TO ME.",
-  "spoken": "Leave it to me.",
-  "seconds": 1.39
- },
- {
-  "key": "d01ad458c8cd",
-  "text": "STILL IN ONE PIECE. NORTH, THEN. MOSS WILL BE WANTING HIS SUPPER.",
-  "spoken": "Still in one piece. North, then. Moss will be wanting his supper.",
-  "seconds": 5.11
- },
- {
-  "key": "d047de5ed315",
-  "text": "THE FISH ARE BITING AGAIN. SO'S THE WIND, MIND.",
-  "spoken": "The fish are biting again. So's the wind, mind.",
-  "seconds": 3.9
- },
- {
-  "key": "d2910fb09022",
-  "text": "LOOK. A RAINBOW, RIGHT OVER THE LAKE.",
-  "spoken": "Look. A rainbow, right over the lake.",
-  "seconds": 3.15
- },
- {
-  "key": "d2f18a53b996",
-  "text": "WELL, I'LL BE. A LITTLE FISH!",
-  "spoken": "Well, I'll be. A little fish!",
-  "seconds": 2.86
- },
- {
-  "key": "d3ffd47af58b",
-  "text": "THAT'S MOSS. AND NO. NO, HE IS NOT.",
-  "spoken": "That's Moss. And no. No, he is not.",
-  "seconds": 3.75
- },
- {
-  "key": "d4c90e3220f5",
-  "text": "CHIEF SENT ME ROUND THE LONG WAY. SAID THERE'S A GAP HERE NO LITTLE LEGS COULD JUMP.",
-  "spoken": "Chief sent me round the long way. Said there's a gap here no little legs could jump.",
-  "seconds": 5.48
- },
- {
-  "key": "d50725eed1cc",
-  "text": "LOOK HIGH AND LOW. FOOD HAS A WAY OF HIDING IN THE ODDEST CORNERS.",
-  "spoken": "Look high and low. Food has a way of hiding in the oddest corners.",
-  "seconds": 5.04
- },
- {
-  "key": "d925e76bed39",
-  "text": "WAR SPEARS! NOW, LET'S SEE HOW TIDY YOU DODGE!",
-  "spoken": "War spears! Now, let's see how tidy you dodge!",
-  "seconds": 3.79
- },
- {
-  "key": "d92a02e0ac12",
-  "text": "LEAN INTO THE WIND!",
-  "spoken": "Lean in to the wind!",
-  "seconds": 1.86
- },
- {
-  "key": "da26fc5f002c",
-  "text": "HOO! THAT STINGS!",
-  "spoken": "Hoo! That stings!",
-  "seconds": 2.11
- },
- {
-  "key": "da5230ef8c97",
-  "text": "IS THAT A BOOT? THAT'S A BOOT.",
-  "spoken": "Is that a boot? That's a boot.",
-  "seconds": 2.67
- },
- {
-  "key": "da8370f6dca9",
-  "text": "WHO GOES THERE? LITTLE AXES? I CHASED YOU SOUTH ONCE ALREADY.",
-  "spoken": "Who goes there? Little axes? I chased you south once already.",
-  "seconds": 4.97
- },
- {
-  "key": "dbe800c3dbb7",
-  "text": "I CAN SEE THE CABIN LAMP FROM HERE!",
-  "spoken": "I can see the cabin lamp from here!",
-  "seconds": 2.49
- },
- {
-  "key": "dc561e013bc2",
-  "text": "ICICLES. STRIKE THEM AS THEY FALL, SAME AS THE GIANTS' SPEARS.",
-  "spoken": "Icicles. Strike them as they fall, same as the giants' spears.",
-  "seconds": 4.75
- },
- {
-  "key": "dc9fc41f8630",
-  "text": "CARVED ON THE DOCK UNDER A FULL MOON, IN ONE SITTING.",
-  "spoken": "Carved on the dock under a full moon, in one sitting.",
-  "seconds": 3.83
- },
- {
-  "key": "df998818f86c",
-  "text": "EVERY AUTUMN THEY RAFTED SOUTH TO TRADE CARVINGS AT THE SOUTHERN MARKET.",
-  "spoken": "Every autumn they rafted south to trade carvings at the southern market.",
-  "seconds": 5.37
- },
- {
-  "key": "dfb8252eb8d4",
-  "text": "LASHED WITH ROPE? THOSE ARE FROM MY RAFT!",
-  "spoken": "Lashed with rope? Those are from my raft!",
-  "seconds": 3.35
- },
- {
-  "key": "e057a5c37a0b",
-  "text": "I CAME SOUTH TO TRADE MY CARVINGS. HERE. THIS ONE'S FOR YOU.",
-  "spoken": "I came south to trade my carvings. Here. This one's for you.",
-  "seconds": 4.78
- },
- {
-  "key": "e1d0c8264e77",
-  "text": "WELL, I'LL BE. A LITTLE GIANT!",
-  "spoken": "Well, I'll be. A little giant!",
+  "key": "7f679eba7e88",
+  "speaker": "OTTO",
+  "text": "THE WHOLE WOOD SMELLS OF RAIN AND RESIN.",
+  "spoken": "The whole wood smells of rain and resin.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 2.92
  },
  {
-  "key": "e1f76eded0ee",
-  "text": "THAT BLACK CLOUD, SQUATTING OVER THE LAKE. NO CLOUD SITS THAT STILL.",
-  "spoken": "That black cloud, squatting over the lake. No cloud sits that still.",
+  "key": "7f9f2317bc5c",
+  "speaker": "BARNABY",
+  "text": "MOOT DAY?",
+  "spoken": "Moot day?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.15
+ },
+ {
+  "key": "7fc92692868d",
+  "speaker": "GUNNAR",
+  "text": "RUNS RIGHT DOWN THE RANGE.",
+  "spoken": "Runs right down the range.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 1.61
+ },
+ {
+  "key": "7fc9f2dd65fd",
+  "speaker": "",
+  "text": "FEET PLANTED, CHIN UP. NO STORM WAS GOING TO SHIFT IT.",
+  "spoken": "Feet planted, chin up. No storm was going to shift it.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.28
+ },
+ {
+  "key": "80bdb81d805e",
+  "speaker": "PIP",
+  "text": "I CAN SEE THE CABIN LAMP FROM HERE!",
+  "spoken": "I can see the cabin lamp from here!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.76
+ },
+ {
+  "key": "81504fc37dfa",
+  "speaker": "",
+  "text": "CARVED WITH ITS EYES SHUT. OWLS NEED THEIR REST TOO.",
+  "spoken": "Carved with its eyes shut. Owls need their rest too.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.02
+ },
+ {
+  "key": "816717b06369",
+  "speaker": "BARNABY",
+  "text": "EVERYONE IN ONE PIECE? GOOD. NORTH, THEN. MOSS WILL BE WONDERING.",
+  "spoken": "Everyone in one piece? Good. North, then. Moss will be wondering.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 5.11
  },
  {
-  "key": "e2e7af4d2c8f",
-  "text": "ONE MORE TO GO. AND LOOK, THE CLOUD'S ALREADY THINNING.",
-  "spoken": "One more to go. And look, the cloud's already thinning.",
-  "seconds": 4.01
+  "key": "81ec202fed95",
+  "speaker": "GUNNAR",
+  "text": "CHIEF SENT ME ROUND THE LONG WAY. SAID THERE'S A GAP HERE NO LITTLE LEGS COULD JUMP.",
+  "spoken": "Chief sent me round the long way. Said there's a gap here no little legs could jump.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 5.38
  },
  {
-  "key": "e378acc8329d",
-  "text": "BRANCHES COMING DOWN! IF I CHOP ONE IN THE AIR, I'LL FLY ACROSS.",
-  "spoken": "Branches coming down! If I chop one in the air, I'll fly across.",
-  "seconds": 4.86
+  "key": "820196af1772",
+  "speaker": "OTTO",
+  "text": "IT STUCK ONE IN THE ROCK. STAND ON IT.",
+  "spoken": "It stuck one in the rock. Stand on it.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.0
  },
  {
-  "key": "e37f635d2f0f",
-  "text": "HERE'S A RIDING SPEAR! HOP ON, IF YOU DARE!",
-  "spoken": "Here's a riding spear! Hop on, if you dare!",
-  "seconds": 3.54
+  "key": "82a2ad500ef8",
+  "speaker": "THE OLD SQUALL",
+  "text": "YOU WANT WIND? HAVE WIND!",
+  "spoken": "You want wind? Have wind!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 3.46
  },
  {
-  "key": "e47e936ce0a3",
-  "text": "CARVED THE WINTER PIP JOINED THE CREW.",
-  "spoken": "Carved the winter Pip joined the crew.",
-  "seconds": 2.8
+  "key": "82d2382561fe",
+  "speaker": "",
+  "text": "OTTO CARVED IT WHILE SNOWED IN UP HERE. IT HAS HIS FROWN.",
+  "spoken": "[Otto](/ˈɒtQ/) carved it while snowed in up here. It has his frown.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.29
  },
  {
-  "key": "e576b3d6b6d0",
-  "text": "IT CLIMBS UP BESIDE THE FALLS. MIND YOUR FOOTING, AND MIND THE SKY: THE SQUALL WENT THAT WAY TOO.",
-  "spoken": "It climbs up beside the falls. Mind your footing, and mind the sky: the Squall went that way too.",
-  "seconds": 7.3
+  "key": "867c9e45b8bb",
+  "speaker": "THE OLD SQUALL",
+  "text": "STOP THAT!",
+  "spoken": "Stop that!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 1.89
  },
  {
-  "key": "e5cd4fc6437e",
-  "text": "SMUDGE! YOU SILLY, SILLY THING. COME HERE.",
-  "spoken": "Smudge! You silly, silly thing. Come here.",
-  "seconds": 3.82
+  "key": "87701b231444",
+  "speaker": "",
+  "text": "HOME AT LAST.",
+  "spoken": "Home at last.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.5
  },
  {
-  "key": "e657f8d7d049",
-  "text": "THEN TAKE THE HIGH PASS, UP OVER OUR MOUNTAIN. SHORTEST WAY NORTH, AND IT COMES DOWN BELOW STORMCRAG.",
-  "spoken": "Then take the high pass, up over our mountain. Shortest way north, and it comes down below Stormcrag.",
-  "seconds": 7.32
+  "key": "88ca90fb5484",
+  "speaker": "CHIEF HALLDOR",
+  "text": "UP YOU GET! AGAIN!",
+  "spoken": "Up you get! Again!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 2.56
  },
  {
-  "key": "e7d792afd135",
-  "text": "LEND US A HAND, ALL OF YOU, AND I'LL OPEN IT MYSELF.",
-  "spoken": "Lend us a hand, all of you, and I'll open it myself.",
-  "seconds": 4.07
+  "key": "8a7d5ec0e874",
+  "speaker": "",
+  "text": "MOSS ON THE PORCH RAIL, EARS UP AT THE NORTHERN LIGHTS.",
+  "spoken": "Moss on the porch rail, ears up at the northern lights.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.77
  },
  {
-  "key": "e8823c0dd8de",
-  "text": "HILDE NEVER LET THE WOODPILE GET LOW.",
-  "spoken": "[Hilde](/hˈɪldə/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
-  "seconds": 3.1
+  "key": "8b8eb397f760",
+  "speaker": "",
+  "text": "THEN THE STARS BEGAN TO HUM.",
+  "spoken": "Then the stars began to hum.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.5
  },
  {
-  "key": "e89a100269cf",
-  "text": "DID THE LITTLE FELLAS JUST CALL OUR CUTS RAGGED?",
-  "spoken": "Did the little fellas just call our cuts [ragged](/ɹˈæɡɪd/)?",
-  "seconds": 3.54
+  "key": "8c327a8e1b7b",
+  "speaker": "BARNABY",
+  "text": "THE HIGH PASS. OVER THE TOP AND DOWN THE OTHER SIDE, AND I'M HOME.",
+  "spoken": "The high pass. Over the top and down the other side, and I'm home.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.18
  },
  {
-  "key": "e9d4dd7df303",
-  "text": "THANK YOU, CHIEF. WE'LL TELL THEM BACK HOME HOW YOU THROW.",
-  "spoken": "Thank you, Chief. We'll tell them back home how you throw.",
-  "seconds": 3.94
- },
- {
-  "key": "e9f4f7affdf7",
-  "text": "HILDE, PIP AND OTTO NEVER LET THE WOODPILE GET LOW.",
-  "spoken": "[Hilde](/hˈɪldə/), Pip and [Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
-  "seconds": 4.03
- },
- {
-  "key": "ead2e5761782",
-  "text": "EVERYONE IN ONE PIECE? GOOD. NORTH, THEN. MOSS WILL BE WONDERING.",
-  "spoken": "Everyone in one piece? Good. North, then. Moss will be wondering.",
-  "seconds": 5.56
- },
- {
-  "key": "eb4c8fd16142",
-  "text": "OI! LITTLE FELLAS! UP HERE!",
-  "spoken": "Oi! Little fellas! Up here!",
-  "seconds": 2.82
- },
- {
-  "key": "ee9352ba79c4",
-  "text": "IT FELT THAT!",
-  "spoken": "It felt that!",
-  "seconds": 1.29
- },
- {
-  "key": "eed143072f4f",
-  "text": "THE HIGH PASS. OVER THE TOP AND DOWN THE OTHER SIDE, AND WE'RE HOME.",
-  "spoken": "The high pass. Over the top and down the other side, and we're home.",
-  "seconds": 4.82
- },
- {
-  "key": "ef4a3e0b7684",
-  "text": "OH... OH, THAT'S BETTER.",
-  "spoken": "Oh… oh, that's better.",
-  "seconds": 2.52
- },
- {
-  "key": "f00477a090fe",
-  "text": "THAT'S NEW SNOW ON THOSE LEDGES. IT WON'T HOLD YOU FOR LONG.",
-  "spoken": "That's new snow on those ledges. It won't hold you for long.",
-  "seconds": 4.16
- },
- {
-  "key": "f09f7f3e0cb3",
-  "text": "THERE WAS HOT CHOCOLATE ALL ROUND, AND IT WAS JUST RIGHT.",
-  "spoken": "There was hot chocolate all round, and it was just right.",
-  "seconds": 3.9
- },
- {
-  "key": "f34992fa9883",
-  "text": "BLESS YOU, DEARS. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE.",
-  "spoken": "Bless you, dears. Now my stove can burn and my chimney can smoke.",
-  "seconds": 5.03
- },
- {
-  "key": "f3bb728f75b0",
-  "text": "HILDE SAYS IT LOOKS LIKE IT'S PLOTTING. IT IS.",
-  "spoken": "[Hilde](/hˈɪldə/) says it looks like it's plotting. It is.",
-  "seconds": 3.38
- },
- {
-  "key": "f4fc9dc0879d",
-  "text": "ICE, FALLING LIKE FRUIT. STRIKE IT IN THE AIR, THE WAY THE GIANTS DO.",
-  "spoken": "Ice, falling like fruit. Strike it in the air, the way the giants do.",
-  "seconds": 5.29
- },
- {
-  "key": "f557cbf8ff96",
-  "text": "BARNABY'S BIGGEST CATCH. THE REAL ONE WAS A GOOD DEAL SMALLER.",
-  "spoken": "Barnaby's biggest catch. The real one was a good deal smaller.",
-  "seconds": 4.52
- },
- {
-  "key": "f602d41b5549",
-  "text": "MOSS, CARVED TWICE LIFE SIZE. HE THOUGHT THAT WAS FAIR.",
-  "spoken": "Moss, carved twice life size. He thought that was fair.",
-  "seconds": 4.33
- },
- {
-  "key": "f64e8a3dc72b",
-  "text": "THE OLD PATH ENDS AT THE FALLS. ONLY WAY ON IS UP.",
-  "spoken": "The old path ends at the falls. Only way on is up.",
-  "seconds": 4.1
- },
- {
-  "key": "f654ecba2c97",
-  "text": "LOOK, DOWN THERE! THE CABIN! THE WINDOW'S LIT!",
-  "spoken": "Look, down there! The cabin! The window's lit!",
-  "seconds": 3.94
- },
- {
-  "key": "f6ff23f6bb1f",
-  "text": "LOOKS JUST LIKE MOSS. HOPE THE OLD BOY'S MINDING THAT KETTLE.",
-  "spoken": "Looks just like Moss. Hope the old boy's minding that kettle.",
-  "seconds": 4.26
- },
- {
-  "key": "f8299dc92083",
-  "text": "A CAT UP A ROOF? I'M GREAT AT HEIGHTS!",
-  "spoken": "A cat up a roof? I'm great at heights!",
+  "key": "8c849db8d173",
+  "speaker": "BARNABY",
+  "text": "EVERYTHING'S GOING ALL WHITE... AND SOFT...",
+  "spoken": "Everything's going all white… and soft…",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 2.98
  },
  {
-  "key": "f930a623edbe",
-  "text": "IT CAUGHT US ON THE RIVER TOO, AND SMASHED OUR RAFT. WE'RE HEADED NORTH, FOR HOME. IS THE ROAD OPEN?",
-  "spoken": "It caught us on the river too, and smashed our raft. We're headed north, for home. Is the road open?",
-  "seconds": 7.38
+  "key": "8d795e51d80a",
+  "speaker": "CHIEF HALLDOR",
+  "text": "FAIR TRADE, THEN. HAND ME THOSE AXES OF YOURS.",
+  "spoken": "Fair trade, then. Hand me those axes of yours.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 4.3
  },
  {
-  "key": "fa20df0ca53e",
+  "key": "8d987d4af6d3",
+  "speaker": "",
+  "text": "MOSS, CURLED ROUND THE KETTLE TO KEEP IT COMPANY.",
+  "spoken": "Moss, curled round the kettle to keep it company.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.24
+ },
+ {
+  "key": "8e2a3784d81a",
+  "speaker": "BARNABY",
+  "text": "...STILL IN ONE PIECE. GOOD THING THE CHIEF SHARPENED THIS AXE.",
+  "spoken": "Still in one piece. Good thing the Chief sharpened this axe.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.69
+ },
+ {
+  "key": "8e3ef55cfac3",
+  "speaker": "THE OLD SQUALL",
+  "text": "EVERY AUTUMN SOMEBODY SEES ME OFF. THIS YEAR NOBODY DID, AND I FORGOT HOW TO STOP.",
+  "spoken": "Every autumn somebody sees me off. This year nobody did, and I forgot how to stop.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 7.26
+ },
+ {
+  "key": "8e6f401c88c6",
+  "speaker": "BARNABY",
+  "text": "GUNNAR SENT US, CHIEF. WE'RE JUST TRYING TO GET HOME.",
+  "spoken": "[Gunnar](/ɡˈʌnɑː/) sent us, Chief. We're just trying to get home.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.45
+ },
+ {
+  "key": "8e7b106e89ac",
+  "speaker": "BARNABY",
+  "text": "NOT A CHANCE. THAT'S OUR HOUSE YOU'RE SITTING ON.",
+  "spoken": "Not a chance. That's our house you're sitting on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.13
+ },
+ {
+  "key": "8efed20cd506",
+  "speaker": "HILDE",
+  "text": "IS THE CAT SUPPOSED TO BE THAT BIG?",
+  "spoken": "Is the cat supposed to be that big?",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.12
+ },
+ {
+  "key": "90dccf358dc9",
+  "speaker": "",
+  "text": "THE GREAT AUTUMN STORM CAME DOWN OFF THE NORTHERN MOUNTAINS, FURIOUS.",
+  "spoken": "The great autumn storm came down off the northern mountains, furious.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.77
+ },
+ {
+  "key": "912ac2ad1a78",
+  "speaker": "BARNABY",
+  "text": "SKY'S GONE BLACK OVER THE HILLS. THE SQUALL'S NOT DONE WITH US YET.",
+  "spoken": "Sky's gone black over the hills. The Squall's not done with us yet.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.3
+ },
+ {
+  "key": "9222769a2758",
+  "speaker": "BARNABY",
+  "text": "A LAKE WITH A CABIN ON IT? THAT'S OURS! MOSS IS DOWN THERE!",
+  "spoken": "A lake with a cabin on it? That's ours! Moss is down there!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.26
+ },
+ {
+  "key": "92601c0be96d",
+  "speaker": "",
+  "text": "HILDE AND OTTO NEVER LET THE WOODPILE GET LOW.",
+  "spoken": "[Hilde](/hˈɪldə/) and [Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.63
+ },
+ {
+  "key": "937eb95c715d",
+  "speaker": "BARNABY",
+  "text": "TOO WIDE FOR ONE CHOP. TWO, THEN.",
+  "spoken": "Too wide for one chop. Two, then.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.77
+ },
+ {
+  "key": "93a4120e1110",
+  "speaker": "",
+  "text": "BARNABY WAS TOO HUNGRY TO BE FUSSY.",
+  "spoken": "Barnaby was too hungry to be fussy.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.02
+ },
+ {
+  "key": "948e96123f42",
+  "speaker": "BARNABY",
+  "text": "THE TOP! AND A LODGE, JUST DOWN THE OTHER SIDE.",
+  "spoken": "The top! And a lodge, just down the other side.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.27
+ },
+ {
+  "key": "94ef6c36b1d3",
+  "speaker": "HILDE",
+  "text": "FIRST OF THE WINTER. WHEN IT SETTLES, THE CHIEF SAID, THE PASS SHUTS.",
+  "spoken": "First of the winter. When it settles, the Chief said, the pass shuts.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.26
+ },
+ {
+  "key": "95734cb492ac",
+  "speaker": "HILDE",
+  "text": "WATCH THE FROST LINES! THAT'S WHERE THEY FLY!",
+  "spoken": "Watch the frost lines! That's where they fly!",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.72
+ },
+ {
+  "key": "95e4cf8079ef",
+  "speaker": "BRAM",
+  "text": "HALF THE ROOFS ARE OPEN TO THE SKY, AND I'VE NOT A STICK OF TIMBER.",
+  "spoken": "Half the roofs are open to the sky, and I've not a stick of timber.",
+  "voice": "Voice(blend=(('am_adam', 0.6), ('bm_lewis', 0.4)), lang='a', speed=0.95, pitch=-1.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.98
+ },
+ {
+  "key": "960908dd10fb",
+  "speaker": "ELDER",
+  "text": "THE NORTH GATE'S BARRED. HELP FOUR OF MY NEIGHBOURS, AND I'LL LIFT IT MYSELF.",
+  "spoken": "The north gate's barred. Help four of my neighbours, and I'll lift it myself.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.14
+ },
+ {
+  "key": "978f63a119bb",
+  "speaker": "BARNABY",
+  "text": "WHEN THE SPARKS RISE, I STAND CLEAR. THEN I GO.",
+  "spoken": "When the sparks rise, I stand clear. Then I go.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.44
+ },
+ {
+  "key": "9790b6dd73ac",
+  "speaker": "BARNABY",
+  "text": "THE LAST FIRE BEFORE THE TOP. WARM HANDS, EVERYONE, THEN ON.",
+  "spoken": "The last fire before the top. Warm hands, everyone, then on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.58
+ },
+ {
+  "key": "9804de884462",
+  "speaker": "CHIEF HALLDOR",
+  "text": "WELL, I'LL BE. A LITTLE BEAR! CUTS AS CLEAN AS NEW SNOW.",
+  "spoken": "Well, I'll be. A little bear! Cuts as clean as new snow.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.37
+ },
+ {
+  "key": "9918acbced76",
+  "speaker": "MAUDE",
+  "text": "BLESS YOU, DEAR. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE.",
+  "spoken": "Bless you, dear. Now my stove can burn and my chimney can smoke.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.45
+ },
+ {
+  "key": "99c05cd15306",
+  "speaker": "",
+  "text": "HE HAD LEFT THE VILLAGE EVERY CRUMB. BY DUSK, HIS STOMACH WAS GROWLING.",
+  "spoken": "He had left the village every crumb. By dusk, his stomach was growling.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.21
+ },
+ {
+  "key": "9b3b9ae3d272",
+  "speaker": "BARNABY",
+  "text": "THANK YOU, GUNNAR! I'LL CARVE YOU SOMETHING!",
+  "spoken": "Thank you, [Gunnar](/ɡˈʌnɑː/)! I'll carve you something!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.0
+ },
+ {
+  "key": "9b5100fcde6b",
+  "speaker": "BARNABY",
+  "text": "KEEP IT. WE'LL FIND SOMETHING ON THE WAY.",
+  "spoken": "Keep it. We'll find something on the way.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.59
+ },
+ {
+  "key": "9c79390efe4f",
+  "speaker": "MAUDE",
+  "text": "MIND THE RED MUSHROOMS UP THERE. THE RAIN BROUGHT THEM UP, AND THEY'RE TERRIBLY BOUNCY.",
+  "spoken": "Mind the red mushrooms up there. The rain brought them up, and they're terribly bouncy.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.9
+ },
+ {
+  "key": "9cd78abcda1f",
+  "speaker": "",
+  "text": "PUFFED UP AGAINST THE COLD. HILDE KNITTED IT A SCARF.",
+  "spoken": "Puffed up against the cold. [Hilde](/hˈɪldə/) knitted it a scarf.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.92
+ },
+ {
+  "key": "9eb0872c35a5",
+  "speaker": "BARNABY",
+  "text": "THE OLD PATH ENDS AT THE FALLS. ONLY WAY ON IS UP.",
+  "spoken": "The old path ends at the falls. Only way on is up.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.69
+ },
+ {
+  "key": "9eb715a5e2e1",
+  "speaker": "BARNABY",
+  "text": "LEAVE IT TO ME.",
+  "spoken": "Leave it to me.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.35
+ },
+ {
+  "key": "9ee134460942",
+  "speaker": "GUNNAR",
+  "text": "OI! LITTLE FELLAS! UP HERE!",
+  "spoken": "Oi! Little fellas! Up here!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 2.51
+ },
+ {
+  "key": "9f0992c3afd4",
+  "speaker": "OTTO",
+  "text": "THE PALMS ARE THROWING THEIR SUPPER AT US.",
+  "spoken": "The palms are throwing their supper at us.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.87
+ },
+ {
+  "key": "9f8369ab3ce1",
+  "speaker": "",
+  "text": "FEET PLANTED, CHIN UP. OTTO SAYS IT'S BARNABY TO THE LIFE.",
+  "spoken": "Feet planted, chin up. [Otto](/ˈɒtQ/) says it's Barnaby to the life.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.67
+ },
+ {
+  "key": "a1d5147f93ab",
+  "speaker": "NELL",
+  "text": "EVERY LAST BITE! NOW TAKE SOME FOR THE ROAD. YOU ALL LOOK HALF STARVED.",
+  "spoken": "Every last bite! Now take some for the road. You all look half starved.",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.67
+ },
+ {
+  "key": "a36daa89b0d6",
+  "speaker": "",
+  "text": "THE HOT CHOCOLATE WAS JUST RIGHT.",
+  "spoken": "The hot chocolate was just right.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.62
+ },
+ {
+  "key": "a9734d3049ca",
+  "speaker": "HILDE",
+  "text": "WIND AT OUR BACKS! JUMP WITH IT!",
+  "spoken": "Wind at our backs! Jump with it!",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.33
+ },
+ {
+  "key": "ade2b0a8535a",
+  "speaker": "OTTO",
+  "text": "PRETTY JUST TAKES PATIENCE.",
+  "spoken": "Pretty just takes patience.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.19
+ },
+ {
+  "key": "ae94d3905f7f",
+  "speaker": "HILDE",
+  "text": "AND NOT A CLOUD OVER IT.",
+  "spoken": "And not a cloud over it.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.72
+ },
+ {
+  "key": "af6a721dda2c",
+  "speaker": "HILDE",
+  "text": "THE CHIEF SAID IT: WAIT FOR IT TO STOOP, THEN GO FOR ITS EYE.",
+  "spoken": "The Chief said it: wait for it to stoop, then go for its eye.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.56
+ },
+ {
+  "key": "b0ec6aef7c5a",
+  "speaker": "GUNNAR",
+  "text": "ONE LAST ROPE, THEN. HOP ON, AND I'LL THROW YOU HOME!",
+  "spoken": "One last rope, then. Hop on, and I'll throw you home!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 4.03
+ },
+ {
+  "key": "b1193aadecb8",
+  "speaker": "",
+  "text": "PAWS DEEP IN A HONEY POT, AND NOT A BIT SORRY.",
+  "spoken": "Paws deep in a honey pot, and not a bit sorry.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.54
+ },
+ {
+  "key": "b1578699170a",
+  "speaker": "CHIEF HALLDOR",
+  "text": "NOW, THE SQUALL. IT'S SAT DOWN OVER A LAKE NORTH OF HERE, AND IT WON'T BUDGE.",
+  "spoken": "Now, the Squall. It's sat down over a lake north of here, and it won't budge.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.84
+ },
+ {
+  "key": "b33143fcf211",
+  "speaker": "",
+  "text": "AN AXE EACH, AND THE PATH NORTH: THE ONLY WAY BACK TO MOSS AND THE KETTLE.",
+  "spoken": "An axe each, and the path north: the only way back to Moss and the kettle.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.29
+ },
+ {
+  "key": "b4b32b903f6e",
+  "speaker": "",
+  "text": "PAWS DEEP IN A HONEY POT. PIP ONCE TRIED TO LICK IT.",
+  "spoken": "Paws deep in a honey pot. Pip once tried to lick it.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.04
+ },
+ {
+  "key": "b4e62a078c0c",
+  "speaker": "PIP",
+  "text": "SO AM I. MOSTLY ABOUT BREAKFAST!",
+  "spoken": "So am I. Mostly about breakfast!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.84
+ },
+ {
+  "key": "b58d7a451f3a",
+  "speaker": "GUNNAR",
+  "text": "LITTLE FOLK? ON MOOT DAY? YOU PICKED A MORNING FOR IT.",
+  "spoken": "Little folk? On moot day? You picked a morning for it.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 4.05
+ },
+ {
+  "key": "b62886c47ae8",
+  "speaker": "",
+  "text": "IT CHASED HIM SOUTH AND BROKE HIS RAFT ON THE RAPIDS.",
+  "spoken": "It chased him south and broke his raft on the rapids.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.77
+ },
+ {
+  "key": "b6645ee370ac",
+  "speaker": "GUNNAR",
+  "text": "SAW THE OLD SQUALL GO OUT LIKE A CANDLE FROM UP TOP. BETTER THAN ANY MOOT!",
+  "spoken": "Saw the Old Squall go out like a candle from up top. Better than any moot!",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 4.93
+ },
+ {
+  "key": "b695d9cfa618",
+  "speaker": "GUNNAR",
+  "text": "EVERY AUTUMN THE OLD SQUALL ROLLS OFF OUR MOUNTAIN, AND WE SEE IT OFF WITH SPEARS.",
+  "spoken": "Every autumn the Old Squall rolls off our mountain, and we see it off with spears.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 5.09
+ },
+ {
+  "key": "b6da3b765920",
+  "speaker": "BRAM",
+  "text": "ITS TWIGS KEEP DROPPING: CHOP ONE IN THE AIR AND YOU'LL FLY. THE POND'S COLD, NOT DEEP.",
+  "spoken": "Its twigs keep dropping: chop one in the air and you'll fly. The pond's cold, not deep.",
+  "voice": "Voice(blend=(('am_adam', 0.6), ('bm_lewis', 0.4)), lang='a', speed=0.95, pitch=-1.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.58
+ },
+ {
+  "key": "b711263deb17",
+  "speaker": "HILDE",
+  "text": "THAT'S NO CLOUD. THAT'S THE OLD SQUALL, SITTING SQUAT ON OUR LAKE.",
+  "spoken": "That's no cloud. That's the Old Squall, sitting squat on our lake.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.95
+ },
+ {
+  "key": "b73c02a6ee2f",
+  "speaker": "BARNABY",
+  "text": "EVERYONE OUT OF THE SNOW? GOOD. ONE RIDGE LEFT.",
+  "spoken": "Everyone out of the snow? Good. One ridge left.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.77
+ },
+ {
+  "key": "b77687911456",
+  "speaker": "BARNABY",
+  "text": "THE EYE! CHOP A FLAKE, UP TO IT!",
+  "spoken": "The eye! Chop a flake, up to it!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.62
+ },
+ {
+  "key": "b7e1fe136e65",
+  "speaker": "BARNABY",
+  "text": "A VILLAGE. LOOKS LIKE THE SQUALL GOT THERE FIRST.",
+  "spoken": "A village. Looks like the Squall got there first.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.07
+ },
+ {
+  "key": "b8181ccda89a",
+  "speaker": "ELDER",
+  "text": "WELL NOW. A WHOLE CREW WALKED OUT OF THE OLD SQUALL.",
+  "spoken": "Well now. A whole crew walked out of the Old Squall.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.83
+ },
+ {
+  "key": "b886845a7e4a",
+  "speaker": "THE OLD SQUALL",
+  "text": "HOO! THAT STINGS!",
+  "spoken": "Hoo! That stings!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 2.88
+ },
+ {
+  "key": "b91a8ce11169",
+  "speaker": "ELDER",
+  "text": "A PROMISE IS A PROMISE. THE NORTH ROAD IS YOURS, LUMBERJACK.",
+  "spoken": "A promise is a promise. The north road is yours, lumberjack.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.74
+ },
+ {
+  "key": "b943258bca0f",
+  "speaker": "BARNABY",
+  "text": "AND THE ROAD NORTH?",
+  "spoken": "And the road north?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.52
+ },
+ {
+  "key": "b97ef64bf7db",
+  "speaker": "PIP",
+  "text": "...WE WILL?",
+  "spoken": "We will?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 0.82
+ },
+ {
+  "key": "ba37c3109c14",
+  "speaker": "",
+  "text": "THE FIRE CRACKLED, AND MOSS CURLED UP IN BARNABY'S LAP.",
+  "spoken": "The fire crackled, and Moss curled up in Barnaby's lap.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.98
+ },
+ {
+  "key": "ba76adb4157b",
+  "speaker": "OTTO",
+  "text": "OR CLIMB TWO FLAKES IN A ROW. EITHER WAY UP.",
+  "spoken": "Or climb two flakes in a row. Either way up.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.45
+ },
+ {
+  "key": "bc10530a6ba3",
+  "speaker": "BARNABY",
+  "text": "THEY'RE ALL POINTED AT ME! MOVE!",
+  "spoken": "They're all pointed at me! Move!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.42
+ },
+ {
+  "key": "bc64981eef18",
+  "speaker": "THE OLD SQUALL",
+  "text": "ENOUGH! DARK AS NIGHT, THEN!",
+  "spoken": "Enough! Dark as night, then!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 3.37
+ },
+ {
+  "key": "bf3a5d00cef0",
+  "speaker": "MAUDE",
+  "text": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEAR.",
+  "spoken": "Smudge hasn't left my lap since. Thank you, dear.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.67
+ },
+ {
+  "key": "bfa4f1d52475",
+  "speaker": "MAUDE",
+  "text": "SMUDGE! YOU SILLY, SILLY THING. COME HERE.",
+  "spoken": "Smudge! You silly, silly thing. Come here.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.65
+ },
+ {
+  "key": "c01aa8fa99f0",
+  "speaker": "OTTO",
+  "text": "LOW ONES, JUMP. HIGH ONES, STAY DOWN.",
+  "spoken": "Low ones, jump. High ones, stay down.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.48
+ },
+ {
+  "key": "c0872839a986",
+  "speaker": "HILDE",
+  "text": "THE BLACK CLOUD WE SAW FROM THE FALLS.",
+  "spoken": "The black cloud we saw from the falls.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.12
+ },
+ {
+  "key": "c0f501471427",
+  "speaker": "",
+  "text": "OTTO GAVE IT HIS OWN BEARD. NOBODY HAD THE HEART TO SAY.",
+  "spoken": "[Otto](/ˈɒtQ/) gave it his own beard. Nobody had the heart to say.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.46
+ },
+ {
+  "key": "c12137db3c60",
+  "speaker": "GUNNAR",
+  "text": "GOLD ONES CARRY ROPE. ONE BITES AT YOUR FEET? STEP ON, AND GET HAULED ACROSS.",
+  "spoken": "Gold ones carry rope. One bites at your feet? Step on, and get hauled across.",
+  "voice": "Voice(blend=(('am_fenrir', 0.6), ('am_adam', 0.4)), lang='a', speed=0.92, pitch=-5.0, warmth_db=4.0, high_cut=9500.0, size=1.18, fx='')",
+  "seconds": 5.83
+ },
+ {
+  "key": "c3e8c8cc26c5",
+  "speaker": "PIP",
+  "text": "AGAIN! AGAIN!",
+  "spoken": "Again! Again!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.43
+ },
+ {
+  "key": "c542ba016af5",
+  "speaker": "BARNABY",
+  "text": "A VILLAGE! LOOKS LIKE THE SQUALL GOT THERE FIRST.",
+  "spoken": "A village! Looks like the Squall got there first.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.01
+ },
+ {
+  "key": "c5b59367bcdc",
+  "speaker": "OTTO",
+  "text": "WATCH THE FLASHES. REMEMBER THE GROUND.",
+  "spoken": "Watch the flashes. Remember the ground.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.19
+ },
+ {
+  "key": "c5e2e45281a9",
+  "speaker": "FENN",
+  "text": "THE FISH ARE BITING AGAIN. SO'S THE WIND, MIND.",
+  "spoken": "The fish are biting again. So's the wind, mind.",
+  "voice": "Voice(blend=(('bm_fable', 0.7), ('am_eric', 0.3)), lang='b', speed=0.97, pitch=0.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.65
+ },
+ {
+  "key": "c5e5e91b1046",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL'S GOT HOLD OF THESE OLD TRUNKS. BE READY TO RUN.",
+  "spoken": "The Squall's got hold of these old trunks. Be ready to run.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.83
+ },
+ {
+  "key": "c6de0442965a",
+  "speaker": "",
+  "text": "EVERYONE WAS FAR TOO HUNGRY TO BE FUSSY.",
+  "spoken": "Everyone was far too hungry to be fussy.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.37
+ },
+ {
+  "key": "c7e2ac6509b3",
+  "speaker": "OTTO",
+  "text": "CLOUD OR NO CLOUD, I'M STARVING. WHEN'S SUPPER?",
+  "spoken": "Cloud or no cloud, I'm starving. When's supper?",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.62
+ },
+ {
+  "key": "c834e4065a54",
+  "speaker": "OTTO",
+  "text": "SEE THE SNOW STREAKING? THAT'S A GUST ON ITS WAY. DIG IN.",
+  "spoken": "See the snow streaking? That's a gust on its way. Dig in.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.39
+ },
+ {
+  "key": "c87959a15b9c",
+  "speaker": "",
+  "text": "BUT THIS YEAR, THE OLD SQUALL CAME EARLY.",
+  "spoken": "But this year, the Old Squall came early.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.99
+ },
+ {
+  "key": "c950965963be",
+  "speaker": "CHIEF HALLDOR",
+  "text": "GOLD ONE! THIS IS HOW WE HAUL THE SQUALL DOWN! RIDE IT!",
+  "spoken": "Gold one! This is how we haul the Squall down! Ride it!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.18
+ },
+ {
+  "key": "ca3907f8d17b",
+  "speaker": "BARNABY",
+  "text": "SUN'S GOING DOWN. LET'S BE HOME BY DARK.",
+  "spoken": "Sun's going down. Let's be home by dark.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.02
+ },
+ {
+  "key": "caddbec59eef",
+  "speaker": "BARNABY",
+  "text": "THE SQUALL'S GOT HOLD OF THESE OLD TRUNKS. THEY WON'T STAND LONG.",
+  "spoken": "The Squall's got hold of these old trunks. They won't stand long.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.04
+ },
+ {
+  "key": "cb39a3159d42",
+  "speaker": "BARNABY",
   "text": "MOSS KEPT THE KETTLE ON. ALL I HAVE TO DO IS GET PAST THAT.",
   "spoken": "Moss kept the kettle on. All I have to do is get past that.",
-  "seconds": 4.41
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.0
  },
  {
-  "key": "fa27febe55c8",
-  "text": "THREE FINE LOGS! THAT'S EVERY ROOF IN THE VILLAGE SEEN TO.",
-  "spoken": "Three fine logs! That's every roof in the village seen to.",
-  "seconds": 4.38
+  "key": "cd4435969ef1",
+  "speaker": "HILDE",
+  "text": "AND THE ROAD NORTH?",
+  "spoken": "And the road north?",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.31
  },
  {
-  "key": "fa9af87ae6f7",
-  "text": "BRING ME THREE LOGS. THE WILLOW KEEPS DROPPING TWIGS: CHOP THEM IN THE AIR AND YOU'LL FLY.",
-  "spoken": "Bring me three logs. The willow keeps dropping twigs: chop them in the air and you'll fly.",
-  "seconds": 6.24
+  "key": "cd9aa48359e2",
+  "speaker": "BARNABY",
+  "text": "WIND AT OUR BACKS! JUMP WITH IT!",
+  "spoken": "Wind at our backs! Jump with it!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.5
  },
  {
-  "key": "fab69d656915",
+  "key": "cdd69affe9cc",
+  "speaker": "BARNABY",
+  "text": "SPARKS RISE FIRST. STAND CLEAR, THEN GO.",
+  "spoken": "Sparks rise first. Stand clear, then go.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.37
+ },
+ {
+  "key": "cf797d550988",
+  "speaker": "HILDE",
+  "text": "LAST ONE IN DOES THE DISHES.",
+  "spoken": "Last one in does the dishes.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.88
+ },
+ {
+  "key": "d0c8ade87d63",
+  "speaker": "BARNABY",
+  "text": "STILL IN ONE PIECE. NORTH, THEN. MOSS WILL BE WANTING HIS SUPPER.",
+  "spoken": "Still in one piece. North, then. Moss will be wanting his supper.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.62
+ },
+ {
+  "key": "d1839d5ac081",
+  "speaker": "HILDE",
+  "text": "CLOUD OR NO CLOUD, I'M STARVING. WHEN'S SUPPER?",
+  "spoken": "Cloud or no cloud, I'm starving. When's supper?",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.13
+ },
+ {
+  "key": "d281394b894b",
+  "speaker": "ELDER",
+  "text": "THE NOTICE BOARD IN THE SQUARE KEEPS COUNT.",
+  "spoken": "The notice board in the square keeps count.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.91
+ },
+ {
+  "key": "d28f714688ed",
+  "speaker": "OTTO",
+  "text": "ICE, FALLING LIKE FRUIT. STRIKE IT IN THE AIR, THE WAY THE GIANTS DO.",
+  "spoken": "Ice, falling like fruit. Strike it in the air, the way the giants do.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.99
+ },
+ {
+  "key": "d37112c30a02",
+  "speaker": "BARNABY",
+  "text": "SUNSHINE! AND THESE ARE OUR OWN WOODS. HOME'S JUST THROUGH THEM.",
+  "spoken": "Sunshine! And these are our own woods. Home's just through them.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.11
+ },
+ {
+  "key": "d391e28e3c45",
+  "speaker": "CHIEF HALLDOR",
   "text": "THERE. SHARP ENOUGH TO SPLIT A SUNBEAM.",
   "spoken": "There. Sharp enough to split a sunbeam.",
-  "seconds": 2.9
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 3.44
  },
  {
-  "key": "fb6d1b594ca1",
-  "text": "THAT NOTCH IS TALLER THAN ME.",
-  "spoken": "That notch is taller than me.",
-  "seconds": 2.43
+  "key": "d3ae4adeff63",
+  "speaker": "BARNABY",
+  "text": "WHO IN THE WORLD CHOPPED THESE?",
+  "spoken": "Who in the world chopped these?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.11
+ },
+ {
+  "key": "d50716fcfb98",
+  "speaker": "CHIEF HALLDOR",
+  "text": "THEN TAKE THE HIGH PASS, OVER OUR MOUNTAIN. QUICKEST WAY NORTH.",
+  "spoken": "Then take the high pass, over our mountain. Quickest way north.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.22
+ },
+ {
+  "key": "d52218a4166d",
+  "speaker": "PIP",
+  "text": "BRANCHES COMING DOWN! CHOP ONE IN THE AIR AND YOU'LL FLY ACROSS!",
+  "spoken": "Branches coming down! Chop one in the air and you'll fly across!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 3.43
+ },
+ {
+  "key": "d5b1f886cee1",
+  "speaker": "THE OLD SQUALL",
+  "text": "MY EYE!",
+  "spoken": "My eye!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 1.75
+ },
+ {
+  "key": "d87145b92af1",
+  "speaker": "PIP",
+  "text": "IS THE CAT SUPPOSED TO BE THAT BIG?",
+  "spoken": "Is the cat supposed to be that big?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.8
+ },
+ {
+  "key": "d935947da2a9",
+  "speaker": "BARNABY",
+  "text": "HOME AT LAST.",
+  "spoken": "Home at last.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.43
+ },
+ {
+  "key": "d958b9b59041",
+  "speaker": "BARNABY",
+  "text": "ICICLES. STRIKE THEM AS THEY FALL, SAME AS THE GIANTS' SPEARS.",
+  "spoken": "Icicles. Strike them as they fall, same as the giants' spears.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.3
+ },
+ {
+  "key": "d987dba47201",
+  "speaker": "BARNABY",
+  "text": "LOOK. A RAINBOW, RIGHT OVER THE LAKE.",
+  "spoken": "Look. A rainbow, right over the lake.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.84
+ },
+ {
+  "key": "dad3780a17e7",
+  "speaker": "HILDE",
+  "text": "LEAN INTO THE WIND!",
+  "spoken": "Lean in to the wind!",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.43
+ },
+ {
+  "key": "daeba5eef783",
+  "speaker": "BARNABY",
+  "text": "WHEEEEEEEE!",
+  "spoken": "[Wheeee](/wiː/)!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 0.81
+ },
+ {
+  "key": "db40353b7310",
+  "speaker": "BARNABY",
+  "text": "RIGHT. ONE OLD LUMBERJACK AGAINST ONE OLD STORM.",
+  "spoken": "Right. One old lumberjack against one old storm.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.75
+ },
+ {
+  "key": "db7af7485d03",
+  "speaker": "BARNABY",
+  "text": "THERE'S THE LAKE!",
+  "spoken": "There's the lake!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.32
+ },
+ {
+  "key": "dc9fc41f8630",
+  "speaker": "",
+  "text": "CARVED ON THE DOCK UNDER A FULL MOON, IN ONE SITTING.",
+  "spoken": "Carved on the dock under a full moon, in one sitting.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.83
+ },
+ {
+  "key": "dcffc58daf0a",
+  "speaker": "BRAM",
+  "text": "THREE FINE LOGS! THAT'S EVERY ROOF IN THE VILLAGE SEEN TO.",
+  "spoken": "Three fine logs! That's every roof in the village seen to.",
+  "voice": "Voice(blend=(('am_adam', 0.6), ('bm_lewis', 0.4)), lang='a', speed=0.95, pitch=-1.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.62
+ },
+ {
+  "key": "ddafc5eb24bf",
+  "speaker": "OTTO",
+  "text": "WILLOW. SOFT AS BUTTER UNDER THE KNIFE.",
+  "spoken": "Willow. Soft as butter under the knife.",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.19
+ },
+ {
+  "key": "df998818f86c",
+  "speaker": "",
+  "text": "EVERY AUTUMN THEY RAFTED SOUTH TO TRADE CARVINGS AT THE SOUTHERN MARKET.",
+  "spoken": "Every autumn they rafted south to trade carvings at the southern market.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 5.37
+ },
+ {
+  "key": "dfb4e3e8a91e",
+  "speaker": "HILDE",
+  "text": "THEN SOMEWHERE THERE'S A FOOT.",
+  "spoken": "Then somewhere there's a foot.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.69
+ },
+ {
+  "key": "e0bf30097a06",
+  "speaker": "PIP",
+  "text": "IS THAT A BOOT? THAT'S A BOOT.",
+  "spoken": "Is that a boot? That's a boot.",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.0
+ },
+ {
+  "key": "e2183da43ac8",
+  "speaker": "CHIEF HALLDOR",
+  "text": "HA! OFF YOU GO, LITTLE ONES.",
+  "spoken": "Ha! Off you go, little ones.",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 3.2
+ },
+ {
+  "key": "e304a9390c23",
+  "speaker": "HILDE",
+  "text": "MIND THE COCONUTS. SOME THINGS NEVER CHANGE.",
+  "spoken": "Mind the coconuts. Some things never change.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.06
+ },
+ {
+  "key": "e3a54f2f1376",
+  "speaker": "HILDE",
+  "text": "WE'VE MENDED WORSE THAN A FEW ROOFS. POINT THE WAY.",
+  "spoken": "We've mended worse than a few roofs. Point the way.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.05
+ },
+ {
+  "key": "e3cc9892a84d",
+  "speaker": "BARNABY",
+  "text": "BRANCHES COMING DOWN! IF I CHOP ONE IN THE AIR, I'LL FLY ACROSS.",
+  "spoken": "Branches coming down! If I chop one in the air, I'll fly across.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.34
+ },
+ {
+  "key": "e47e936ce0a3",
+  "speaker": "",
+  "text": "CARVED THE WINTER PIP JOINED THE CREW.",
+  "spoken": "Carved the winter Pip joined the crew.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.8
+ },
+ {
+  "key": "e86fe285c65b",
+  "speaker": "CHIEF HALLDOR",
+  "text": "HAAA HA HA HA!",
+  "spoken": "Hahaha!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 1.22
+ },
+ {
+  "key": "e8823c0dd8de",
+  "speaker": "",
+  "text": "HILDE NEVER LET THE WOODPILE GET LOW.",
+  "spoken": "[Hilde](/hˈɪldə/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.1
+ },
+ {
+  "key": "e90371f05971",
+  "speaker": "PIP",
+  "text": "CLOUD OR NO CLOUD, I'M STARVING. WHEN'S SUPPER?",
+  "spoken": "Cloud or no cloud, I'm starving. When's supper?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.86
+ },
+ {
+  "key": "e996166a5a10",
+  "speaker": "MAUDE",
+  "text": "SMUDGE HASN'T LEFT MY LAP SINCE. THANK YOU, DEARS.",
+  "spoken": "Smudge hasn't left my lap since. Thank you, dears.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.75
+ },
+ {
+  "key": "e9a1147cf378",
+  "speaker": "THE OLD SQUALL",
+  "text": "TOO SLOW!",
+  "spoken": "Too slow!",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 1.96
+ },
+ {
+  "key": "e9f4f7affdf7",
+  "speaker": "",
+  "text": "HILDE, PIP AND OTTO NEVER LET THE WOODPILE GET LOW.",
+  "spoken": "[Hilde](/hˈɪldə/), Pip and [Otto](/ˈɒtQ/) never let the [woodpile](/wˈʊdpˌIl/) get low.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.03
+ },
+ {
+  "key": "ea0f8a64733e",
+  "speaker": "BARNABY",
+  "text": "AND IT REACHES FURTHER. FEEL THAT SWING.",
+  "spoken": "And it reaches further. Feel that swing.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.94
+ },
+ {
+  "key": "eaf8cc1c14e6",
+  "speaker": "BARNABY",
+  "text": "MOSS KEPT THE KETTLE ON. ALL WE HAVE TO DO IS GET PAST THAT.",
+  "spoken": "Moss kept the kettle on. All we have to do is get past that.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.05
+ },
+ {
+  "key": "eb2b92f467e2",
+  "speaker": "THE OLD SQUALL",
+  "text": "THANK YOU, LITTLE AXES. NEXT YEAR I'LL COME BY GENTLE.",
+  "spoken": "Thank you, little axes. Next year I'll come by gentle.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 5.54
+ },
+ {
+  "key": "eced64ebf294",
+  "speaker": "PIP",
+  "text": "DID ANYONE ELSE HEAR THAT CREAK?",
+  "spoken": "Did anyone else hear that creak?",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 1.64
+ },
+ {
+  "key": "ed8b0016a256",
+  "speaker": "BARNABY",
+  "text": "CRACKED THROUGH THE HEART. IT WON'T HOLD US LONG.",
+  "spoken": "Cracked through the heart. It won't hold us long.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.87
+ },
+ {
+  "key": "ee5ca2017b86",
+  "speaker": "HILDE",
+  "text": "THE SQUALL'S MOVED ON NORTH. SAME WAY WE'RE GOING.",
+  "spoken": "The Squall's moved on north. Same way we're going.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.03
+ },
+ {
+  "key": "ef7c7f35fe39",
+  "speaker": "BARNABY",
+  "text": "NOT A CHANCE. THAT'S MY HOUSE YOU'RE SITTING ON.",
+  "spoken": "Not a chance. That's my house you're sitting on.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.29
+ },
+ {
+  "key": "f02093bc79e1",
+  "speaker": "ELDER",
+  "text": "ONE MORE TO GO. AND LOOK, THE CLOUD'S ALREADY THINNING.",
+  "spoken": "One more to go. And look, the cloud's already thinning.",
+  "voice": "Voice(blend=(('bm_fable', 0.6), ('bm_daniel', 0.4)), lang='b', speed=0.86, pitch=-2.0, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.18
+ },
+ {
+  "key": "f09f7f3e0cb3",
+  "speaker": "",
+  "text": "THERE WAS HOT CHOCOLATE ALL ROUND, AND IT WAS JUST RIGHT.",
+  "spoken": "There was hot chocolate all round, and it was just right.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.9
+ },
+ {
+  "key": "f2065f36c5eb",
+  "speaker": "BARNABY",
+  "text": "EVERYONE IN ONE PIECE?",
+  "spoken": "Everyone in one piece?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.91
+ },
+ {
+  "key": "f3b370b7f206",
+  "speaker": "THE OLD SQUALL",
+  "text": "THANK YOU, LITTLE AXE. NEXT YEAR I'LL COME BY GENTLE.",
+  "spoken": "Thank you, little axe. Next year I'll come by gentle.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 5.28
+ },
+ {
+  "key": "f3bb728f75b0",
+  "speaker": "",
+  "text": "HILDE SAYS IT LOOKS LIKE IT'S PLOTTING. IT IS.",
+  "spoken": "[Hilde](/hˈɪldə/) says it looks like it's plotting. It is.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.38
+ },
+ {
+  "key": "f3cf08706674",
+  "speaker": "HILDE",
+  "text": "THAT'S NEW SNOW ON THOSE LEDGES. IT WON'T HOLD YOU FOR LONG.",
+  "spoken": "That's new snow on those ledges. It won't hold you for long.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.38
+ },
+ {
+  "key": "f3d25aa5db13",
+  "speaker": "HILDE",
+  "text": "NEVER AGAIN.",
+  "spoken": "Never again.",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.06
+ },
+ {
+  "key": "f3e65b7397b8",
+  "speaker": "CHIEF HALLDOR",
+  "text": "GUNNAR'S LITTLE ONES! CROSS MY THROWS, AND YOU EAT AT MY FIRE!",
+  "spoken": "[Gunnar's](/ɡˈʌnɑːz/) little ones! Cross my throws, and you eat at my fire!",
+  "voice": "Voice(blend=(('bm_fable', 0.5), ('am_onyx', 0.5)), lang='b', speed=0.88, pitch=-5.5, warmth_db=5.0, high_cut=9500.0, size=1.26, fx='')",
+  "seconds": 5.2
+ },
+ {
+  "key": "f425cb8350a0",
+  "speaker": "BARNABY",
+  "text": "...AND WHAT'S MAKING THAT THUMPING?",
+  "spoken": "And what's making that thumping?",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.96
+ },
+ {
+  "key": "f44e1172f263",
+  "speaker": "BARNABY",
+  "text": "I'VE NOTHING BUT MY CARVINGS. A SEAT AT YOUR FIRE'S WORTH ONE.",
+  "spoken": "I've nothing but my carvings. A seat at your fire's worth one.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.0
+ },
+ {
+  "key": "f46c70c5b754",
+  "speaker": "BARNABY",
+  "text": "IT STUCK ONE IN THE ROCK. STAND ON IT.",
+  "spoken": "It stuck one in the rock. Stand on it.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.6
+ },
+ {
+  "key": "f557cbf8ff96",
+  "speaker": "",
+  "text": "BARNABY'S BIGGEST CATCH. THE REAL ONE WAS A GOOD DEAL SMALLER.",
+  "spoken": "Barnaby's biggest catch. The real one was a good deal smaller.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.52
+ },
+ {
+  "key": "f5f94787b8b3",
+  "speaker": "BARNABY",
+  "text": "LASHED WITH ROPE? THOSE ARE FROM MY RAFT!",
+  "spoken": "Lashed with rope? Those are from my raft!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.96
+ },
+ {
+  "key": "f602d41b5549",
+  "speaker": "",
+  "text": "MOSS, CARVED TWICE LIFE SIZE. HE THOUGHT THAT WAS FAIR.",
+  "spoken": "Moss, carved twice life size. He thought that was fair.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.33
+ },
+ {
+  "key": "f6122bb59cb3",
+  "speaker": "OTTO",
+  "text": "IS THE CAT SUPPOSED TO BE THAT BIG?",
+  "spoken": "Is the cat supposed to be that big?",
+  "voice": "Voice(blend=(('bm_daniel', 0.5), ('am_echo', 0.5)), lang='b', speed=0.84, pitch=-3.0, warmth_db=3.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 2.65
+ },
+ {
+  "key": "f75da312e1c3",
+  "speaker": "BARNABY",
+  "text": "TOO WIDE FOR ONE CHOP. TWO, THEN. STEADY!",
+  "spoken": "Too wide for one chop. Two, then. Steady!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.54
+ },
+ {
+  "key": "f998dad30112",
+  "speaker": "BARNABY",
+  "text": "AVALANCHE!",
+  "spoken": "Avalanche!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.22
+ },
+ {
+  "key": "fb43662af9f0",
+  "speaker": "HILDE",
+  "text": "AVALANCHE!",
+  "spoken": "Avalanche!",
+  "voice": "Voice(blend=(('bf_emma', 0.7), ('bf_isabella', 0.3)), lang='b', speed=1.0, pitch=-0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.11
+ },
+ {
+  "key": "fc1c0ac9bd7d",
+  "speaker": "NELL",
+  "text": "FIRST BREAD SINCE THE SQUALL. YOU'RE SURE YOU WON'T...? NO?",
+  "spoken": "First bread since the Squall. You're sure you won't…? No?",
+  "voice": "Voice(blend=(('bf_alice', 0.6), ('af_nicole', 0.4)), lang='b', speed=1.04, pitch=0.5, warmth_db=1.0, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.92
+ },
+ {
+  "key": "fcccfa01bab0",
+  "speaker": "MAUDE",
+  "text": "BLESS YOU, DEARS. NOW MY STOVE CAN BURN AND MY CHIMNEY CAN SMOKE.",
+  "spoken": "Bless you, dears. Now my stove can burn and my chimney can smoke.",
+  "voice": "Voice(blend=(('bf_isabella', 0.6), ('bf_lily', 0.4)), lang='b', speed=0.92, pitch=-1.0, warmth_db=1.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 4.57
  },
  {
   "key": "fce025ff1aa6",
+  "speaker": "",
   "text": "IT CHASED THEM SOUTH AND BROKE THEIR RAFT ON THE RAPIDS.",
   "spoken": "It chased them south and broke their raft on the rapids.",
+  "voice": "Voice(blend=(('bm_george', 0.5), ('am_michael', 0.25), ('am_santa', 0.25)), lang='b', speed=0.88, pitch=-2.5, warmth_db=2.0, high_cut=9500.0, size=1.0, fx='')",
   "seconds": 3.8
  },
  {
-  "key": "fcf343bebde3",
-  "text": "WELL, I'LL BE. A LITTLE OWL!",
-  "spoken": "Well, I'll be. A little owl!",
-  "seconds": 2.71
+  "key": "fd4f1b6156fb",
+  "speaker": "BARNABY",
+  "text": "LOOK, DOWN THERE! THE CABIN! THE WINDOW'S LIT!",
+  "spoken": "Look, down there! The cabin! The window's lit!",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.58
  },
  {
-  "key": "fdbc948246d5",
-  "text": "WE CAME SOUTH TO TRADE OUR CARVINGS, BUT THE SQUALL TOOK EVERY ONE.",
-  "spoken": "We came south to trade our carvings, but the Squall took every one.",
-  "seconds": 4.82
+  "key": "fdb831935986",
+  "speaker": "BARNABY",
+  "text": "THANK YOU. COME ON, ALL OF YOU. HOME'S THIS WAY.",
+  "spoken": "Thank you. Come on, all of you. Home's this way.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 3.58
  },
  {
-  "key": "fdc1dd4a09e0",
-  "text": "TOO SLOW!",
-  "spoken": "Too slow!",
-  "seconds": 1.13
+  "key": "fdcb01b8c72a",
+  "speaker": "PIP",
+  "text": "CAN WE OUTRUN A STORM? LET'S FIND OUT!",
+  "spoken": "Can we outrun a storm? Let's find out!",
+  "voice": "Voice(blend=(('am_puck', 0.6), ('am_liam', 0.4)), lang='a', speed=1.06, pitch=3.5, warmth_db=0.0, high_cut=9500.0, size=0.94, fx='')",
+  "seconds": 2.51
  },
  {
-  "key": "fe52341c686a",
-  "text": "THE SQUALL'S FLATTENED THE WHOLE WOOD. THE OLD PATH RUNS RIGHT THROUGH IT. STAY CLOSE, ALL OF YOU.",
-  "spoken": "The Squall's flattened the whole wood. The old path runs right through it. Stay close, all of you.",
-  "seconds": 6.83
+  "key": "fe225490f0d8",
+  "speaker": "THE OLD SQUALL",
+  "text": "HOO HOO! BACK YOU GO.",
+  "spoken": "Hoo hoo! Back you go.",
+  "voice": "Voice(blend=(('am_echo', 0.5), ('am_fenrir', 0.5)), lang='a', speed=0.86, pitch=-7.0, warmth_db=3.0, high_cut=9500.0, size=1.32, fx='storm')",
+  "seconds": 3.01
  },
  {
-  "key": "feea329a0b2f",
-  "text": "HOLD ON, MOSS! I'M COMING DOWN THE QUICK WAY!",
-  "spoken": "Hold on, Moss! I'm coming down the quick way!",
-  "seconds": 3.53
- },
- {
-  "key": "ffc0d84368f1",
-  "text": "DOWNHILL ALL THE WAY NOW. COME ON, THE KETTLE'S WAITING.",
-  "spoken": "Downhill all the way now. Come on, the kettle's waiting.",
-  "seconds": 4.19
+  "key": "fef7ac94866c",
+  "speaker": "BARNABY",
+  "text": "LEAVE IT TO US.",
+  "spoken": "Leave it to us.",
+  "voice": "Voice(blend=(('bm_lewis', 0.55), ('am_onyx', 0.45)), lang='b', speed=0.95, pitch=-0.5, warmth_db=2.5, high_cut=9500.0, size=1.0, fx='')",
+  "seconds": 1.32
  }
 ]
