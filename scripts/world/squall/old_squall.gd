@@ -9,11 +9,14 @@ extends Node2D
 ## Three rounds, each adding one idea to the last:
 ##   1 the squall    it hurls lances of ice at the crew from its mouth, on
 ##                   arcs (step aside, or strike one in mid-air: a boost),
-##                   and drops a curtain of icicles; then it stoops, the eye
+##                   rings a lumberjack with lances that all fire at where
+##                   he stands, and drops a curtain of icicles; then it
+##                   stoops, the eye
 ##                   opens and a column of snowflakes drifts down from it:
 ##                   one chop-boost off a flake reaches it.
 ##   2 the gale      gusts that push (lean into them) with lightning on the
-##                   scorch marks while they blow; the eye stoops higher, so
+##                   scorch marks while they blow, and rakes of lances flat
+##                   across the crag, low and high; the eye stoops higher, so
 ##                   it takes a chain of two flakes, or a lance it has flung
 ##                   low into the crag under itself, stood on, and one.
 ##   3 the tempest   black dark between regular flashes, the edges of the crag
@@ -22,8 +25,11 @@ extends Node2D
 ## the wall of storm it leaned on the path down lifts away.
 ##
 ## Every attack is telegraphed on its face first (a breath in, a glare) and
-## in sound and light; between attacks there is room to breathe; every stoop
-## gives a fair window. Three hits break round 1, four each break rounds 2
+## in sound and light, and every lance shows where it comes from before it
+## flies: it forms right there, a ghost of ice pointing the way, with its
+## whole flight traced out ahead of it in blinking frost (Marks), flashing
+## white the moment before it goes. It is hard, never a surprise: between
+## attacks there is room to breathe, and every stoop gives a fair window. Three hits break round 1, four each break rounds 2
 ## and 3, one per stoop. The crew size scales the targets (ice aimed at each
 ## lumberjack, one strike mark per lumberjack, flakes for everyone), never
 ## the hits needed.
@@ -45,12 +51,29 @@ enum Stage { ASLEEP, WAKING, FIGHT, FINALE, DONE }
 const ROUNDS := [
 	{},
 	{"rest": 116.0, "low": 96.0, "window": 4.4, "hits": 3, "flakes": 0.9,
-		"cycle": [["volley", "aimed"], ["volley", "sweep"], ["rest", 0.8], ["stoop"]]},
+		"cycle": [["volley", "aimed"], ["ring"], ["volley", "sweep"], ["rest", 0.8], ["stoop"]]},
 	{"rest": 130.0, "low": 121.0, "window": 5.6, "hits": 4, "flakes": 0.56,
-		"cycle": [["gust", 0], ["rest", 0.6], ["stoop"], ["volley", "aimed"], ["gust", 0], ["rest", 0.6], ["stoop"]]},
+		"cycle": [["gust", 0], ["rest", 0.6], ["stoop"], ["rake"], ["volley", "aimed"], ["gust", 0], ["ring"], ["rest", 0.6], ["stoop"]]},
 	{"rest": 124.0, "low": 104.0, "window": 4.8, "hits": 4, "flakes": 0.75,
-		"cycle": [["flurry"], ["rest", 0.6], ["stoop"], ["gust", 0], ["flurry"], ["rest", 0.6], ["stoop"]]},
+		"cycle": [["flurry"], ["ring"], ["rest", 0.6], ["stoop"], ["gust", 0], ["rake"], ["flurry"], ["rest", 0.6], ["stoop"]]},
 ]
+## How long each round's lances show before they fly (the tell, s): the
+## ghost of the lance where it will come from and its whole path traced out.
+## Shorter each round; never none.
+const TELL := [0.0, 0.85, 0.72, 0.6]
+## The ring: lances forming in a fan this far round where someone stands,
+## every one aimed at that spot, fired one after another this fast (px/s)
+## and this far apart (s).
+const RING_RADIUS := 92.0
+const RING_SPEED := 300.0
+const RING_STAGGER := 0.11
+## The rake: lances forming at one edge of the crag and flung flat across
+## it, at a lumberjack's chest (jump it, or parry) or over his hat (stay
+## down, or jump and strike it), one after another this far apart (s).
+const RAKE_GAP := [0.0, 0.5, 0.48, 0.36]
+const RAKE_SPEED := 225.0
+const RAKE_LOW := 8.0
+const RAKE_HIGH := 30.0
 ## Waking is a short scene of its own: everyone stops where they stand, it
 ## glides to the middle of the arena, low enough that its whole face and the
 ## crew on the crag both fit between the letterbox and the dialogue bar, the
@@ -78,7 +101,7 @@ const ICE_HANG := 0.95
 ## the throw bows, its flight time (s), and how long one quivers in the rock.
 const LANCE_LEAD := 0.85
 const LANCE_ARC := 20.0
-const LANCE_TIME := Vector2(0.6, 0.95)
+const LANCE_TIME := Vector2(0.5, 0.8)
 const LANCE_STICK := 0.7
 ## Round 2's footholds: lances flung low and flat out of its side, from this
 ## far back along the crag and this high, to bite into the rock just short
@@ -148,8 +171,8 @@ var _charge_until := -10.0
 var _gale := [0, INF, INF, INF]   # dir, breath-in at, blow at, until
 var _ice_n := 0
 var _lance_n := 0
-## Lances on their way, for their telegraphs: [from, to, wind-up at, t0,
-## lands at, bites the rock].
+## Lances (and icicles) on their way, for their telegraphs: [from, to,
+## wind-up at, t0, lands at, bites the rock, arc, an icicle].
 var lances: Array = []
 var _marks: Marks
 static var _glow_mat: CanvasItemMaterial
@@ -461,11 +484,38 @@ func _process(delta: float) -> void:
 	_face.position = heart
 	_update_cloud(now, heart)
 	_update_howl(delta)
+	_update_music()
 	_keep_rims()
 	_update_gift(now)
 	if stage == Stage.FINALE:
 		_finale_moods(now)
 	CragRock.wet = rain_amount()
+
+
+## The fight's music follows the fight (Audio's "squall" stems): the storm
+## alone as it wakes; its theme once the fight is on; its fury from the gale
+## of round two (and whenever a gust is up); the tempest's howl in round
+## three's dark; and whenever the eye is open, the theme steps back and the
+## home theme's sparkle breaks through: now.
+func _update_music() -> void:
+	if Audio.track != "squall":
+		return
+	var off := Audio.LAYER_OFF
+	if stage == Stage.WAKING or stage == Stage.ASLEEP:
+		Audio.set_layers({"theme": off, "fury": off, "tempest": off, "eye": off}, 1.0)
+		return
+	if stage != Stage.FIGHT:
+		Audio.set_layers({"fury": off, "tempest": off, "eye": off}, 2.0)
+		return
+	var open := eye_open()
+	var gale := wind_at(level.clock) != 0.0 or (level.clock >= float(_gale[1]) and level.clock <= float(_gale[3]))
+	Audio.set_layers({
+		"theme": -7.0 if open else 0.0,
+		"fury": 0.0 if round_n >= 2 or gale else off,
+		"tempest": 0.0 if round_n >= 3 else (-8.0 if gale else off),
+	}, 1.5)
+	# The eye's sparkle comes in quick (it is the cue to go) and lingers out.
+	Audio.set_layers({"eye": 0.0 if open else off}, 0.35 if open else 1.6)
 
 
 func _update_cloud(now: float, heart: Vector2) -> void:
@@ -653,6 +703,10 @@ func _next_beat() -> void:
 	match str(b[0]):
 		"volley":
 			dur = _host_volley(str(b[1]))
+		"ring":
+			dur = _host_ring()
+		"rake":
+			dur = _host_rake()
 		"gust":
 			dur = _host_gust(int(b[1]))
 		"flurry":
@@ -688,7 +742,7 @@ func _host_volley(pattern: String, fast := false) -> float:
 		var crew := _crew_here(true)
 		for p: Lumberjack in crew:
 			xs.append(clampf(p.global_position.x, lo, hi))
-		var fill := 2 + crew.size()
+		var fill := 2 + crew.size() + (1 if round_n >= 2 or fast else 0)
 		var tries := 0
 		while fill > 0 and tries < 60:
 			tries += 1
@@ -736,10 +790,83 @@ func _hurl_ice(volley: Array, from: Vector2) -> void:
 
 
 ## One lance's spec (see ThrownSpear), landing at `at`.
-func _lance_spec(from: Vector2, to: Vector2, at: float, flight: float, arc: float, stick: float) -> Array:
+func _lance_spec(from: Vector2, to: Vector2, at: float, flight: float, arc: float, stick: float, lead := LANCE_LEAD) -> Array:
 	_lance_n += 1
 	return [_lance_n, {"kind": "war", "style": "ice", "from": from.round(), "to": to.round(), "arc": arc,
-		"time": flight, "stick": stick, "t0": at - flight, "lead": LANCE_LEAD, "shadow": false, "signs": false}]
+		"time": flight, "stick": stick, "t0": at - flight, "lead": lead, "shadow": false, "signs": false}]
+
+
+## The ring: round each lumberjack on the crag, lances form in a fan over
+## his head and either side, every one pointing at the spot he stands on,
+## its path traced through that spot down into the rock. Then they fire one
+## after another, fast. Standing still is the one wrong answer.
+func _host_ring(fast := false) -> float:
+	var now := level.clock
+	var crew := _crew_here(true)
+	var tell: float = TELL[round_n] - (0.1 if fast else 0.0)
+	var per := 3 + round_n - (1 if crew.size() > 2 else 0)
+	var entries: Array = []
+	var last := now
+	for ci in crew.size():
+		var p: Lumberjack = crew[ci]
+		var aim := Vector2(clampf(p.global_position.x, x0 + 12.0, x1 - 12.0), floor_y - 8.0)
+		var spin := randf_range(-0.25, 0.25)
+		var order: Array = range(per)
+		order.shuffle()
+		for i in per:
+			var ang := lerpf(deg_to_rad(-152.0), deg_to_rad(-28.0), (i + 0.5) / per) + spin
+			var from := aim + Vector2.from_angle(ang) * RING_RADIUS
+			from.x = clampf(from.x, x0 + 4.0, x1 - 4.0)
+			from.y = maxf(from.y, floor_y - 150.0)
+			var d := (aim - from).normalized()
+			# On through the spot and into the rock beyond it.
+			var to := from + d * ((floor_y + 3.0 - from.y) / maxf(d.y, 0.25))
+			var flight := from.distance_to(to) / RING_SPEED
+			var fire := now + tell + ci * 0.3 + int(order[i]) * RING_STAGGER
+			entries.append(_lance_spec(from, to, fire + flight, flight, 0.0, LANCE_STICK, fire - now))
+			last = maxf(last, fire + flight)
+	if entries.is_empty():
+		return 0.5
+	level.broadcast(self, "set_mood", ["fling", now])
+	level.broadcast(self, "_charge", [now + tell])
+	level.broadcast(self, "_hurl", [entries])
+	if not _said.has("ring"):
+		_said["ring"] = true
+		_after(0.2, _crew_bark.bind("ring"))
+	_after(last - now, func() -> void: level.broadcast(self, "set_mood", ["glare", level.clock]))
+	return last - now + 0.7
+
+
+## The rake: lances form one at a time at one edge of the crag, a line of
+## frost drawn right across it from each, and are flung flat along it, low
+## at a lumberjack's chest or high over his hat, one after another.
+func _host_rake(fast := false) -> float:
+	var now := level.clock
+	var side := 1 if randf() < 0.5 else -1
+	var from_x := x0 + 6.0 if side < 0 else x1 - 6.0
+	var to_x := x1 + 40.0 if side < 0 else x0 - 40.0
+	var lines := ["low", "high", "low", "low", "high", "low", "high", "high", "low", "low"]
+	var n := 5 + round_n
+	var gap: float = RAKE_GAP[round_n] * (0.85 if fast else 1.0)
+	var tell: float = TELL[round_n]
+	var entries: Array = []
+	var last := now
+	for i in n:
+		var y := floor_y - (RAKE_LOW if lines[i] == "low" else RAKE_HIGH)
+		var from := Vector2(from_x, y)
+		var to := Vector2(to_x, y)
+		var flight := from.distance_to(to) / RAKE_SPEED
+		var fire := now + tell + i * gap
+		entries.append(_lance_spec(from, to, fire + flight, flight, 2.0, 0.0, tell))
+		last = fire
+	level.broadcast(self, "set_mood", ["fling", now])
+	level.broadcast(self, "_charge", [now + tell])
+	level.broadcast(self, "_hurl", [entries])
+	if not _said.has("rake"):
+		_said["rake"] = true
+		_after(0.2, _crew_bark.bind("rake"))
+	_after(last - now + 0.4, func() -> void: level.broadcast(self, "set_mood", ["glare", level.clock]))
+	return last - now + 1.4
 
 
 ## A lance flung flat from one side of the cloud to fly on past the other,
@@ -934,7 +1061,8 @@ func _ask_hit(sid: int) -> void:
 		if not _said.has("first_hit"):
 			_said["first_hit"] = true
 			_after(1.0, _crew_bark.bind("first_hit"))
-		_beat = 0
+		# On through its cycle from where it was (the next attack, not the
+		# first one again), so every round shows all it has.
 		_after(RECOIL, _next_beat)
 	elif round_n < 3:
 		_after(RECOIL, _start_round.bind(round_n + 1))
@@ -1063,6 +1191,11 @@ func _ice(entries: Array) -> void:
 		if level.entities.has(id):
 			continue
 		var ice := SquallIce.new(str(e[1]), e[2], float(e[3]), float(e[4]), int(e[5]))
+		if str(e[1]) == "icicle":
+			# Its line straight down to the rock, from the moment it forms.
+			var top: Vector2 = e[2]
+			var fall := sqrt(2.0 * (floor_y - top.y) / SquallIce.ICICLE_GRAVITY)
+			lances.append([top, Vector2(top.x, floor_y), float(e[3]), float(e[4]), float(e[4]) + fall, true, 0.0, true])
 		ice.level = level
 		level.register(ice, id)
 		ice.tree_exiting.connect(func() -> void: level.entities.erase(id))
@@ -1085,7 +1218,7 @@ func _hurl(entries: Array) -> void:
 		# Lit from inside like all its ice, so it reads in the tempest's dark.
 		s.material = _glow_mat
 		var t0 := float(spec["t0"])
-		lances.append([spec["from"], spec["to"], t0 - float(spec["lead"]), t0, t0 + float(spec["time"]), float(spec["stick"]) > 0.0])
+		lances.append([spec["from"], spec["to"], t0 - float(spec["lead"]), t0, t0 + float(spec["time"]), float(spec["stick"]) > 0.0, float(spec["arc"]), false])
 	Audio.play("sq_ice", -8.0, 0.15)
 
 
@@ -1354,11 +1487,17 @@ func _keep_rims() -> void:
 			_rims.erase(p)
 
 
-## The lances' telegraphs: each one forming where it will be thrown from,
-## through its wind-up, and a cold glint on the rock where it will land.
+## The lances' telegraphs, Undertale-plain: each lance forms right where it
+## will be thrown from, a ghost of ice pointing the way, and its whole flight
+## is traced out ahead of it in frost that blinks and marches toward where it
+## goes; the moment before it flies, ghost and trace flash white. In flight,
+## what is left of the trace stays faintly in front of it, and a cold glint
+## on the rock marks where it will land. Icicles get their line straight down.
 class Marks extends Node2D:
 	const ICE := Color("bfe9ff")
 	const CORE := Color("ffffff")
+	## The last this-many seconds of the tell flash white.
+	const FLASH := 0.2
 	var squall: OldSquall
 
 	func _init() -> void:
@@ -1374,6 +1513,9 @@ class Marks extends Node2D:
 		squall.lances = squall.lances.filter(func(l: Array) -> bool: return float(l[4]) + 0.2 > now)
 		queue_redraw()
 
+	static func _path(from: Vector2, to: Vector2, arc: float, u: float) -> Vector2:
+		return from.lerp(to, u) + Vector2(0.0, -4.0 * arc * u * (1.0 - u))
+
 	func _draw() -> void:
 		var now := squall.level.clock
 		for l: Array in squall.lances:
@@ -1382,28 +1524,57 @@ class Marks extends Node2D:
 			var wind := float(l[2])
 			var t0 := float(l[3])
 			var land := float(l[4])
+			var sticks := bool(l[5])
+			var arc := float(l[6]) if l.size() > 6 else 0.0
+			var icicle := bool(l[7]) if l.size() > 7 else false
 			if now < wind:
 				continue
-			if now < t0:
-				# Forming: a sliver of ice growing, glinting, pointed where it goes.
+			var flash := now < t0 and now > t0 - FLASH
+			var blink := int(now * 9.0) % 2 == 0
+			# Its whole flight, traced in frost: to where it bites, or on past
+			# the crag for one that flies on.
+			var u_end := 1.0 if sticks else 1.6
+			var u_from := 0.0
+			var a := 0.85
+			if now >= t0:
+				u_from = clampf((now - t0) / maxf(land - t0, 0.01), 0.0, u_end)
+				a = 0.35
+			var length := from.distance_to(to) * u_end + absf(arc) * 2.0
+			var steps := maxi(int(length / 3.0), 2)
+			var march := int(now * 24.0)
+			for i in range(steps + 1):
+				var u := float(i) / steps * u_end
+				if u < u_from:
+					continue
+				if not flash and (i + march) % 3 == 0:
+					continue
+				var c := CORE if flash else (ICE if blink or now >= t0 else Color(ICE, 0.55))
+				draw_rect(Rect2(_path(from, to, arc, u).round(), Vector2.ONE), Color(c, a))
+			if now < t0 and not icicle:
+				# The ghost of the lance, forming where it will come from and
+				# pointed along its first heading.
 				var k := clampf((now - wind) / maxf(t0 - wind, 0.01), 0.0, 1.0)
-				var dirv := (to - from).normalized()
+				var dirv := (_path(from, to, arc, 0.02) - from).normalized()
 				draw_texture(Sprites.glow(7, ICE), from - Vector2(7, 7), Color(1, 1, 1, roundf(k * 3.0) / 3.0 * 0.8))
-				for i in int(2 + k * 8.0):
-					draw_rect(Rect2((from + dirv * (i - 4)).round(), Vector2.ONE), CORE if i % 3 == 0 else ICE)
+				var n := int(4 + k * 14.0)
+				for i in n:
+					var c2 := CORE if flash or i < 3 else (ICE if i % 3 else CORE)
+					draw_rect(Rect2((from - dirv * i).round(), Vector2.ONE), c2)
+					if flash or k > 0.6:
+						draw_rect(Rect2((from - dirv * i + Vector2(dirv.y, -dirv.x)).round(), Vector2.ONE), Color(c2, 0.6))
 				if int(now * 20.0) % 3 == 0:
 					draw_rect(Rect2((from + Vector2(randi_range(-4, 4), randi_range(-4, 4))).round(), Vector2.ONE), CORE)
-			if not bool(l[5]):
+			if not sticks:
 				continue
 			# Where it lands: a cold glint on the rock, brighter as it comes.
 			var near := clampf(1.0 - (land - now) / maxf(land - wind, 0.01), 0.2, 1.0)
 			var half := 3 if near < 0.7 else 4
-			var a := roundf(near * 3.0) / 3.0
+			var ga := roundf(near * 3.0) / 3.0
 			for x in range(-half, half + 1):
 				if near > 0.7 or (x + int(to.y)) % 2 == 0:
-					draw_rect(Rect2(roundf(to.x) + x, roundf(squall.floor_y) - 1.0, 1, 1), Color(ICE, a * 0.85))
+					draw_rect(Rect2(roundf(to.x) + x, roundf(squall.floor_y) - 1.0, 1, 1), Color(ICE, ga * 0.85))
 			if fmod(now * 6.0, 1.0) < 0.5:
-				draw_rect(Rect2(roundf(to.x), roundf(squall.floor_y) - 2.0, 1, 1), Color(CORE, a))
+				draw_rect(Rect2(roundf(to.x), roundf(squall.floor_y) - 2.0, 1, 1), Color(CORE, ga))
 
 
 class Rim extends RimLight:

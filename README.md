@@ -149,7 +149,11 @@ full jump, and you keep moving with it in the air, so you land back where you le
 8. **The Old Squall**, Stormcrag, a storm-dark morning. Dug out of the avalanche's snow at
    the foot of the crag. The boss: a mountain of grumpy cloud over the last ridge,
    the cabin's chimney in sight far below. Three rounds of ice spears, icicle curtains, gusts
-   to lean into, lightning on marked rock and a tempest in the dark. Strike its lances in
+   to lean into, lightning on marked rock and a tempest in the dark. Every lance shows where
+   it comes from before it flies: it forms right there in the air, its whole flight traced
+   out in blinking frost that flashes white the instant before it goes. Lances from its
+   mouth on arcs, rings of them all pointed at where you stand, rakes flung flat across the
+   crag at chest and hat height: hard, never a surprise. Strike its lances in
    the air, stand on the ones that stick, and chop its eye of lightning whenever it stoops.
    Fall, and you start the round again from the arena's lantern, not the whole fight. Then
    it sighs, rains itself out, and the sun comes through over a rainbow.
@@ -241,6 +245,13 @@ The campaign saves on the host's computer after each level (`user://campaign.cfg
   village, falls, dream, giants, the frost, the avalanche, the Squall's battle, finale), composed by
   `tools/compose_music.py` and rendered offline. The dream platforms keep time with
   their loop. Sound effects are synthesised at boot.
+- **Adaptive boss music.** Both boss fights play their loop as stems in lockstep
+  (`AudioStreamSynchronized`), turned up and down as the fight goes (`Audio.set_layers`).
+  Chief Halldor's challenge runs straight on from the giants' own tune without a seam and
+  adds barrel-sized war drums in the first wave, then the moot horns, and lets them go when
+  you reach him. The Old Squall's storm gains its theme as the fight starts, a fury for the
+  gale of round two (and any gust), a howl of wind and thunder for the tempest, and whenever
+  its eye opens the theme steps back and a sparkle of the home theme breaks through: go now.
 - **Spears.** A thrown spear's whole flight is a pure function of the shared level clock
   (`scripts/world/giants/thrown_spear.gd`), so it is in the same place on every screen.
   Strikes and hits are swept segment tests in sub-steps; riding spears push their new

@@ -8,6 +8,12 @@ extends Node
 ## register() and the little synth below (_sweep, _arp, _noise, _thump, _join).
 ## Characters' chiptune voices (ChipVoice) have their own few players on a
 ## Voices bus (the VOICES setting) that feeds the SFX bus.
+##
+## The boss fights' music is adaptive: a loop split into stems that play in
+## lockstep (AudioStreamSynchronized), each turned up or down as the fight
+## goes with set_layers(): the Old Squall gains its theme, its fury and its
+## tempest, and the home theme sparkles through whenever its eye opens;
+## Chief Halldor's challenge adds war drums, then horns, wave by wave.
 
 const MUSIC := preload("res://assets/music/canopy_lofi.ogg")
 const SR := 22050
@@ -25,10 +31,16 @@ const TRACKS := {
 	"frost": {"path": "res://assets/music/frost.ogg", "bpm": 80.0},
 	"avalanche": {"path": "res://assets/music/avalanche.ogg", "bpm": 160.0},
 	"finale": {"path": "res://assets/music/finale.ogg", "bpm": 76.0},
-	"squall": {"path": "res://assets/music/squall.ogg", "bpm": 138.0},
+	# Adaptive: one file per stem, <path><stem>.ogg; the first stem is the base.
+	"squall": {"path": "res://assets/music/squall_", "bpm": 138.0, "layers": ["core", "theme", "fury", "tempest", "eye"]},
+	"moot": {"path": "res://assets/music/moot_", "bpm": 100.0, "layers": ["core", "war", "horn"]},
 }
+## dB a stem sits at when it is out of the mix.
+const LAYER_OFF := -60.0
 
 var track := ""
+## The adaptive track's stems: name -> [index, dB now, dB wanted, dB per second].
+var _layers := {}
 var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _pool: Array[AudioStreamPlayer] = []
@@ -145,7 +157,10 @@ func play_music(track_name: String, fade := 1.2, from := 0.0) -> void:
 		return
 	var info: Dictionary = TRACKS.get(track_name, TRACKS["canopy"])
 	var stream: AudioStream = MUSIC
-	if ResourceLoader.exists(info["path"]):
+	_layers.clear()
+	if info.has("layers"):
+		stream = _layered(info)
+	elif ResourceLoader.exists(info["path"]):
 		stream = load(info["path"])
 	if stream is AudioStreamOggVorbis:
 		var ogg: AudioStreamOggVorbis = stream
@@ -161,6 +176,52 @@ func play_music(track_name: String, fade := 1.2, from := 0.0) -> void:
 	tw.tween_property(_music, "volume_db", 0.0, fade)
 	tw.parallel().tween_property(_fading, "volume_db", -40.0, fade)
 	tw.tween_callback(_fading.stop)
+
+
+## The stems of an adaptive track, in lockstep: the base stem at full, the
+## rest silent until set_layers() brings them in.
+func _layered(info: Dictionary) -> AudioStream:
+	var names: Array = info["layers"]
+	var sync := AudioStreamSynchronized.new()
+	sync.stream_count = names.size()
+	for i in names.size():
+		var path := str(info["path"]) + str(names[i]) + ".ogg"
+		var ogg: AudioStreamOggVorbis = load(path) if ResourceLoader.exists(path) else null
+		if ogg == null:
+			return MUSIC
+		ogg.loop = true
+		sync.set_sync_stream(i, ogg)
+		var db := 0.0 if i == 0 else LAYER_OFF
+		sync.set_sync_stream_volume(i, db)
+		_layers[names[i]] = [i, db, db, 0.0]
+	return sync
+
+
+## Turns an adaptive track's stems up or down: {stem: dB (0 full, LAYER_OFF
+## out)}, each getting there over `time` seconds. Stems not named keep
+## where they are going. Does nothing unless an adaptive track is on.
+func set_layers(levels: Dictionary, time := 1.0) -> void:
+	for stem: String in levels:
+		if not _layers.has(stem):
+			continue
+		var l: Array = _layers[stem]
+		var want := float(levels[stem])
+		if absf(float(l[2]) - want) < 0.01:
+			continue
+		l[2] = want
+		l[3] = absf(want - float(l[1])) / maxf(time, 0.01)
+
+
+func _process(delta: float) -> void:
+	if _layers.is_empty() or not (_music.stream is AudioStreamSynchronized):
+		return
+	var sync: AudioStreamSynchronized = _music.stream
+	for stem: String in _layers:
+		var l: Array = _layers[stem]
+		if float(l[1]) == float(l[2]):
+			continue
+		l[1] = move_toward(float(l[1]), float(l[2]), float(l[3]) * delta)
+		sync.set_sync_stream_volume(int(l[0]), float(l[1]))
 
 
 ## Tempo of the loop that is playing.

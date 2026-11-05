@@ -182,6 +182,10 @@ func _start_fight() -> void:
 	phase = Phase.FIGHT
 	_say(GiantsLines.TAUNTS["open"])
 	Audio.play("giant_hm", -1.0)
+	# His challenge's music: the giants' own loop runs straight on (same
+	# tune, same bar), and the war drums and horns join wave by wave.
+	Audio.play_music("moot", 0.8, fposmod(Audio.music_position(), maxf(Audio.music_length(), 1.0)))
+	Audio.set_layers({"war": -14.0}, 2.0)
 
 
 func _wave(n: int) -> void:
@@ -189,6 +193,7 @@ func _wave(n: int) -> void:
 		return
 	wave = n
 	_say(GiantsLines.TAUNTS["wave%d" % n])
+	Audio.set_layers([{"war": 0.0}, {"war": 0.0, "horn": -6.0}, {"war": 0.0, "horn": 0.0}][clampi(n - 1, 0, 2)], 1.2)
 	if n == 3:
 		Audio.play("giant_laugh", -4.0)
 	if Net.is_host() and waves.size() >= n:
@@ -281,6 +286,8 @@ func _scene(n: int) -> void:
 		0:
 			phase = Phase.SCENE
 			_thrower.disarm()
+			# The challenge is won: the drums and horns let the giants' tune go on alone.
+			Audio.set_layers({"war": Audio.LAYER_OFF, "horn": Audio.LAYER_OFF}, 3.0)
 			_between = -1.0
 			_bubble_t = 0.0
 			for child in level.get_children():

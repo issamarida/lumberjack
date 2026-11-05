@@ -14,6 +14,13 @@ lights, then the avalanche sleds its head downhill at twice the speed; the
 squall, the boss, gallops through the storm's D minor; and the finale brings
 it home with everything at once.
 
+The two boss fights are adaptive: their loops are rendered as stems (STEMS)
+the game fades in and out as the fight goes. The Old Squall's storm gains its
+theme, then a fury for the gale and a howl for the tempest, and whenever its
+eye opens the home theme's sparkle breaks through; Chief Halldor's challenge
+runs straight on from the giants' own loop and adds war drums, then horns,
+wave by wave.
+
 The loops are rendered once, offline, so the game spends zero CPU on music.
 Names and tempos must match Audio.TRACKS in scripts/autoload/audio.gd.
 
@@ -46,6 +53,11 @@ TARGET_RMS_DB = -10.65 # loudness of canopy_lofi.ogg; the campaign loops are mas
 MAX_DRIVE = 2.4        # most saturation the master may use to get there
 
 rng = np.random.default_rng(1977)  # reseeded per loop, so each one renders the same way alone
+# Rendering a boss fight's stems (see STEMS): the loops then add the layers that
+# only the fight plays (the Squall's eye bells and howl, the moot's war drums
+# and horns), and mixdown() keeps every bus apart.
+EXTRA_LAYERS = False
+BUS_OUT: dict[str, np.ndarray] = {}
 
 # --------------------------------------------------------------------------
 # The theme. (arp voicing, bass root) for every chord any loop uses.
@@ -560,6 +572,11 @@ def mixdown(song: Song, buses: dict, reverb_s: float = 0.0, wet: float = 0.5) ->
         else:
             dry += x
         send += x * fx.get("verb", 0.0)
+        if EXTRA_LAYERS:
+            own = room(x) if fx.get("room") else x
+            if reverb_s and fx.get("verb", 0.0):
+                own = own + wet * reverb(x * fx["verb"], reverb_s)
+            BUS_OUT[name] = own
     mix = dry + room(roomy)
     if reverb_s:
         mix += wet * reverb(send, reverb_s)
@@ -1067,6 +1084,30 @@ GIANT_AXES = {("duet", 3): 2.0, ("duet", 7): 2.0, ("boss", 1): 2.5, ("boss", 3):
               ("boss", 7): 2.5, ("build", 1): 1.0}  # (part, bar) -> beat an axe flies past
 
 
+MOOT_WAR = "x..x..x.x...x.x."  # the giants' war drums: a boom on every x
+
+
+def moot_layers(song: Song, b0: float, notes: list, root: int, bar: int, tune) -> None:
+    """Chief Halldor's challenge, over one bar of the giants' loop. "war": drums
+    the size of barrels, booming under the oom-pah, with a roll down into every
+    fourth bar. "horn": the moot horn calling a fifth over the root every other
+    bar, and blowing the tune itself two octaves under the piccolo."""
+    for k, ch in enumerate(MOOT_WAR):
+        if ch == "x":
+            song.hit("war", b0 + k * 0.25, tom(55.0 if k % 8 == 0 else 73.0, 0.5), 0.5 if k == 0 else 0.34)
+            if k in (0, 8):
+                song.hit("war", b0 + k * 0.25, kick(0.3, low=40.0, sweep_hz=80.0, bend=28.0, decay=8.0), 0.45)
+    if bar % 4 == 3:
+        for k in range(8):
+            song.hit("war", b0 + 2 + k * 0.25, tom((98.0, 82.0, 73.0, 55.0)[k // 2], 0.3), 0.2 + 0.03 * k)
+    if bar % 2 == 0:
+        for off, length, m in ((0.0, 1.5, root + 12), (1.5, 0.5, fifth_of(root) + 12), (2.0, 2.0, root + 24)):
+            song.note("horn", b0 + off, length, m, 0.06, duty=0.25, vibrato=0.008, env=(0.07, 0.15, 0.0, 1.0))
+            song.note("horn", b0 + off, length, m - 12, 0.05, kind="tri", env=(0.07, 0.15, 0.0, 1.0))
+    elif tune:
+        sing(song, "horn", b0, tune, 0.07, shift=-12, duty=0.25, gate=0.9, vibrato=0.008)
+
+
 def giants(song: Song) -> np.ndarray:
     """Level 6: friendly giants hurling enormous axes. Big, stompy, a little comic."""
     form = [  # 32 bars
@@ -1135,9 +1176,13 @@ def giants(song: Song) -> np.ndarray:
                 song.hit("fx", b0 + GIANT_AXES[(part, i)], whoosh(), 0.22)
             if i == 0 and part in ("duet", "boss"):
                 song.hit("drums", b0, crash(), 0.06)
+            if EXTRA_LAYERS:
+                moot_layers(song, b0, notes, root, bar, tune[i] if tune else None)
             bar += 1
 
     return mixdown(song, {
+        "war": {"cut": 3400, "squash": 2.2},
+        "horn": {"cut": 2200, "room": True},
         "stomp": {"cut": 3000, "squash": 2.5},
         "bass": {"cut": 1500},
         "pah": {"cut": 2200, "room": True},
@@ -1484,6 +1529,25 @@ SQUALL_CRASH = {("hit", 0), ("verse", 0), ("chorus", 0), ("climax", 0), ("climax
 SQUALL_TOMS = (196.0, 165.0, 131.0, 98.0)
 
 
+def squall_layers(song: Song, b0: float, notes: list, root: int, bar: int) -> None:
+    """The fight's own layers over one bar of the Squall's loop. "eye": while its
+    eye is open, the home theme's sparkle breaks through the storm, a music box
+    running up the chord two octaves high, and a held glimmer on its third.
+    "howl": the tempest, a gale that never quite drops, thunder every other phrase."""
+    up = [notes[0], notes[1], notes[2], notes[3], notes[2], notes[1]]
+    for k in range(16):
+        m = up[k % len(up)] + 24 + (12 if k >= 12 and bar % 2 else 0)
+        song.note("eye", b0 + k * 0.25, 0.25, m, 0.085 if k % 4 else 0.12, kind="sine", env=TINE)
+        if k % 4 == 0:
+            song.note("eye", b0 + k * 0.25, 0.25, m, 0.035, duty=0.125, env=BELL)
+    song.note("glimmer", b0, BAR_BEATS, notes[1] + 12, 0.045, kind="sine", vibrato=0.006, env=(0.4, 0.4, 0.0, 1.0))
+    if bar % 2 == 0:
+        song.hit("howl", b0, gale(2 * BAR_BEATS * song.beat), 0.32)
+    if bar % 8 == 4:
+        song.hit("howl", b0 + 2, thunder(), 0.34)
+    song.note("howl", b0, BAR_BEATS, root - 12, 0.05, duty=0.125, env=(0.3, 0.3, 0.0, 1.0), vibrato=0.02)
+
+
 def squall(song: Song) -> np.ndarray:
     """Level 8: the boss, a giant grumpy storm cloud on the ridge above home. Driving and urgent, never mean."""
     form = [  # 32 bars: the hit, the theme, the B tune in thirds, a breakdown, the theme again at full tilt
@@ -1568,9 +1632,14 @@ def squall(song: Song) -> np.ndarray:
                 song.hit("fx", b0, thunder(), 0.5)
             if (part, i) in SQUALL_CRASH:
                 song.hit("drums", b0, crash(), 0.065)
+            if EXTRA_LAYERS:
+                squall_layers(song, b0, notes, root, bar)
             bar += 1
 
     return mixdown(song, {
+        "eye": {"cut": 6000, "echo": (0.75, (0.3, 0.14))},
+        "glimmer": {"cut": 5000, "room": True},
+        "howl": {"cut": 2600},
         "drone": {"cut": 900},
         "pad": {"cut": 1000, "room": True},
         "arp": {"cut": 2800, "room": True},
@@ -1702,6 +1771,88 @@ SONGS = {
 }
 
 
+class Stems(NamedTuple):
+    song: str                    # the loop in SONGS they are cut from
+    stems: dict                  # stem name -> the buses in it (or "*": every bus no other stem takes)
+    master: tuple                # the stems the loudness is set by (the fight at its usual pitch)
+
+
+# Boss fights play their loop as synchronised stems the game turns up and down as
+# the fight goes (Audio.set_layers). Each stem is assets/music/<name>_<stem>.ogg.
+STEMS = {
+    # The Old Squall: its storm (core), the theme over it, the fury of round two,
+    # the tempest of round three, and the home theme's sparkle when its eye opens.
+    "squall": Stems("squall", {
+        "core": ["bass", "drums", "drone", "pad", "grumble"],
+        "theme": ["lead", "counter", "harmony"],
+        "fury": ["chug", "stab", "arp"],
+        "tempest": ["fx", "wind", "howl"],
+        "eye": ["eye", "glimmer"],
+    }, ("core", "theme")),
+    # Chief Halldor's challenge: the giants' own loop (so the level's music runs on
+    # into the fight without a seam), then war drums, then the moot horns.
+    "moot": Stems("giants", {"core": "*", "war": ["war"], "horn": ["horn"]}, ("core",)),
+}
+
+
+def render_stems(name: str, out_dir: str) -> None:
+    """Renders a boss fight's stems: one composition, its buses split into stems,
+    each mastered with the same gain and drive (set by the `master` stems), so
+    they add up to the whole and can be faded in and out in step."""
+    global SR, rng, EXTRA_LAYERS
+    st = STEMS[name]
+    spec = SONGS[st.song]
+    SR, rng = spec.rate, np.random.default_rng(spec.seed)
+    EXTRA_LAYERS = True
+    BUS_OUT.clear()
+    song = Song(spec.bpm, spec.bars, spec.swing)
+    spec.compose(song)
+    EXTRA_LAYERS = False
+    taken = {b for buses in st.stems.values() if buses != "*" for b in buses}
+    parts = {}
+    for stem, buses in st.stems.items():
+        names = [b for b in BUS_OUT if b not in taken] if buses == "*" else buses
+        x = np.zeros(song.total)
+        for b in names:
+            x += BUS_OUT[b]
+        parts[stem] = x
+    first = next(iter(st.stems))
+    parts[first] = parts[first] + vinyl(song.total)
+    looped = {k: wrap(v, song.loop_n) + (song.bed if k == first else 0.0) for k, v in parts.items()}
+    # The master: set on the usual mix, then applied the same to every stem.
+    base = lowpass(sum(looped[k] for k in st.master), 6500, wrap=True)
+    scale = 1.0 / np.max(np.abs(base))
+    lo, hi = 0.6, MAX_DRIVE
+    for _ in range(24):
+        drive = float(np.sqrt(lo * hi))
+        if rms_db(saturate(base * scale, drive)) < TARGET_RMS_DB:
+            lo = drive
+        else:
+            hi = drive
+    y = np.tanh(drive * base * scale) / np.tanh(drive)
+    peak = np.max(np.abs(y)) / 0.84
+    for stem, x in looped.items():
+        x = lowpass(x, 6500, wrap=True) * scale
+        out = np.round(np.tanh(drive * x) / np.tanh(drive) / peak * 512.0) / 512.0
+        write_ogg(out, os.path.abspath(os.path.join(out_dir, f"{name}_{stem}.ogg")))
+        print(f"wrote {name}_{stem}.ogg  ({song.loop_s:.3f}s, RMS {rms_db(out):.2f} dB)")
+
+
+def write_ogg(out: np.ndarray, out_path: str) -> None:
+    pcm = (np.clip(out, -1.0, 1.0) * 32767).astype("<i2")
+    with tempfile.TemporaryDirectory() as tmp:
+        wav_path = os.path.join(tmp, "loop.wav")
+        with wave.open(wav_path, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SR)
+            w.writeframes(pcm.tobytes())
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "libvorbis", "-q:a", "3", out_path],
+            check=True,
+        )
+
+
 def render(name: str, out_dir: str) -> None:
     global SR, rng
     spec = SONGS[name]
@@ -1734,16 +1885,20 @@ def render(name: str, out_dir: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("names", nargs="*", default=["all"], help=f"loops to render: all, {', '.join(SONGS)}")
+    parser.add_argument("names", nargs="*", default=["all"], help=f"loops to render: all, {', '.join(SONGS)}, or a boss fight's stems: {', '.join(STEMS)}")
     parser.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "assets", "music"))
     args = parser.parse_args()
-    names = [n for n in SONGS if n != "canopy"] if "all" in args.names else args.names
-    unknown = [n for n in names if n not in SONGS]
+    # (The Squall's loop ships only as its stems.)
+    names = [n for n in SONGS if n not in ("canopy", "squall")] + list(STEMS) if "all" in args.names else args.names
+    unknown = [n for n in names if n not in SONGS and n not in STEMS]
     if unknown:
         parser.error(f"unknown loop(s): {', '.join(unknown)}")
     os.makedirs(args.out, exist_ok=True)
     for name in names:
-        render(name, args.out)
+        if name in STEMS:
+            render_stems(name, args.out)
+        else:
+            render(name, args.out)
 
 
 if __name__ == "__main__":

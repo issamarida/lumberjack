@@ -74,7 +74,9 @@ const CREW_BARKS := {
 	"chain": [{"who": "otto", "text": "OR CLIMB TWO FLAKES IN A ROW. EITHER WAY UP.", "else": "barnaby"}],
 	"phase3": [{"who": "otto", "text": "WATCH THE FLASHES. REMEMBER THE GROUND.", "else": "barnaby"}],
 	"crumble": [{"who": "pip", "text": "THE EDGES ARE GOING!", "else": "barnaby"}],
-	"lances": [{"who": "hilde", "text": "ICE SPEARS! STEP ASIDE, OR STRIKE ONE IN THE AIR!", "else": "barnaby"}],
+	"lances": [{"who": "hilde", "text": "WATCH THE FROST LINES! THAT'S WHERE THEY FLY!", "else": "barnaby"}],
+	"ring": [{"who": "pip", "text": "THEY'RE ALL POINTED AT ME! MOVE!", "else": "barnaby"}],
+	"rake": [{"who": "otto", "text": "LOW ONES, JUMP. HIGH ONES, STAY DOWN.", "else": "barnaby"}],
 	"foothold": [{"who": "otto", "text": "IT STUCK ONE IN THE ROCK. STAND ON IT.", "else": "barnaby"}],
 	"gift": [{"who": "pip", "text": "IT DROPPED ONE OF OUR CARVINGS! IT HAD IT ALL THIS TIME!", "else": "barnaby"}],
 }
