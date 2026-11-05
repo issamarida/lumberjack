@@ -11,7 +11,7 @@ extends StaticBody2D
 enum State { SOLID, SAGGING, FALLING, GONE }
 
 ## How long it holds after the first boots land, and how long it is gone.
-const HOLD := 0.55
+const HOLD := 0.55 * BrittleBranch.QUICK
 const REGROW := 3.2
 
 var width := 40

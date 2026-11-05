@@ -45,7 +45,41 @@ const FOLK := {
 		"shirt": Color("5f9a4a"), "plaid": Color("2c4a24"), "line": Color("b5d77a"), "cap": "shag",
 		"cap_col": Color(),
 	},
+	# The throwers on the moot range.
+	"sigrid": {
+		"name": "SIGRID", "beard": Color(), "hair": Color("b5492a"), "beard_len": 0, "beard_w": 0,
+		"shirt": Color("7a4a9a"), "plaid": Color("3e2450"), "line": Color("c79ae0"), "cap": "knit",
+		"cap_col": Color("2f7a74"), "cap_hi": Color("efe2c4"), "braids": true, "straps": Color("4a3226"),
+	},
+	"bryn": {
+		"name": "BRYN", "beard": Color("2a2224"), "hair": Color("1e1a1c"), "beard_len": 70, "beard_w": 34,
+		"shirt": Color("3f6f6a"), "plaid": Color("1f3a38"), "line": Color("8fc4b8"), "cap": "knit",
+		"cap_col": Color("a8352c"), "cap_hi": Color("efe2c4"), "straps": Color("4a3226"),
+	},
+	"ulf": {
+		"name": "ULF", "beard": Color("8a8a8a"), "hair": Color("6e6e70"), "beard_len": 92, "beard_w": 36,
+		"shirt": Color("2f4f8a"), "plaid": Color("162a4e"), "line": Color("8fb0e8"), "cap": "bald",
+		"cap_col": Color(), "straps": Color("3a2a20"),
+	},
+	"astrid": {
+		"name": "ASTRID", "beard": Color(), "hair": Color("e8d08a"), "beard_len": 0, "beard_w": 0,
+		"shirt": Color("a8402e"), "plaid": Color("4e1a14"), "line": Color("f0a088"), "cap": "bun",
+		"cap_col": Color("e8d08a"), "braids": true,
+	},
+	"ivar": {
+		"name": "IVAR", "beard": Color("6a3a20"), "hair": Color("4a2a18"), "beard_len": 54, "beard_w": 32,
+		"shirt": Color("6a7a2e"), "plaid": Color("2e3812"), "line": Color("c4d07a"), "cap": "knit",
+		"cap_col": Color("d8a03a"), "cap_hi": Color("f6e8c4"), "straps": Color("4a3226"),
+	},
+	"hakon": {
+		"name": "HAKON", "beard": Color("c9a66a"), "hair": Color("b8935a"), "beard_len": 44, "beard_w": 30,
+		"shirt": Color("b86a2a"), "plaid": Color("5a2e14"), "line": Color("f0b070"), "cap": "shag",
+		"cap_col": Color(),
+	},
 }
+
+## The giants out on the moot range rather than about the village.
+const RANGE_STYLES := ["young", "sigrid", "bryn", "ulf", "astrid", "ivar", "hakon"]
 
 const CHIEF := {
 	"name": "CHIEF HALLDOR", "beard": Color("efeae0"), "hair": Color("e2dccf"), "beard_len": 112, "beard_w": 40,
@@ -68,7 +102,8 @@ static var _lock := Mutex.new()
 
 # --- public ---------------------------------------------------------------------
 
-## A villager, waist up, in a pose ("idle", "mug", "axe", "angry", "wave").
+## A villager, waist up, in a pose ("idle", "mug", "axe", "wave", or a throw:
+## "windup", "winduplow", "windupride", "throw", "throwhigh").
 ## Returns {"tex", "img", "eyes": [Vector2, Vector2], "w", "h", "head", "hands"}.
 static func folk(style: String, pose: String) -> Dictionary:
 	return art("folk/%s/%s" % [style, pose])
@@ -94,6 +129,13 @@ static func windup_pose(spear_kind: String) -> String:
 static func chief_hand(pose: String) -> Vector2:
 	var head := Vector2(160, 76)
 	return (_pose_arms(pose, head.x, head.y + 33.0 + 18.0 * 1.2, 1.2)[0] as Array)[2]
+
+
+## Where a village giant's throwing hand is in a pose, from the top left of
+## the painting (worked out without painting anyone).
+static func folk_hand(pose: String) -> Vector2:
+	var head := Vector2(88, 46)
+	return (_pose_arms(pose, head.x, head.y + 29.0 + 18.0, 1.0)[0] as Array)[2]
 
 
 ## Which way a spear held in a wind-up points: drawn back over the head,
@@ -237,9 +279,11 @@ static func _paint_key(key: String) -> Dictionary:
 			s["head_r"] = Vector2(27, 29)
 			s["head"] = Vector2(88, 46)
 			s["pose"] = parts[2]
-			s["face"] = "angry" if parts[2] == "angry" else "calm"
+			# A grin for the throw: it is a good morning's sport.
+			s["face"] = "angry" if parts[2] == "angry" else ("grin" if parts[2].begins_with("throw") or parts[2].begins_with("windup") else "calm")
 			s["fade_from"] = 128
-			s["haze"] = 0.12
+			# The throwers stand further back on the range, in more of the mist.
+			s["haze"] = 0.3 if parts[1] in RANGE_STYLES else 0.12
 			return _paint(s)
 		"chief":
 			var s: Dictionary = CHIEF.duplicate()

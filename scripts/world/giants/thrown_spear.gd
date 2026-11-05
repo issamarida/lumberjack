@@ -71,6 +71,10 @@ extends StaticBody2D
 ##   reel    ride: a Vector2 it is reeled in to past `home` (default: the
 ##           hand, the start of the run-up; nowhere if that is not further)
 ##   rope    true: trail a rope back to the hand (default: giant riding spears)
+##   hand    a Vector2: the fist the rope runs back to (default: where it
+##           leaves the hand, the start of the run-up)
+##   by      which giant throws it, when a thrower has several (GiantFolk)
+##   pose    the pose the giant flings it from (GiantFolk.from_hand)
 ##   t0      Level.clock when it passes `from`
 ##   lead    seconds of wind-up before it leaves the hand (the warning;
 ##           default 1.0)
@@ -144,6 +148,11 @@ var stick := 1.6
 var back := 110.0
 var home_x := 0.0
 var rope := false
+## The fist the rope runs back to.
+var hand_pt := Vector2.ZERO
+## Which giant throws it (-1: whoever throws everything), and from what pose.
+var by := -1
+var throw_pose := ""
 var t0 := 0.0
 var lead := 1.0
 var shadow := true
@@ -246,6 +255,10 @@ func _init(spec := {}) -> void:
 		_u0 = -launch_pt.distance_to(from_pt) / maxf(from_pt.distance_to(to_pt), 1.0)
 	var r: Variant = spec.get("reel", null)
 	reel_pt = r if r is Vector2 else launch_pt
+	var hd: Variant = spec.get("hand", null)
+	hand_pt = hd if hd is Vector2 else launch_pt
+	by = int(spec.get("by", -1))
+	throw_pose = str(spec.get("pose", ""))
 	collision_layer = 1
 	collision_mask = 0
 	# Riding spears slide behind trunks, stumps and ledges (a bite disappears
@@ -845,7 +858,7 @@ func _draw_glint(t: float) -> void:
 func _draw_rope(t: float) -> void:
 	var a := _idx * TAU / STEPS
 	var start := (Vector2.from_angle(a) * -(_len * 0.5 + 1.0)).round()
-	var anchor := (reel_pt if state == State.REELED else launch_pt) - position
+	var anchor := (reel_pt if state == State.REELED else hand_pt) - position
 	var span := minf(start.distance_to(anchor), 320.0)
 	if span < 2.0:
 		return

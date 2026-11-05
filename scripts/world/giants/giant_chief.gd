@@ -1,15 +1,17 @@
 class_name GiantChief
 extends Node2D
 ## Chief Halldor, biggest of the giants, standing behind his ledge at the far
-## end of the clearing. It plays like a boss fight: he hurls spears himself
-## in three waves (war spears low and high, then quicker pairs, then riding
-## spears that bite into the old tree behind the crew and are hauled back to
-## his hand). His chasm is too wide to jump: ride his rope over, or strike
-## one of his war spears mid-jump at the edge and fly. Whoever reaches his
-## ledge ends it, and it turns out it was never a fight: he roars with
-## laughter, takes a carving in trade, owns up to the ragged stumps, and
-## sharpens the crew's axes on his great whetstone. Then he points them up
-## the high pass, the shortest way home.
+## end of the moot range. It plays like a boss fight, and in a way it is
+## one: by the old custom nobody sits at his fire till they have crossed his
+## own throws. He hurls the spears himself in three waves (war spears low
+## and high, then quicker pairs, then rope-spears that bite into the old
+## tree behind the crew and are hauled back to his hand). His chasm is too
+## wide to jump: ride his rope over, or strike one of his war spears mid-jump
+## at the edge and fly. Whoever reaches his ledge ends it: he roars with
+## laughter, takes a carving in trade, owns up to the ragged stumps (felled
+## for rope-poles, never for looks), and sharpens the crew's axes on his
+## great whetstone. Then he points them up the high pass, the shortest way
+## home.
 ##
 ## The host runs the waves and the scene and tells everyone; each machine
 ## animates its own copy. Origin: the top of his ledge, under his middle.

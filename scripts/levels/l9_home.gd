@@ -16,8 +16,9 @@ extends LevelDef
 ##   ridge path);
 ##   sunlit leaves that come and go on the beat (Level 5's rhythm platforms):
 ##   a pair, a staircase that ends in a boost, a wave to ride;
-##   and Gunnar, the giant Barnaby once insulted (Level 6), standing in the
-##   trees and throwing riding spears over the widest chasm to see them across.
+##   and Gunnar, who first sent them down the moot range (Level 6), standing in
+##   the trees and throwing riding spears over the widest chasm to see them
+##   across.
 ## Lanterns come about once a screen, so the difficulty is in the doing, and
 ## everything a crossing needs is there for each lumberjack in the run.
 ## The last stretch is the original game's homestead, unchanged: the HOME
@@ -269,12 +270,12 @@ const LINES := {
 		{"npc": GUNNAR, "solo": "OI! LITTLE FELLA! UP HERE!", "crew": "OI! LITTLE FELLAS! UP HERE!"},
 		{"who": "barnaby", "text": "GUNNAR? WHAT ARE YOU DOING THIS SIDE OF THE MOUNTAIN?"},
 		{"npc": GUNNAR, "text": "CHIEF SENT ME ROUND THE LONG WAY. SAID THERE'S A GAP HERE NO LITTLE LEGS COULD JUMP."},
-		{"npc": GUNNAR, "text": "SAW THE OLD SQUALL GO OUT LIKE A CANDLE FROM UP TOP. NICE ARM!"},
-		{"npc": GUNNAR, "text": "NO HARD FEELINGS. HOP ON MY RIDING SPEAR, AND I'LL THROW YOU HOME!"},
+		{"npc": GUNNAR, "text": "SAW THE OLD SQUALL GO OUT LIKE A CANDLE FROM UP TOP. BETTER THAN ANY MOOT!"},
+		{"npc": GUNNAR, "text": "ONE LAST ROPE, THEN. HOP ON, AND I'LL THROW YOU HOME!"},
 		{"who": "pip", "text": "WE'RE RIDING A SPEAR. AGAIN!", "else": "drop"},
 	],
 	"across": [
-		{"npc": GUNNAR, "text": "GO ON HOME, THEN! AND KEEP YOUR CUTS TIDY!"},
+		{"npc": GUNNAR, "text": "GO ON HOME, THEN! AND MIND THE RED ONES!"},
 		{"who": "barnaby", "solo": "THANK YOU, GUNNAR! I'LL CARVE YOU SOMETHING!", "crew": "THANK YOU, GUNNAR! WE'LL CARVE YOU SOMETHING!"},
 	],
 	"lake": [

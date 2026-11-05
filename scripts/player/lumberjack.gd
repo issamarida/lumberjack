@@ -201,6 +201,10 @@ var _boost_fx_at := Vector2.ZERO
 var _boost_from: Node
 var _boost_perfect := false
 var _since_boost := 10.0
+## Off a moving floor into the air (a hop off a riding spear): its sideways
+## speed, which the air keeps him moving at rather than bleeding it away, so
+## a hop straight up comes down where it left (until he lands anywhere).
+var _carried_vx := 0.0
 ## Where each nearby choppable was at the end of last frame ({instance id:
 ## [physics frame, position]}), to sweep its path.
 var _seen := {}
@@ -380,7 +384,9 @@ func _drive(delta: float) -> void:
 	var accel := ACCEL if on_floor else AIR_ACCEL
 	if absf(input_x) < 0.01:
 		accel = FRICTION if on_floor else AIR_ACCEL * 0.5
-	velocity.x = move_toward(velocity.x, input_x * RUN_SPEED, accel * delta)
+	if on_floor:
+		_carried_vx = 0.0
+	velocity.x = move_toward(velocity.x, input_x * RUN_SPEED + _carried_vx, accel * delta)
 	if absf(input_x) > 0.01 and _knock <= 0.0:
 		facing = 1 if input_x > 0.0 else -1
 
@@ -416,7 +422,8 @@ func _drive(delta: float) -> void:
 	if carried and _carrier != carried and not is_on_floor():
 		# Off the end or jumped: keep the floor's sideways speed (never its
 		# rise or fall, so a jump off it is always a full jump).
-		velocity.x += (carried.call("carry_velocity") as Vector2).x
+		_carried_vx = (carried.call("carry_velocity") as Vector2).x
+		velocity.x += _carried_vx
 	_was_floor = is_on_floor()
 	_animate(delta)
 
@@ -723,6 +730,7 @@ func take_hit(from_dir: float) -> void:
 	hp -= 1
 	_invuln = INVULN
 	_knock = 0.25
+	_carried_vx = 0.0
 	velocity = Vector2(from_dir * 130.0, -170.0)
 	Audio.play("hurt")
 	hurt.emit(hp)
@@ -754,6 +762,7 @@ func respawn(at: Vector2, refill: bool) -> void:
 	wind = 0.0
 	in_wind = false
 	_knock = 0.0
+	_carried_vx = 0.0
 	_chop_t = -1.0
 	_chop_queue = 0.0
 	_chop_pressed = false

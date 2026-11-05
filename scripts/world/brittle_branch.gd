@@ -2,9 +2,9 @@ class_name BrittleBranch
 extends StaticBody2D
 ## Footing that gives way. Two looks:
 ##   "rubble": a teetering stack of loose rubble under a cracked slab. It
-##       grinds when you land and collapses half a second later.
+##       grinds when you land and collapses about a third of a second later.
 ##   "log":    a snapping log, its crack showing pale inner wood. It holds
-##       for 0.6 s, shakes and creaks, and snaps and falls at 1.2 s.
+##       for 0.42 s, shakes and creaks, and snaps and falls at 0.84 s.
 ## Either one settles back into place 3 s after it falls.
 ##
 ## The timer starts under the first pair of boots and is not reset by anyone
@@ -14,8 +14,11 @@ extends StaticBody2D
 enum State { SOLID, PRIMED, SHAKING, FALLING, GONE }
 
 const REGROW_TIME := 3.0
+## How long footing holds once boots land, against the original timings:
+## 30% quicker, so a crossing has to keep moving.
+const QUICK := 0.7
 ## look -> [quiet seconds before shaking, shaking seconds]
-const TIMING := {"rubble": [0.0, 0.5], "log": [0.6, 0.6]}
+const TIMING := {"rubble": [0.0, 0.5 * QUICK], "log": [0.6 * QUICK, 0.6 * QUICK]}
 
 var width: int
 var seed_id: int

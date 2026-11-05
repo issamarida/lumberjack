@@ -95,7 +95,7 @@ func prewarm(table: Array) -> void:
 		ThrownSpear.prewarm_spec(s)
 
 
-## Wakes the throwers up (the giants only start after the insult).
+## Wakes the throwers up (on the moot range: once the horn has blown).
 func arm() -> void:
 	armed = true
 

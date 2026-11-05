@@ -10,7 +10,7 @@ extends Ledge
 ## for WARN seconds on the shared clock, then it drops into the void. It can
 ## be put back (a restarted phase) and is never part of the aftermath.
 
-const WARN := 1.6
+const WARN := 1.6 * BrittleBranch.QUICK
 const ROCK_RAMP := [Color("26243a"), Color("343149"), Color("433f58"), Color("555069"), Color("6b6580")]
 const MORTAR_C := Color("1a1828")
 const LIT := Color("9c96b6")

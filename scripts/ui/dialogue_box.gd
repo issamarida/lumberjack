@@ -30,6 +30,9 @@ extends CanvasLayer
 ## same way.
 
 signal closed(key: String)
+## A line marked {"cue": NAME} has just begun, on every machine (a horn on
+## the word, a door on the knock).
+signal cued(key: String, cue: String)
 
 const INK := Color("120c0b")
 const TEXT := Color("fff1cf")
@@ -147,6 +150,8 @@ func _open_lines(conversation: String, specs: Array, opts: Dictionary, opener: i
 		if l.is_empty() or str(l["text"]) == "":
 			continue
 		l["name"] = npc if npc != "" else (Crew.name_of(int(l["who"])) if int(l["who"]) >= 0 else "")
+		if typeof(spec) == TYPE_DICTIONARY and (spec as Dictionary).has("cue"):
+			l["cue"] = str(spec["cue"])
 		_lines.append(l)
 	if _lines.is_empty():
 		closed.emit(key)
@@ -278,6 +283,8 @@ func _begin_line() -> void:
 	if _say:
 		_say.hush()
 	_say = ChipVoice.line(str(_lines[_i]["text"]), str(_lines[_i]["name"]))
+	if _lines[_i].has("cue"):
+		cued.emit(key, str(_lines[_i]["cue"]))
 
 
 func _close() -> void:

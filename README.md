@@ -102,8 +102,9 @@ you like any chop-boost. The blade is only live for the decisive moment of the s
 takes timing; meet the spear's head on the exact frame and it's a **PERFECT**: a golden
 spark, its own chime, and a little more height. A strike from the ground just parries. War
 spears that bite into wood or rock at a shallow angle hold for a moment as footholds, then
-wobble loose. Long golden **riding spears** on a rope fly, bite into a trunk and get
-hauled back; stand on one the whole way and jump off it with a full jump.
+wobble loose. Long golden **rope-spears** are thrown from across a gap into the wood at
+your feet: step on and the giant hauls you over on the rope. A hop off one is always a
+full jump, and you keep moving with it in the air, so you land back where you left.
 
 ## The long way home
 
@@ -121,12 +122,18 @@ hauled back; stand on one the whole way and jump off it with a full jump.
    squatting over the lake where no cloud should be.
 5. **Mushroom Trip**, endless purple night. They were too hungry to be fussy. Platforms
    come and go on the beat in a shimmering dreamworld, and a giant Moss naps across the sky.
-6. **Giants' Village**, misty morning. Barnaby insults the giants' axework and the spears
-   start flying: war spears to dodge or strike, riding spears to hop on. A safe first
-   lesson, a chasm only a strike can cross, then both kinds at once. Chief Halldor takes a
-   carving in trade, sharpens every axe on his great whetstone (a wider swing from then on),
-   warns that the Squall has sat down over the crew's lake, and sends them north over the
-   high pass, the shortest way home, before the first snow of winter shuts it.
+6. **Giants' Village**, misty morning. It's Moot Day: every autumn the giants see the Old
+   Squall off their mountain with spears, and this year it slipped past them in the night,
+   so the whole village is out on the throwing range practising for its return. Gunnar
+   explains, the moot horn blows, and the only road north runs straight down the range.
+   Every spear leaves the fist of a giant you can see, aimed at a straw Squall: red war
+   spears to dodge or strike, and golden rope-spears thrown into the wood at your feet,
+   so you can step on and be hauled across the gap. A safe first lesson, a chasm only a
+   strike can cross, two ropes, a crossfire from both ends of the range, then a rope ride
+   under fire. Chief Halldor keeps the old custom (nobody sits at his fire till they've
+   crossed his throws), takes a carving in trade, sharpens every axe on his great
+   whetstone (a wider swing from then on), warns that the Squall has sat down over the
+   crew's lake, and sends them north over the high pass before the first snow shuts it.
 7. **The First Frost Pass**, night, the first snow falling. They reach the pass at nightfall
    and climb through the night under the northern lights (the same lights Barnaby watches
    from his porch with Moss). A deep blue world of slate and new snow where campfires are

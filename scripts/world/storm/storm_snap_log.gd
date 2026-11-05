@@ -1,7 +1,7 @@
 class_name StormSnapLog
 extends BrittleBranch
 ## A snapping log as the storm leaves it: the same timing and rules as any
-## snapping log (holds 0.6 s, shakes and creaks, snaps at 1.2 s, back 3 s
+## snapping log (holds 0.42 s, shakes and creaks, snaps at 0.84 s, back 3 s
 ## later, the first landing starts it for the whole crew), but cracked so
 ## plainly you can read it in the dark. A split gapes open from the top,
 ## pale heartwood on its walls and splinters bristling out of it, and the far

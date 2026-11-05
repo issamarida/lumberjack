@@ -110,7 +110,7 @@ func _story_tables() -> void:
 		var lists: Array = _const(VillageLines, key)
 		for i in lists.size():
 			_table("VillageLines.%s[%d]" % [key, i], lists[i], talk)
-	for key: String in ["WAKE", "BOOT", "INSULT", "LAUGH", "OFFER", "OFFER_NONE", "SEND_OFF"]:
+	for key: String in ["WAKE", "BOOT", "MOOT", "LAUGH", "OFFER", "OFFER_NONE", "SEND_OFF"]:
 		_table("GiantsLines." + key, _const(GiantsLines, key), talk)
 	var looks: Array = GiantsLines.LOOKS.values()
 	looks.append("GIANT")
