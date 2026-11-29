@@ -1,0 +1,15 @@
+# Text keeps LF line endings on every computer (Godot reads them fine on
+# Windows, and the voice clips are named after each line's exact text).
+* text=auto eol=lf
+
+# Windows scripts want CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.ogg binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.ttf binary
+*.zip binary

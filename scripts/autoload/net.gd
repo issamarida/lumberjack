@@ -33,6 +33,12 @@ extends Node
 ## out one address for friends at home and one for friends far away. The port
 ## is handed back when the room closes or the game quits.
 ##
+## Friends in another country whose router won't open a port (no UPnP, a
+## provider's shared address) meet on Tailscale instead: a free private
+## network both computers join, which links them straight through. A room
+## reads out its Tailscale address too (tailscale_room), and joining one is
+## just typing it in.
+##
 ## Ports: a room listens on UDP 7777 and announces itself to the local network
 ## once a second on UDP 7778. HB_PORT moves both (HB_PORT and HB_PORT + 1) for
 ## running test rooms side by side; HB_NO_UPNP=1 leaves the router alone.
@@ -122,6 +128,9 @@ var roster := {}
 var rooms := {}
 ## The one line the host reads out to friends at home, e.g. 192.168.1.20:7777.
 var room_address := ""
+## The line for friends far away on the same Tailscale network as this
+## computer, e.g. 100.101.102.103:7777 ("" without Tailscale).
+var tailscale_room := ""
 var room_name := ""
 ## Whoever sent the message being handled right now.
 var sender := 1
@@ -209,6 +218,7 @@ var _router_upnp: UPNP
 var _router_port := 0
 var _router_renew := 0.0
 var _self_check: Node
+var _tailscale_t := 0.0
 static var _engine_methods := {}
 
 
@@ -330,6 +340,7 @@ func host_room(player_name: String) -> String:
 	pings = {}
 	_bump()
 	room_address = "%s:%d" % [best_address(), PORT]
+	_find_tailscale()
 	_beacon = PacketPeerUDP.new()
 	_beacon.set_broadcast_enabled(true)
 	_beacon_to = ["255.255.255.255", "127.0.0.1"]
@@ -770,6 +781,10 @@ func _host_tick(delta: float) -> void:
 				pings[peer] = int(enet.get_peer(peer).get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
 		if not pings.is_empty():
 			_ping_table.rpc(pings)
+	# Tailscale may be switched on with the room already open.
+	_tailscale_t -= delta
+	if _tailscale_t <= 0.0 and not isolated:
+		_find_tailscale()
 	if upnp == "opened":
 		_router_renew -= delta
 		if _router_renew <= 0.0:
@@ -841,6 +856,27 @@ static func best_address() -> String:
 			best = a
 			score = s
 	return best
+
+
+## This computer's address on a Tailscale network, or "". Tailscale gives each
+## computer one from the shared range 100.64.0.0/10, which no home network or
+## ordinary internet address uses.
+static func tailscale_address() -> String:
+	for a: String in IP.get_local_addresses():
+		if a.count(".") == 3 and a.get_slice(".", 0) == "100":
+			var b := a.get_slice(".", 1).to_int()
+			if b >= 64 and b <= 127:
+				return a
+	return ""
+
+
+func _find_tailscale() -> void:
+	_tailscale_t = 3.0
+	var a := tailscale_address()
+	var line := "%s:%d" % [a, PORT] if a != "" else ""
+	if line != tailscale_room:
+		tailscale_room = line
+		room_status_changed.emit()
 
 
 ## Whether an IPv4 address belongs to a private network (home, office, or a
@@ -1316,6 +1352,7 @@ func _go_solo() -> void:
 	in_run = false
 	_beacon = null
 	room_address = ""
+	tailscale_room = ""
 	roster = {1: {"name": "BARNABY", "jack": Crew.BARNABY, "ready": true, "waiting": false}}
 	built = {1: roster_version}
 	pings = {}

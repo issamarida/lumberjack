@@ -20,6 +20,33 @@ themselves the first time Lumber Journey runs.)
 
 ## Play
 
+### On Windows: clone and play
+
+1. Install [Git for Windows](https://git-scm.com/download/win) (or run `winget install Git.Git`).
+2. Clone the game, in a terminal (PowerShell or Git Bash):
+
+   ```
+   git clone https://github.com/issamarida/lumberjack.git
+   ```
+
+3. Open the `lumberjack` folder and double-click **`Play.bat`**.
+
+The first time, `Play.bat` downloads the Godot 4.7.2 engine the game is made with (86 MB,
+straight from Godot's own GitHub releases, checked against the SHA-512 Godot published) into
+`%LOCALAPPDATA%\LumberJourney`. Then it gets the pictures and sounds ready, which takes a
+minute or two. After that the game starts in a few seconds. Each time, `Play.bat` first
+pulls the newest version of the game, so you and your friends always play the same one
+(a room only lets in players on the same version). Nothing is installed: delete the folder
+and `%LOCALAPPDATA%\LumberJourney` and it's gone. The steps are spelled out in
+[`tools/windows/play.ps1`](tools/windows/play.ps1).
+
+No Git? Download `lumber-journey-windows.zip` from the
+[Releases](https://github.com/issamarida/lumberjack/releases) page, unzip it and run
+`LumberJourney.exe`. It doesn't update itself, so grab the newest one before playing
+together.
+
+### From the Godot editor (any computer)
+
 1. Open the project folder in Godot 4.7 or newer (Project Manager → Import → `project.godot`).
 2. Press **F5**.
 
@@ -41,7 +68,7 @@ the last checkpoint (the last heart is a faint: you wake there with all three). 
 the pause menu's LAST CHECKPOINT) takes you back there any time, for free.
 
 **Developer tools.** Running from the editor (F5) or any build started with `-- --dev`
-(for example `LumberJourney.exe -- --dev`), press **V** to fly: A/D or the arrows move,
+(for example `LumberJourney.exe -- --dev`), press **V** to fly (`Play.bat` leaves them off): A/D or the arrows move,
 W rises, S sinks, hold **Space** to go three times faster. Flying passes through walls and
 nothing can hurt you. In the Storm Village, fly through the barred north gate to skip the
 four favours. Press V again to land. Release builds started normally ignore V.
@@ -67,12 +94,54 @@ The title menu offers **Play Solo**, **Create Room**, **Join Room**, **Settings*
   `IP:PORT`, a computer's name (`myhouse.example.net:7777`) or `[IPv6]:PORT`. Ctrl+V
   pastes, Up/Down brings back a room you joined before. If it doesn't work you're told
   why: no such name, no answer, another version, room full. Over the internet the host's
-  router must let UDP 7777 through (7778 is used to find rooms on a LAN). Friends who
-  arrive mid-level wait in the lobby and appear at the start of the next level.
+  router must let UDP 7777 through (7778 is used to find rooms on a LAN), or you meet on
+  Tailscale (see [Playing with a friend far away](#playing-with-a-friend-far-away)).
+  Friends who arrive mid-level wait in the lobby and appear at the start of the next level.
 - **Network check** (on the Join Room screen) opens a real room on your computer, fills it
   with test players, starts a second copy of the game to join it, and ticks off twenty-two
   checks, with a hint for anything your network gets in the way of. Browsers can't open
   rooms, so the web version plays solo.
+
+## Playing with a friend far away
+
+Friends in another country can't just type your internet address: most home routers won't
+let a stranger's knock through, and many internet providers share one address between
+whole neighbourhoods. The reliable way is **[Tailscale](https://tailscale.com/download)**, a free
+private network for your own computers and friends'. Once you're both on it, your two
+computers talk straight to each other, as if they were on the same Wi-Fi.
+
+1. **Both of you** install Tailscale and sign in (any Google, Microsoft or GitHub
+   account will do).
+   - Windows: the installer from [tailscale.com/download](https://tailscale.com/download).
+   - Linux: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up`
+     (on Arch and CachyOS: `sudo pacman -S tailscale`,
+     `sudo systemctl enable --now tailscaled`, `sudo tailscale up`).
+2. **Link the two computers.** The host opens the
+   [admin console](https://login.tailscale.com/admin/machines), clicks **⋯** next to their
+   computer, picks **Share…** and sends the friend the link (or invites them as a user
+   under **Users**, so either of you can host). The friend opens the link, signed in to
+   their own Tailscale.
+3. **Let the game through the host's firewall** (once).
+   - Windows: when you first create a room, Windows asks whether Lumber Journey (or
+     Godot) may use the network. Allow it, with both **Private** and **Public** ticked.
+   - Linux with ufw: `sudo ufw allow in on tailscale0 to any port 7777 proto udp`.
+4. **The host** picks **Create Room**. The lobby reads out
+   `FRIENDS FAR AWAY, ON TAILSCALE: 100.x.y.z:7777`. Press **C** twice to copy it, and
+   send it over.
+5. **The friend** picks **Join Room**, types (or Ctrl+V pastes) that address and presses
+   Enter.
+
+Both of you need the same version of the game. `Play.bat` updates by itself. If you play
+from a clone, `git pull` first. Each player's round trip to the host shows in the lobby
+next to their crew name. Across a sea, 100 to 200 ms plays fine. It turns red above
+200 ms.
+
+**Without Tailscale:** forward UDP port 7777 on the host's router to the host's computer,
+and give the friend the online address the lobby shows (the game asks the router itself
+when the router allows it, and the lobby says PORT OPENED). If the lobby says YOUR ROUTER
+SITS BEHIND ANOTHER ONE, your provider shares your address, and only Tailscale will do.
+
+## Playing together
 
 In a room every player has their own screen and camera at the same crisp zoom. Off-screen
 teammates show as small arrows in their flannel colour. You can stand on each other's heads
@@ -302,6 +371,8 @@ docs/                     screenshots (ignored by Godot)
 assets/voice/             every voice clip: the storyteller's and the cast's (tools/narrate.py)
 tools/                    release script, pre-release check, line checker, music composer,
                           narrator, sprite previewer
+tools/windows/play.ps1    what Play.bat does: update, fetch Godot once, import, play
+Play.bat                  double-click to play on Windows from a clone
 ```
 
 ### Tinkering

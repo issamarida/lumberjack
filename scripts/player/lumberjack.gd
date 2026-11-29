@@ -295,9 +295,11 @@ func _exit_tree() -> void:
 
 
 ## Developer tools (flying) are on when running from the editor or a debug
-## export, or in any build started with `-- --dev`. Off for players.
+## export, or in any build started with `-- --dev`. Off for players, and off
+## when Play.bat runs the game from a clone (`-- --player`).
 static func dev_tools() -> bool:
-	return OS.is_debug_build() or "--dev" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	return "--dev" in args or (OS.is_debug_build() and not "--player" in args)
 
 
 func _physics_process(delta: float) -> void:

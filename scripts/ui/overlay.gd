@@ -354,7 +354,7 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if screen == Screen.LOBBY and Net.is_host() and key and key.pressed and not key.echo and key.keycode == KEY_C:
 		_consume()
-		_copy_address(_copy_next == 1 and Net.public_room_address() != "")
+		_copy_address(_copy_next == 1 and _far_address() != "")
 		_copy_next = 1 - _copy_next
 		return
 	if event is InputEventMouse:
@@ -630,14 +630,23 @@ func _remember(address: String) -> void:
 	_save_profile()
 
 
-## Lobby: puts the room's address on the clipboard (home or online).
+## Lobby: puts the room's address on the clipboard (home or far away).
 func _copy_address(online: bool) -> void:
-	var address := Net.public_room_address() if online else Net.room_address
+	var address := _far_address() if online else Net.room_address
 	if address == "" or not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		return
 	DisplayServer.clipboard_set(address)
 	Audio.play("tok", -6.0)
-	show_message(("COPIED THE ONLINE ADDRESS: " if online else "COPIED THE WI-FI ADDRESS: ") + address)
+	var what := "COPIED THE WI-FI ADDRESS: "
+	if online:
+		what = "COPIED THE TAILSCALE ADDRESS: " if Net.tailscale_room != "" else "COPIED THE ONLINE ADDRESS: "
+	show_message(what + address)
+
+
+## The address friends far away type: on Tailscale if this computer is on it
+## (that always gets through), else the internet one the router gave.
+func _far_address() -> String:
+	return Net.tailscale_room if Net.tailscale_room != "" else Net.public_room_address()
 
 
 # --- the network check ----------------------------------------------------------
@@ -734,7 +743,7 @@ func _draw() -> void:
 			var note := "ROOMS ON YOUR NETWORK" if Net.rooms.size() > 0 else ("LOOKING FOR ROOMS NEARBY" + ".".repeat(int(_t * 2.0) % 4) if _lan_ok else "CANNOT LISTEN FOR ROOMS. TYPE AN ADDRESS")
 			PixelFont.draw_centered(self, note, 160, 40, MUTED, 1, SHADOW)
 			_draw_rows()
-			PixelFont.draw_centered(self, "A ROOM ON THE INTERNET NEEDS ITS HOST TO FORWARD PORT %d" % Net.PORT, 160, 166, PIP_OFF, 1, SHADOW)
+			PixelFont.draw_centered(self, "FAR AWAY? BOTH JOIN TAILSCALE, OR THE HOST FORWARDS UDP %d" % Net.PORT, 160, 166, PIP_OFF, 1, SHADOW)
 		Screen.CONNECTING:
 			_panel(View.rect())
 			var doing := "KNOCKING ON THE DOOR"
@@ -902,8 +911,11 @@ func _draw_lobby() -> void:
 	_draw_rows()
 
 
-## What friends far away need, as far as the router has said.
+## What friends far away need: the Tailscale address, or as far as the
+## router has said.
 func _online_line() -> String:
+	if Net.tailscale_room != "":
+		return "FRIENDS FAR AWAY, ON TAILSCALE: " + Net.tailscale_room
 	var forward := "FORWARD UDP %d ON YOUR ROUTER" % Net.PORT
 	var online := Net.public_room_address()
 	match Net.upnp:
