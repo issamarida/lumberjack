@@ -88,9 +88,10 @@ const RELAY_TIMEOUT := 8.0
 
 ## What players are told, in the pixel font's glyphs.
 const SAY_WEB := "ROOMS NEED THE DOWNLOAD VERSION"
-const SAY_NO_RELAY := "CANNOT REACH THE ROOM SERVER. CHECK YOUR INTERNET"
+const SAY_NO_RELAY := "CANNOT REACH THE ROOM SERVER. CHECK YOUR INTERNET, OR WAIT A MINUTE"
 const SAY_NO_ROOM := "NO ROOM WITH THE CODE %s"
 const SAY_RELAY_LOST := "LOST THE ROOM SERVER. CHECK YOUR INTERNET"
+const SAY_ROOM_TIME := "THE ROOM WAS OPEN 12 HOURS AND CLOSED. OPEN A NEW ONE"
 const SAY_BAD_ADDRESS := "THAT ADDRESS LOOKS WRONG"
 const SAY_NO_NAME := "CANNOT FIND %s. CHECK THE SPELLING"
 const SAY_NO_ANSWER := "NO ANSWER FROM %s. IS THE ROOM OPEN?"
@@ -421,14 +422,16 @@ func _watch_relay(delta: float) -> void:
 			peer.close()
 			_relay_fallback()
 	elif relay_state == "open" and status == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		var why := SAY_ROOM_TIME if peer.error == "time" else SAY_RELAY_LOST
 		leave("")
-		left.emit(SAY_RELAY_LOST)
+		left.emit(why)
 
 
 ## The room server is out of reach: open the room on this computer for
 ## friends on the same Wi-Fi (the browser build cannot, and gives up).
 func _relay_fallback() -> void:
-	var err := _open_direct_room() if not OS.has_feature("web") else SAY_NO_RELAY
+	# Wi-Fi only: the router is not asked to open a port to the internet.
+	var err := _open_direct_room(false) if not OS.has_feature("web") else SAY_NO_RELAY
 	if err != "":
 		leave("")
 		left.emit(err if err != SAY_WEB else SAY_NO_RELAY)
@@ -438,7 +441,8 @@ func _relay_fallback() -> void:
 
 
 ## Opens the room on this computer (ENet on PORT). Returns an error, or "".
-func _open_direct_room() -> String:
+## `ask_router`: also ask the router to open the port to the internet (UPnP).
+func _open_direct_room(ask_router := true) -> String:
 	if OS.has_feature("web"):
 		return SAY_WEB
 	if not port_free(PORT):
@@ -460,7 +464,8 @@ func _open_direct_room() -> String:
 	room_address = "%s:%d" % [best_address(), PORT]
 	_start_beacon()
 	if not isolated:
-		_open_router()
+		if ask_router:
+			_open_router()
 		_check_own_room()
 	roster_changed.emit()
 	return ""
@@ -543,6 +548,8 @@ func _relay_reason(peer: RelayPeer) -> String:
 			return SAY_NO_RELAY
 		"lost":
 			return SAY_RELAY_LOST if join_stage == "" else SAY_NO_RELAY
+		"time":
+			return SAY_ROOM_TIME
 	return ""
 
 

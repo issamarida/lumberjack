@@ -15,6 +15,23 @@
 //   to friends:   {"t":"closed"}  the host left, so the room is gone
 //   from the host: {"t":"kick","id":N}
 //
+// Safety. On Cloudflare's free plan nothing here can cost money: past the
+// daily limit, requests just fail until the limit resets. These limits keep
+// one bad visitor from using up that limit or spoiling a room:
+//   - each IP address (or IPv6 /64 block) may connect 20 times a minute,
+//     which also makes guessing room codes hopeless (24^5 codes). Cloudflare's
+//     rate limit binding (CONNECTS) turns big floods away cheaply but lets
+//     bursts through, so a Gate object per address keeps the count exact.
+//   - a room takes 8 sockets at most
+//   - each socket may send 100 frames and 1 MB a second, with a short burst
+//     on top; a socket past that is closed
+//   - a frame is 256 KB at most
+//   - a room closes 12 hours after it opens
+//   - friends cannot pretend to be someone else: the room stamps who sent each
+//     packet, and only the host may kick
+// Cloudflare stops floods before they reach the Worker. Players only ever
+// see Cloudflare's address, never each other's.
+//
 // Binary frames carry game packets, each one [u8 channel][u8 mode][u32 length]
 // [payload], little-endian. The host puts [i32 target] in front of every packet:
 // 0 is everyone, N is friend N and -N is everyone but friend N. A friend's
@@ -25,7 +42,40 @@ import { DurableObject } from "cloudflare:workers";
 
 const CODE = /^[A-Z]{5}$/;
 const MAX_SOCKETS = 8;
-const MAX_FRAME = 1 << 20;
+const MAX_FRAME = 256 * 1024;
+// Frames a second each socket may send, and how far it may run ahead.
+const FRAME_RATE = 100;
+const FRAME_BURST = 300;
+// Bytes a second each socket may send, and how far it may run ahead.
+const BYTE_RATE = 1024 * 1024;
+const BYTE_BURST = 2 * 1024 * 1024;
+// A room's whole life.
+const ROOM_LIFE_MS = 12 * 60 * 60 * 1000;
+// Connections one address may open in a minute.
+const CONNECTS_PER_MINUTE = 20;
+
+// Who is knocking: the IPv4 address, or the /64 block of an IPv6 one (one
+// home gets a whole block, so single IPv6 addresses are cheap to change).
+function address(ip) {
+	if (!ip.includes(":")) return ip;
+	return ip.split(":").slice(0, 4).join(":") + "::/64";
+}
+
+// Counts one address's connections over the last minute, exactly.
+export class Gate extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.times = [];
+	}
+
+	async allow(limit) {
+		const now = Date.now();
+		this.times = this.times.filter((t) => now - t < 60000);
+		if (this.times.length >= limit) return false;
+		this.times.push(now);
+		return true;
+	}
+}
 
 export default {
 	async fetch(request, env) {
@@ -37,15 +87,30 @@ export default {
 		if (parts.length !== 2 || parts[0] !== "room" || !CODE.test(parts[1])) {
 			return new Response("Not found\n", { status: 404 });
 		}
-		if (request.headers.get("Upgrade") !== "websocket") {
+		if (request.method !== "GET" || request.headers.get("Upgrade") !== "websocket") {
 			return new Response("This address takes WebSockets only\n", { status: 426 });
 		}
+		// One address may connect 20 times a minute.
+		const who = address(request.headers.get("CF-Connecting-IP") || "unknown");
+		const busy = () => new Response("Too many tries. Wait a minute.\n", { status: 429 });
+		if (env.CONNECTS) {
+			const { success } = await env.CONNECTS.limit({ key: who });
+			if (!success) return busy();
+		}
+		if (!(await env.GATES.get(env.GATES.idFromName(who)).allow(CONNECTS_PER_MINUTE))) return busy();
 		const room = env.ROOMS.get(env.ROOMS.idFromName(parts[1]));
 		return room.fetch(request);
 	},
 };
 
 export class Room extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		// Each socket's allowance: [frames left, bytes left, last refill time].
+		// It lives in memory only, so it starts full again after the room sleeps.
+		this.buckets = new Map();
+	}
+
 	async fetch(request) {
 		const url = new URL(request.url);
 		const role = url.searchParams.get("role");
@@ -75,6 +140,9 @@ export class Room extends DurableObject {
 		}
 		server.serializeAttachment({ id, role });
 		server.send(JSON.stringify({ t: "ready" }));
+		if (role === "host") {
+			await this.ctx.storage.setAlarm(Date.now() + ROOM_LIFE_MS);
+		}
 		if (role === "join") {
 			this.tell(host, { t: "join", id });
 		}
@@ -84,6 +152,13 @@ export class Room extends DurableObject {
 	async webSocketMessage(ws, message) {
 		const me = this.info(ws);
 		if (me.id <= 0) return;
+		const size = typeof message === "string" ? message.length : message.byteLength;
+		if (size > MAX_FRAME || !this.spend(ws, size)) {
+			// Too much, too fast: that socket goes (a host takes the room with it).
+			if (me.role === "host") this.gone(ws, me);
+			else this.drop(ws, 4008, "too fast");
+			return;
+		}
 		if (typeof message === "string") {
 			if (me.role !== "host") return;
 			let note;
@@ -99,7 +174,6 @@ export class Room extends DurableObject {
 			return;
 		}
 		const data = new Uint8Array(message);
-		if (data.byteLength > MAX_FRAME) return;
 		if (me.role === "host") {
 			this.fromHost(data);
 		} else {
@@ -118,6 +192,35 @@ export class Room extends DurableObject {
 
 	async webSocketError(ws) {
 		this.gone(ws);
+	}
+
+	// The room's time is up: everyone goes.
+	async alarm() {
+		for (const w of this.ctx.getWebSockets()) {
+			if (this.info(w).id > 0) {
+				this.tell(w, { t: "error", why: "time" });
+				w.serializeAttachment({ id: 0, role: "gone" });
+				try {
+					w.close(4003, "time");
+				} catch {}
+			}
+		}
+	}
+
+	// Takes one frame of `size` bytes from this socket's allowance. False when
+	// the socket has sent too much, too fast.
+	spend(ws, size) {
+		const now = Date.now();
+		let b = this.buckets.get(ws);
+		if (!b) {
+			b = [FRAME_BURST, BYTE_BURST, now];
+			this.buckets.set(ws, b);
+		}
+		const dt = (now - b[2]) / 1000;
+		b[0] = Math.min(FRAME_BURST, b[0] + dt * FRAME_RATE) - 1;
+		b[1] = Math.min(BYTE_BURST, b[1] + dt * BYTE_RATE) - size;
+		b[2] = now;
+		return b[0] >= 0 && b[1] >= 0;
 	}
 
 	// The host's frame, cut into packets and sorted by who each one is for.
@@ -155,8 +258,8 @@ export class Room extends DurableObject {
 
 	// Someone's line closed. A friend leaving is news for the host. The host
 	// leaving ends the room for everyone.
-	gone(ws) {
-		const me = this.info(ws);
+	gone(ws, me = this.info(ws)) {
+		this.buckets.delete(ws);
 		if (me.id <= 0) return;
 		ws.serializeAttachment({ id: 0, role: "gone" });
 		try {
@@ -176,6 +279,7 @@ export class Room extends DurableObject {
 
 	drop(ws, code, reason) {
 		const me = this.info(ws);
+		this.buckets.delete(ws);
 		ws.serializeAttachment({ id: 0, role: "gone" });
 		try {
 			ws.close(code, reason);

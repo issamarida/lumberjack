@@ -22,13 +22,17 @@ extends MultiplayerPeerExtension
 const FLUSH := 1.0 / 30.0
 ## A batch goes at once when it grows this big.
 const BATCH := 32768
-const MAX_PACKET := 1 << 20
+## The room server takes frames up to 256 KB; one packet stays well under it.
+const MAX_PACKET := 240 * 1024
+## Packets waiting to be read. Past this the oldest go (a flood, not a game).
+const MAX_WAITING := 4096
 
 ## The room's code.
 var code := ""
 ## Why the line closed, or "": "taken" (the code is in use), "no_room",
-## "full", "id_taken", "bad", "closed" (the host left), "kicked",
-## "unreachable" (no answer from the server) or "lost" (the line dropped).
+## "full", "id_taken", "bad", "closed" (the host left), "kicked", "time"
+## (the room was open 12 hours), "unreachable" (no answer from the server,
+## or too many tries in a minute) or "lost" (the line dropped).
 var error := ""
 
 var _ws := WebSocketPeer.new()
@@ -154,7 +158,8 @@ func _packets(data: PackedByteArray) -> void:
 		var length := data.decode_u32(at + 2)
 		if length > MAX_PACKET or at + 6 + length > data.size():
 			return
-		_in.append([sender, data[at], data[at + 1], data.slice(at + 6, at + 6 + length)])
+		if _in.size() < MAX_WAITING:
+			_in.append([sender, data[at], data[at + 1], data.slice(at + 6, at + 6 + length)])
 		at += 6 + length
 
 
@@ -181,6 +186,10 @@ func _flush(now: bool) -> void:
 	var t := Time.get_ticks_usec()
 	if not now and _out.size() < BATCH and t - _sent_at < int(FLUSH * 1000000.0):
 		return
+	# Never more than the room server takes in one frame.
+	if _out.size() > MAX_PACKET + 16:
+		_out = PackedByteArray()
+		return
 	_ws.send(_out, WebSocketPeer.WRITE_MODE_BINARY)
 	_out = PackedByteArray()
 	_sent_at = t
@@ -206,6 +215,8 @@ func _put_packet_script(buffer: PackedByteArray) -> Error:
 	head[at] = _channel & 0xFF
 	head[at + 1] = int(_mode) & 0xFF
 	head.encode_u32(at + 2, buffer.size())
+	if _out.size() + head.size() + buffer.size() > MAX_PACKET:
+		_flush(true)
 	_out.append_array(head)
 	_out.append_array(buffer)
 	if _out.size() >= BATCH:

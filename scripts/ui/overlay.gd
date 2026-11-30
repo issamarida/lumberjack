@@ -900,7 +900,8 @@ func _draw_lobby() -> void:
 			_:
 				var head := "NO ROOM SERVER. WI-FI ONLY: " if Net.relay_state == "failed" else "FRIENDS ON YOUR WI-FI: "
 				PixelFont.draw_centered(self, head + Net.room_address, 160, 23, SELECT, 1, SHADOW)
-				PixelFont.draw_centered(self, _online_line(), 160, 30, MUTED, 1, SHADOW)
+				if Net.relay_state != "failed":
+					PixelFont.draw_centered(self, _online_line(), 160, 30, MUTED, 1, SHADOW)
 				_draw_room_check(37)
 				PixelFont.draw_centered(self, "C COPY AN ADDRESS", 160, 172, PIP_OFF, 1, SHADOW)
 	else:

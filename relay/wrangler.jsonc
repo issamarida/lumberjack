@@ -4,7 +4,17 @@
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "GATES", "class_name": "Gate" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Gate"] }
+  ],
+  // Connections per IP address: 20 a minute (see src/index.js).
+  "ratelimits": [
+    { "name": "CONNECTS", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ]
 }
