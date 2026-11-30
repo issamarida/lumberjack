@@ -55,6 +55,8 @@ var _address := ""
 var _lan_ok := true
 ## Addresses that got this player into a room, newest first (Up/Down picks).
 var _recent: Array[String] = []
+## The code this player's last room had on the room server.
+var _saved_code := ""
 var _recent_i := -1
 var _typed_join := false
 ## Which address C copies next in the lobby (0 home, 1 online).
@@ -97,11 +99,15 @@ func _ready() -> void:
 			open(Screen.JOIN if screen != Screen.LOBBY or not _was_host() else Screen.TITLE)
 			show_message(reason))
 	Settings.device_changed.connect(queue_redraw)
+	# A room's code is kept, so friends can type the same one next time.
+	Net.room_status_changed.connect(func() -> void:
+		if Net.room_code != "" and Net.room_code != _saved_code:
+			_save_profile())
 
 
 func open(s: Screen) -> void:
 	if s == Screen.JOIN and screen != Screen.JOIN:
-		_lan_ok = Net.listen(true)
+		_lan_ok = Net.listen(true) if not OS.has_feature("web") else false
 	elif s != Screen.JOIN and screen == Screen.JOIN:
 		Net.listen(false)
 	if screen == Screen.CHECK and s != Screen.CHECK:
@@ -119,8 +125,8 @@ func _rebuild() -> void:
 	match screen:
 		Screen.TITLE:
 			_items.append(_button("PLAY SOLO", _play_solo))
-			if not OS.has_feature("web"):
-				# Browsers cannot host or join an ENet room.
+			if not OS.has_feature("web") or Net.relay_url() != "":
+				# Browsers reach rooms through the room server only.
 				_items.append(_button("CREATE ROOM", func() -> void: _ask_text("host")))
 				_items.append(_button("JOIN ROOM", func() -> void: _ask_text("join")))
 			_items.append(_button("SETTINGS", func() -> void: _open_settings(Screen.TITLE)))
@@ -138,15 +144,17 @@ func _rebuild() -> void:
 				_items.append(_button("%d  %s" % [n, Campaign.title_of(n)], func() -> void: chapter_requested.emit(n)))
 			_items.append(_button("BACK", func() -> void: open(Screen.SOLO)))
 		Screen.JOIN:
+			_items.append(_button("TYPE A ROOM CODE", func() -> void: _ask_text("address")))
 			var keys := Net.rooms.keys()
 			keys.sort()
 			for key: String in keys:
 				var room: Dictionary = Net.rooms[key]
 				var full: bool = int(room["players"]) >= int(room["max"])
-				_items.append(_button("%s  %d/%d" % [room["name"], room["players"], room["max"]], _join.bind(room["ip"], room["port"])))
+				var where: String = room["code"] if room.get("code", "") != "" else room["ip"]
+				_items.append(_button("%s  %d/%d" % [room["name"], room["players"], room["max"]], _join.bind(where, room["port"])))
 				_items[-1]["dim"] = full
-			_items.append(_button("TYPE AN ADDRESS", func() -> void: _ask_text("address")))
-			_items.append(_button("NETWORK CHECK", func() -> void: open(Screen.CHECK)))
+			if not OS.has_feature("web"):
+				_items.append(_button("NETWORK CHECK", func() -> void: open(Screen.CHECK)))
 			_items.append(_button("BACK", func() -> void: open(Screen.TITLE)))
 		Screen.LOBBY:
 			_build_lobby()
@@ -283,6 +291,12 @@ func _confirm_text() -> void:
 			_save_profile()
 			open(Screen.JOIN)
 		"address":
+			if Net.is_code(_text):
+				_address = _text.strip_edges().replace(" ", "").to_upper()
+				_save_profile()
+				_join(_address, 0)
+				_typed_join = true
+				return
 			var parsed := Net.parse_address(_text)
 			if parsed.is_empty():
 				show_message("THAT ADDRESS LOOKS WRONG")
@@ -603,6 +617,8 @@ func _load_profile() -> void:
 	if cfg.load(PROFILE) == OK:
 		_name = Net.clean_name(str(cfg.get_value("player", "name", _name)))
 		_address = str(cfg.get_value("player", "address", ""))
+		_saved_code = str(cfg.get_value("player", "room_code", ""))
+		Net.preferred_code = _saved_code
 		var recent: Variant = cfg.get_value("player", "recent", [])
 		if typeof(recent) == TYPE_ARRAY or typeof(recent) == TYPE_PACKED_STRING_ARRAY:
 			for a: Variant in recent:
@@ -615,6 +631,9 @@ func _save_profile() -> void:
 	cfg.set_value("player", "name", _name)
 	cfg.set_value("player", "address", _address)
 	cfg.set_value("player", "recent", _recent)
+	if Net.room_code != "":
+		_saved_code = Net.room_code
+	cfg.set_value("player", "room_code", _saved_code)
 	cfg.save(PROFILE)
 
 
@@ -630,23 +649,23 @@ func _remember(address: String) -> void:
 	_save_profile()
 
 
-## Lobby: puts the room's address on the clipboard (home or far away).
+## Lobby: puts the room's code (or an address) on the clipboard.
 func _copy_address(online: bool) -> void:
-	var address := _far_address() if online else Net.room_address
+	var address := Net.room_code
+	var what := "COPIED THE ROOM CODE: "
+	if address == "":
+		address = _far_address() if online else Net.room_address
+		what = "COPIED THE ONLINE ADDRESS: " if online else "COPIED THE WI-FI ADDRESS: "
 	if address == "" or not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		return
 	DisplayServer.clipboard_set(address)
 	Audio.play("tok", -6.0)
-	var what := "COPIED THE WI-FI ADDRESS: "
-	if online:
-		what = "COPIED THE TAILSCALE ADDRESS: " if Net.tailscale_room != "" else "COPIED THE ONLINE ADDRESS: "
 	show_message(what + address)
 
 
-## The address friends far away type: on Tailscale if this computer is on it
-## (that always gets through), else the internet one the router gave.
+## The internet address the router gave, for a room on this computer.
 func _far_address() -> String:
-	return Net.tailscale_room if Net.tailscale_room != "" else Net.public_room_address()
+	return Net.public_room_address()
 
 
 # --- the network check ----------------------------------------------------------
@@ -717,7 +736,7 @@ func _draw() -> void:
 			PixelFont.draw_wavy(self, "CHOP CHOP HOME", 160, 34, TEXT, 3, SHADOW, _t)
 			PixelFont.draw_centered(self, sub, 160, 58, TEXT, 1, SHADOW)
 			_draw_rows()
-			if OS.has_feature("web"):
+			if OS.has_feature("web") and Net.relay_url() == "":
 				# Browsers cannot open sockets: say so where the rooms would be.
 				var note_y := _first_row_y() + _items.size() * ROW_H + 6
 				var note_w := PixelFont.width(Net.SAY_WEB)
@@ -740,10 +759,12 @@ func _draw() -> void:
 		Screen.JOIN:
 			_panel(View.rect())
 			PixelFont.draw_centered(self, "JOIN ROOM", 160, 20, TEXT, 2, SHADOW)
-			var note := "ROOMS ON YOUR NETWORK" if Net.rooms.size() > 0 else ("LOOKING FOR ROOMS NEARBY" + ".".repeat(int(_t * 2.0) % 4) if _lan_ok else "CANNOT LISTEN FOR ROOMS. TYPE AN ADDRESS")
+			var note := "ROOMS ON YOUR WI-FI SHOW UP BELOW" if _lan_ok else "TYPE THE CODE FROM YOUR FRIEND'S SCREEN"
+			if Net.rooms.size() > 0:
+				note = "ROOMS ON YOUR WI-FI"
 			PixelFont.draw_centered(self, note, 160, 40, MUTED, 1, SHADOW)
 			_draw_rows()
-			PixelFont.draw_centered(self, "FAR AWAY? BOTH JOIN TAILSCALE, OR THE HOST FORWARDS UDP %d" % Net.PORT, 160, 166, PIP_OFF, 1, SHADOW)
+			PixelFont.draw_centered(self, "ASK YOUR FRIEND FOR THEIR 5-LETTER ROOM CODE", 160, 166, PIP_OFF, 1, SHADOW)
 		Screen.CONNECTING:
 			_panel(View.rect())
 			var doing := "KNOCKING ON THE DOOR"
@@ -829,8 +850,8 @@ func _draw_text_entry() -> void:
 	var heading := "YOUR NAME"
 	var hint := "TYPE, THEN ENTER"
 	if _text_for == "address":
-		heading = "ROOM ADDRESS"
-		hint = "LIKE 192.168.1.20:%d OR A COMPUTER'S NAME" % Net.PORT
+		heading = "ROOM CODE"
+		hint = "THE 5 LETTERS ON YOUR FRIEND'S SCREEN"
 	PixelFont.draw_centered(self, heading, 160, 56, TEXT, 2, SHADOW)
 	PixelFont.draw_centered(self, hint, 160, 74, MUTED, 1, SHADOW)
 	# The font has no square brackets: [IPv6]:port shows them round.
@@ -869,10 +890,19 @@ func _draw_lobby() -> void:
 	var host := Net.name_of(1) if Net.roster.has(1) else Net.room_name
 	PixelFont.draw_centered(self, "%s'S ROOM" % host, 160, 8, TEXT, 2, SHADOW)
 	if Net.is_host():
-		PixelFont.draw_centered(self, "FRIENDS ON YOUR WI-FI: " + Net.room_address, 160, 23, SELECT, 1, SHADOW)
-		PixelFont.draw_centered(self, _online_line(), 160, 30, MUTED, 1, SHADOW)
-		_draw_room_check(37)
-		PixelFont.draw_centered(self, "C COPY AN ADDRESS", 160, 172, PIP_OFF, 1, SHADOW)
+		match Net.relay_state:
+			"opening":
+				PixelFont.draw_centered(self, "OPENING THE ROOM" + ".".repeat(int(_t * 3.0) % 4), 160, 26, MUTED, 1, SHADOW)
+			"open":
+				PixelFont.draw_centered(self, "CODE  " + Net.room_code, 160, 22, SELECT, 2, SHADOW)
+				_draw_room_check(35)
+				PixelFont.draw_centered(self, "C COPY THE CODE", 160, 172, PIP_OFF, 1, SHADOW)
+			_:
+				var head := "NO ROOM SERVER. WI-FI ONLY: " if Net.relay_state == "failed" else "FRIENDS ON YOUR WI-FI: "
+				PixelFont.draw_centered(self, head + Net.room_address, 160, 23, SELECT, 1, SHADOW)
+				PixelFont.draw_centered(self, _online_line(), 160, 30, MUTED, 1, SHADOW)
+				_draw_room_check(37)
+				PixelFont.draw_centered(self, "C COPY AN ADDRESS", 160, 172, PIP_OFF, 1, SHADOW)
 	else:
 		var me: Dictionary = Net.roster.get(Net.my_id(), {})
 		var note := "THE CREW IS ON THE ROAD. YOU JOIN AT THE NEXT LEVEL" if me.get("waiting", false) else "PICK WHO YOU PLAY, THEN SAY YOU'RE READY"
@@ -911,11 +941,8 @@ func _draw_lobby() -> void:
 	_draw_rows()
 
 
-## What friends far away need: the Tailscale address, or as far as the
-## router has said.
+## What friends far away need, as far as the router has said.
 func _online_line() -> String:
-	if Net.tailscale_room != "":
-		return "FRIENDS FAR AWAY, ON TAILSCALE: " + Net.tailscale_room
 	var forward := "FORWARD UDP %d ON YOUR ROUTER" % Net.PORT
 	var online := Net.public_room_address()
 	match Net.upnp:
@@ -934,18 +961,19 @@ func _online_line() -> String:
 func _draw_room_check(y: int) -> void:
 	var text := ""
 	var status := ""
+	var coded := Net.room_code != ""
 	match Net.room_check:
 		"checking":
 			text = "CHECKING THE ROOM" + ".".repeat(int(_t * 3.0) % 4)
 			status = NetCheck.RUN
 		"ok":
-			text = "ROOM CHECKED"
+			text = "FRIENDS PICK JOIN ROOM AND TYPE THIS CODE" if coded else "ROOM CHECKED"
 			status = NetCheck.PASS
 		"local":
 			text = "ONLY THIS COMPUTER GETS IN. CHECK THE FIREWALL"
 			status = NetCheck.WARN
 		"fail":
-			text = "THE ROOM DID NOT ANSWER ITS OWN KNOCK"
+			text = "THE ROOM DID NOT ANSWER. CLOSE IT AND TRY AGAIN" if coded else "THE ROOM DID NOT ANSWER ITS OWN KNOCK"
 			status = NetCheck.FAIL
 	if text == "":
 		return

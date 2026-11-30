@@ -31,3 +31,7 @@ CLAUDE.local.md
 V*.md
 AGENTS.md
 .claude/
+
+# The room server's tools (relay/package.json installs them)
+relay/node_modules/
+relay/.wrangler/

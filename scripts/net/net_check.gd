@@ -16,8 +16,9 @@ extends Node
 ## - A room checks itself as it opens (Net.room_check), with one probe knock.
 ##
 ## Required checks must pass. Warnings depend on the network the game runs on
-## (a firewall dropping broadcasts, no router that speaks UPnP) and only come
-## with a hint for the player.
+## (no internet, a firewall dropping broadcasts, no router that speaks UPnP)
+## and only come with a hint for the player. ROOM SERVER opens a real room on
+## the room server and sends one packet through it.
 
 signal changed
 signal finished(ok: bool)
@@ -32,6 +33,7 @@ const RUN := "run"
 
 ## id, label (pixel-font capitals), required.
 const TESTS := [
+	["relay", "ROOM SERVER", false],
 	["addresses", "ADDRESSES", true],
 	["parser", "ADDRESS PARSER", true],
 	["lookup", "NAME LOOKUP", true],
@@ -177,6 +179,40 @@ func _step(r: Dictionary) -> void:
 
 
 # --- the checks -------------------------------------------------------------------
+
+func _t_relay() -> Array:
+	var url := NET.relay_url()
+	if url == "":
+		return [WARN, "OFF", "ROOMS STAY ON THIS COMPUTER (HB_RELAY=OFF)"]
+	var no_net := "CANNOT REACH THE ROOM SERVER. FRIENDS ON YOUR WI-FI CAN STILL JOIN"
+	var code := NET.new_code()
+	var host := RelayPeer.new()
+	var friend := RelayPeer.new()
+	var heard := []
+	host.peer_connected.connect(func(id: int) -> void: heard.append(id))
+	var t := Time.get_ticks_msec()
+	host.create_host(url, code)
+	var up := await _until(func() -> bool:
+		host.poll()
+		return host.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTING, 8.0)
+	if not up or host.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		host.close()
+		return [WARN, "NO ANSWER", no_net, "error: %s" % host.error]
+	friend.create_client(url, code)
+	var got := await _until(func() -> bool:
+		host.poll()
+		friend.poll()
+		if friend.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and friend.get_available_packet_count() == 0 and heard.size() > 0:
+			friend.put_packet(PackedByteArray([1, 2, 3]))
+			friend.flush()
+		return host.get_available_packet_count() > 0, 8.0)
+	var ms := Time.get_ticks_msec() - t
+	host.close()
+	friend.close()
+	if not got:
+		return [WARN, "NO ANSWER", no_net, "friend error: %s" % friend.error]
+	return [PASS, "%d MS" % ms]
+
 
 func _t_addresses() -> Array:
 	var all := IP.get_local_addresses()

@@ -1,9 +1,14 @@
 extends Node
 ## Rooms over the network: one player hosts, up to three friends join from
-## their own computers, one lumberjack each. Peer to peer over Godot's
-## high-level multiplayer API and ENet: the host's computer is the room, and
-## friends knock on its address (typed in, or picked from the rooms found on
-## the local network).
+## their own computers, one lumberjack each, over Godot's high-level
+## multiplayer API.
+##
+## A room lives on the room server (relay/, see RelayPeer) under a five-letter
+## code. The host reads the code out, and friends type it in. No ports, no
+## router settings, no other programs. If the server can't be reached, the
+## room opens on this computer instead (ENet, port 7777), for friends on the
+## same Wi-Fi. Friends can also knock on a typed address, or on a room found
+## on the local network.
 ##
 ## Solo play never opens a socket. `online` stays false, this machine is peer
 ## 1 and also the host, and every message below is delivered locally at once,
@@ -33,11 +38,6 @@ extends Node
 ## out one address for friends at home and one for friends far away. The port
 ## is handed back when the room closes or the game quits.
 ##
-## Friends in another country whose router won't open a port (no UPnP, a
-## provider's shared address) meet on Tailscale instead: a free private
-## network both computers join, which links them straight through. A room
-## reads out its Tailscale address too (tailscale_room), and joining one is
-## just typing it in.
 ##
 ## Ports: a room listens on UDP 7777 and announces itself to the local network
 ## once a second on UDP 7778. HB_PORT moves both (HB_PORT and HB_PORT + 1) for
@@ -58,7 +58,7 @@ const DEFAULT_PORT := 7777
 const DEFAULT_DISCOVERY_PORT := 7778
 const MAX_PLAYERS := 4
 ## Bump whenever what travels between machines changes.
-const VERSION := "homeward-4"
+const VERSION := "homeward-5"
 const TAG := "homeward-bough"
 const NAME_LEN := 10
 ## Seconds from typing an address to standing in the lobby.
@@ -76,8 +76,21 @@ const LEASE := 7200
 ## Seconds a closed room lingers so its goodbye reaches everyone.
 const CLOSE_LINGER := 1.0
 
+## The room server. HB_RELAY overrides it (a test server, e.g.
+## ws://127.0.0.1:8787 from `npx wrangler dev` in relay/), and HB_RELAY=off
+## leaves it out (rooms open on this computer only).
+const RELAY_URL := "wss://chop-chop-home-relay.chop-chop-home-relay.workers.dev"
+## Room codes: five of these letters (no I or O, they look like 1 and 0).
+const CODE_LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ"
+const CODE_LENGTH := 5
+## Seconds the room server has to open a room before the host gives up on it.
+const RELAY_TIMEOUT := 8.0
+
 ## What players are told, in the pixel font's glyphs.
 const SAY_WEB := "ROOMS NEED THE DOWNLOAD VERSION"
+const SAY_NO_RELAY := "CANNOT REACH THE ROOM SERVER. CHECK YOUR INTERNET"
+const SAY_NO_ROOM := "NO ROOM WITH THE CODE %s"
+const SAY_RELAY_LOST := "LOST THE ROOM SERVER. CHECK YOUR INTERNET"
 const SAY_BAD_ADDRESS := "THAT ADDRESS LOOKS WRONG"
 const SAY_NO_NAME := "CANNOT FIND %s. CHECK THE SPELLING"
 const SAY_NO_ANSWER := "NO ANSWER FROM %s. IS THE ROOM OPEN?"
@@ -128,9 +141,19 @@ var roster := {}
 var rooms := {}
 ## The one line the host reads out to friends at home, e.g. 192.168.1.20:7777.
 var room_address := ""
-## The line for friends far away on the same Tailscale network as this
-## computer, e.g. 100.101.102.103:7777 ("" without Tailscale).
-var tailscale_room := ""
+## The room's code on the room server, e.g. "KXQPA" ("" until it opens).
+var room_code := ""
+## The room server, for the host: "opening", "open", "failed" (the room opened
+## on this computer instead) or "" (no room, or not asked).
+var relay_state := ""
+## The code this player's rooms try first, so friends can keep the same one.
+var preferred_code := ""
+## Host: each friend's round trip in ms, measured by the host (room server
+## rooms have no ENet statistics).
+var _rtts := {}
+var _hping_t := 0.0
+var _relay_t := 0.0
+var _relay_tries := 0
 var room_name := ""
 ## Whoever sent the message being handled right now.
 var sender := 1
@@ -200,7 +223,7 @@ var _probe := false
 var _hosting := false
 var _my_id := 1
 ## A room just closed, kept alive a moment so its goodbyes arrive.
-var _closing: ENetMultiplayerPeer
+var _closing: MultiplayerPeer
 var _closing_until := 0.0
 ## Host: knocks let in but not yet arrived (peer -> name), knocks answered
 ## (peer -> true), peers to drop once their answer is on its way (peer -> time).
@@ -218,7 +241,6 @@ var _router_upnp: UPNP
 var _router_port := 0
 var _router_renew := 0.0
 var _self_check: Node
-var _tailscale_t := 0.0
 static var _engine_methods := {}
 
 
@@ -318,9 +340,105 @@ func public_room_address() -> String:
 
 # --- rooms --------------------------------------------------------------------
 
-## Opens a room on this computer. Returns an error to show, or "".
+## Opens a room: on the room server if it answers, else on this computer.
+## Returns an error to show, or "" (the lobby opens at once; relay_state and
+## room_code follow as the server answers).
 func host_room(player_name: String) -> String:
 	leave("")
+	room_name = clean_name(player_name)
+	if relay_url() != "" and not isolated:
+		_relay_tries = 0
+		_open_relay_room(preferred_code if is_code(preferred_code) else new_code())
+		return ""
+	return _open_direct_room()
+
+
+## The room server's address, or "" if rooms stay on this computer.
+static func relay_url() -> String:
+	var env := OS.get_environment("HB_RELAY")
+	if env == "off":
+		return ""
+	return env if env != "" else RELAY_URL
+
+
+## Five random code letters.
+static func new_code() -> String:
+	var out := ""
+	for i in CODE_LENGTH:
+		out += CODE_LETTERS[randi() % CODE_LETTERS.length()]
+	return out
+
+
+## Whether a player typed a room code (any case, spaces ignored).
+static func is_code(text: String) -> bool:
+	var t := text.strip_edges().replace(" ", "").to_upper()
+	if t.length() != CODE_LENGTH:
+		return false
+	for ch in t:
+		if not CODE_LETTERS.contains(ch):
+			return false
+	return true
+
+
+func _open_relay_room(code: String) -> void:
+	var peer := RelayPeer.new()
+	peer.create_host(relay_url(), code)
+	multiplayer.multiplayer_peer = peer
+	online = true
+	_hosting = true
+	_my_id = 1
+	in_run = false
+	room_code = ""
+	relay_state = "opening"
+	_relay_t = RELAY_TIMEOUT
+	if roster.size() != 1 or not roster.has(1) or roster[1].get("name") != room_name:
+		roster = {1: {"name": room_name, "jack": Crew.BARNABY, "ready": true, "waiting": false}}
+		pings = {}
+		_bump()
+	roster_changed.emit()
+	room_status_changed.emit()
+
+
+## The room server opened the room, refused the code, or never answered.
+func _watch_relay(delta: float) -> void:
+	var peer := multiplayer.multiplayer_peer as RelayPeer
+	if peer == null:
+		return
+	var status := peer.get_connection_status()
+	if relay_state == "opening":
+		_relay_t -= delta
+		if status == MultiplayerPeer.CONNECTION_CONNECTED:
+			relay_state = "open"
+			room_code = peer.code
+			preferred_code = peer.code
+			_start_beacon()
+			_check_own_room()
+			room_status_changed.emit()
+		elif status == MultiplayerPeer.CONNECTION_DISCONNECTED and peer.error == "taken" and _relay_tries < 5:
+			_relay_tries += 1
+			_open_relay_room(new_code())
+		elif status == MultiplayerPeer.CONNECTION_DISCONNECTED or _relay_t <= 0.0:
+			peer.close()
+			_relay_fallback()
+	elif relay_state == "open" and status == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		leave("")
+		left.emit(SAY_RELAY_LOST)
+
+
+## The room server is out of reach: open the room on this computer for
+## friends on the same Wi-Fi (the browser build cannot, and gives up).
+func _relay_fallback() -> void:
+	var err := _open_direct_room() if not OS.has_feature("web") else SAY_NO_RELAY
+	if err != "":
+		leave("")
+		left.emit(err if err != SAY_WEB else SAY_NO_RELAY)
+		return
+	relay_state = "failed"
+	room_status_changed.emit()
+
+
+## Opens the room on this computer (ENet on PORT). Returns an error, or "".
+func _open_direct_room() -> String:
 	if OS.has_feature("web"):
 		return SAY_WEB
 	if not port_free(PORT):
@@ -335,19 +453,12 @@ func host_room(player_name: String) -> String:
 	_hosting = true
 	_my_id = 1
 	in_run = false
-	room_name = clean_name(player_name)
-	roster = {1: {"name": room_name, "jack": Crew.BARNABY, "ready": true, "waiting": false}}
-	pings = {}
-	_bump()
+	if roster.size() != 1 or not roster.has(1) or roster[1].get("name") != room_name:
+		roster = {1: {"name": room_name, "jack": Crew.BARNABY, "ready": true, "waiting": false}}
+		pings = {}
+		_bump()
 	room_address = "%s:%d" % [best_address(), PORT]
-	_find_tailscale()
-	_beacon = PacketPeerUDP.new()
-	_beacon.set_broadcast_enabled(true)
-	_beacon_to = ["255.255.255.255", "127.0.0.1"]
-	var mine := best_address()
-	if mine.count(".") == 3 and not mine.begins_with("127."):
-		_beacon_to.append(mine.substr(0, mine.rfind(".")) + ".255")
-	_beacon_t = 0.0
+	_start_beacon()
 	if not isolated:
 		_open_router()
 		_check_own_room()
@@ -355,11 +466,27 @@ func host_room(player_name: String) -> String:
 	return ""
 
 
+## Announces the room on the local network once a second (with its code, for
+## a room on the room server).
+func _start_beacon() -> void:
+	if OS.has_feature("web"):
+		return
+	_beacon = PacketPeerUDP.new()
+	_beacon.set_broadcast_enabled(true)
+	_beacon_to = ["255.255.255.255", "127.0.0.1"]
+	var mine := best_address()
+	if mine.count(".") == 3 and not mine.begins_with("127."):
+		_beacon_to.append(mine.substr(0, mine.rfind(".")) + ".255")
+	_beacon_t = 0.0
+
+
 ## Knocks on a room's door: an IP address (v4 or v6) or a computer's name,
 ## looked up in the background. Returns an error to show, or "" (then wait
 ## for `joined` or `left`).
 func join_room(address: String, port: int, player_name: String) -> String:
 	leave("")
+	if is_code(address) and relay_url() != "":
+		return _join_code(address.strip_edges().replace(" ", "").to_upper(), player_name)
 	if OS.has_feature("web"):
 		return SAY_WEB
 	address = address.strip_edges().trim_prefix("[").trim_suffix("]")
@@ -383,6 +510,42 @@ func join_room(address: String, port: int, player_name: String) -> String:
 	return ""
 
 
+## Knocks on a room on the room server by its code.
+func _join_code(code: String, player_name: String) -> String:
+	var peer := RelayPeer.new()
+	if peer.create_client(relay_url(), code) != OK:
+		return SAY_NO_RELAY
+	multiplayer.multiplayer_peer = peer
+	online = true
+	_joining = true
+	_join_t = JOIN_TIMEOUT
+	_pending_name = clean_name(player_name)
+	_farewell = ""
+	join_target = "ROOM " + code
+	_join_host = code
+	_my_id = peer.get_unique_id()
+	join_stage = "knocking"
+	return ""
+
+
+## Why a room server line closed, in words for the player ("" if unknown).
+func _relay_reason(peer: RelayPeer) -> String:
+	match peer.error:
+		"no_room":
+			return SAY_NO_ROOM % peer.code
+		"full":
+			return SAY_FULL
+		"closed":
+			return SAY_CLOSED
+		"kicked":
+			return SAY_KICKED
+		"unreachable":
+			return SAY_NO_RELAY
+		"lost":
+			return SAY_RELAY_LOST if join_stage == "" else SAY_NO_RELAY
+	return ""
+
+
 ## Knocks on a room only to hear it answer, without taking a seat (a new
 ## room's self-check, NetCheck). Ends with `probed(ok, detail)`.
 func probe_room(address: String, port: int) -> void:
@@ -399,6 +562,14 @@ func probe_room(address: String, port: int) -> void:
 func leave(reason := "") -> void:
 	var was_online := online
 	_finish_closing(0.0)
+	var relay := multiplayer.multiplayer_peer as RelayPeer
+	if relay:
+		if _hosting and relay.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and not multiplayer.get_peers().is_empty():
+			_goodbye.rpc(SAY_CLOSED)
+		# The last batch and the goodbye go out while the socket closes.
+		relay.close()
+		_closing = relay
+		_closing_until = _local_clock() + CLOSE_LINGER
 	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	if peer:
 		if _hosting and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and not multiplayer.get_peers().is_empty():
@@ -699,6 +870,24 @@ func _pong(sent: Variant, host_time: Variant) -> void:
 	_clock_offset = best[1]
 
 
+## Host, once a second on a room server room: a ping each friend sends
+## straight back, so the host knows everyone's round trip.
+@rpc("authority", "call_remote", "unreliable")
+func _hping(sent: Variant) -> void:
+	if typeof(sent) == TYPE_FLOAT:
+		_hpong.rpc_id(1, sent)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _hpong(sent: Variant) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if not _hosting or typeof(sent) != TYPE_FLOAT or not roster.has(from) or not _spend(from):
+		return
+	var rtt := _local_clock() - float(sent)
+	if rtt >= 0.0 and rtt < 10.0:
+		_rtts[from] = rtt * 1000.0
+
+
 ## Host, once a second: everyone's round trip, for the lobby.
 @rpc("authority", "call_remote", "unreliable")
 func _ping_table(table: Variant) -> void:
@@ -735,6 +924,8 @@ func listen(on: bool) -> bool:
 
 func _process(delta: float) -> void:
 	if online and _hosting:
+		_watch_relay(delta)
+	if online and _hosting:
 		_host_tick(delta)
 	if _closing:
 		_finish_closing(_closing_until - _local_clock())
@@ -761,6 +952,8 @@ func _host_tick(delta: float) -> void:
 		if _beacon_t <= 0.0:
 			_beacon_t = 1.0
 			var note := {"game": TAG, "v": VERSION, "name": room_name, "players": roster.size(), "max": MAX_PLAYERS, "port": PORT}
+			if room_code != "":
+				note["code"] = room_code
 			if isolated:
 				note["check"] = true
 			var data := JSON.stringify(note).to_utf8_buffer()
@@ -772,19 +965,24 @@ func _host_tick(delta: float) -> void:
 			_send_off.erase(peer)
 			(multiplayer as SceneMultiplayer).disconnect_peer(peer)
 	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var relay := multiplayer.multiplayer_peer as RelayPeer
+	if relay and relay.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_hping_t -= delta
+		if _hping_t <= 0.0:
+			_hping_t = 1.0
+			_hping.rpc(_local_clock())
 	_table_t -= delta
-	if _table_t <= 0.0 and enet:
+	if _table_t <= 0.0 and (enet or relay):
 		_table_t = 1.0
 		pings = {}
 		for peer: int in multiplayer.get_peers():
 			if roster.has(peer):
-				pings[peer] = int(enet.get_peer(peer).get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+				if enet:
+					pings[peer] = int(enet.get_peer(peer).get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+				elif _rtts.has(peer):
+					pings[peer] = int(_rtts[peer])
 		if not pings.is_empty():
 			_ping_table.rpc(pings)
-	# Tailscale may be switched on with the room already open.
-	_tailscale_t -= delta
-	if _tailscale_t <= 0.0 and not isolated:
-		_find_tailscale()
 	if upnp == "opened":
 		_router_renew -= delta
 		if _router_renew <= 0.0:
@@ -822,6 +1020,7 @@ func _poll_rooms(delta: float) -> void:
 		rooms[key] = {
 			"name": clean_name(str(note.get("name", "ROOM"))), "players": clampi(_num(note.get("players")), 1, MAX_PLAYERS),
 			"max": MAX_PLAYERS, "ip": ip, "port": port, "seen": now,
+			"code": str(note.get("code", "")) if is_code(str(note.get("code", ""))) else "",
 		}
 	_rooms_t -= delta
 	if _rooms_t <= 0.0:
@@ -856,27 +1055,6 @@ static func best_address() -> String:
 			best = a
 			score = s
 	return best
-
-
-## This computer's address on a Tailscale network, or "". Tailscale gives each
-## computer one from the shared range 100.64.0.0/10, which no home network or
-## ordinary internet address uses.
-static func tailscale_address() -> String:
-	for a: String in IP.get_local_addresses():
-		if a.count(".") == 3 and a.get_slice(".", 0) == "100":
-			var b := a.get_slice(".", 1).to_int()
-			if b >= 64 and b <= 127:
-				return a
-	return ""
-
-
-func _find_tailscale() -> void:
-	_tailscale_t = 3.0
-	var a := tailscale_address()
-	var line := "%s:%d" % [a, PORT] if a != "" else ""
-	if line != tailscale_room:
-		tailscale_room = line
-		room_status_changed.emit()
 
 
 ## Whether an IPv4 address belongs to a private network (home, office, or a
@@ -1194,6 +1372,9 @@ func _on_host_lost() -> void:
 	if not online or _hosting or _losing:
 		return
 	var reason := _farewell
+	var relay := multiplayer.multiplayer_peer as RelayPeer
+	if reason == "" and relay:
+		reason = _relay_reason(relay)
 	if reason == "":
 		match join_stage:
 			"greeting":
@@ -1352,7 +1533,9 @@ func _go_solo() -> void:
 	in_run = false
 	_beacon = null
 	room_address = ""
-	tailscale_room = ""
+	room_code = ""
+	relay_state = ""
+	_rtts.clear()
 	roster = {1: {"name": "BARNABY", "jack": Crew.BARNABY, "ready": true, "waiting": false}}
 	built = {1: roster_version}
 	pings = {}
@@ -1374,10 +1557,15 @@ func _finish_closing(wait: float, block := false) -> void:
 		return
 	var until := _local_clock() + maxf(wait, 0.0)
 	while true:
-		_closing.poll()
 		var anyone := false
-		for p: ENetPacketPeer in _closing.host.get_peers():
-			anyone = anyone or p.get_state() == ENetPacketPeer.STATE_CONNECTED
+		var relay := _closing as RelayPeer
+		if relay:
+			anyone = relay.closing()
+		else:
+			var enet := _closing as ENetMultiplayerPeer
+			enet.poll()
+			for p: ENetPacketPeer in enet.host.get_peers():
+				anyone = anyone or p.get_state() == ENetPacketPeer.STATE_CONNECTED
 		if not anyone or _local_clock() >= until:
 			break
 		if not block:
@@ -1409,8 +1597,7 @@ func _hand_back_port() -> void:
 ## network address, as a friend at home would, and reports back in the lobby.
 func _check_own_room() -> void:
 	room_check = "checking"
-	var lan := best_address()
-	_self_check = _probe_from_branch(lan)
+	_self_check = _probe_from_branch(room_code if room_code != "" else best_address())
 	room_status_changed.emit()
 
 
@@ -1435,7 +1622,7 @@ func _on_own_knock(ok: bool, _detail: String, address: String) -> void:
 		return
 	_end_self_check()
 	var loopback := address == "127.0.0.1"
-	if not ok and not loopback:
+	if not ok and not loopback and not is_code(address):
 		_self_check = _probe_from_branch("127.0.0.1")
 		return
 	if not ok:

@@ -2,17 +2,22 @@
 
 *A lumberjack's long way home.*
 
-A cozy, chunky-pixel 2D platformer made in **Godot 4.7**, for one player or a crew of four.
-Every autumn Barnaby and his old crew raft south to trade their carvings. This year the
-**Old Squall**, the great autumn storm off the northern mountains, came early and furious
-and broke the raft on the rapids. They wake on a riverbank, carvings scattered in the mud,
-and the only way back to the cabin by the lake (and to Moss the cat, minding the kettle) is
-the old path north: nine levels of plains, storm, village, waterfall, dream, giants and a
-high mountain pass in the first snow of winter, a fight with the storm itself on the last
-ridge, and the sunlit woods of home.
+Chop Chop Home is a cozy pixel-art platformer for one player or a crew of four. It is made
+in **Godot 4.7**.
 
-(The game used to be called *Homeward Bough*, then *Lumber Journey*. Saves from either
-name carry over by themselves the first time Chop Chop Home runs.)
+Every autumn Barnaby and his old crew take a raft south to sell their wood carvings. This
+year the **Old Squall** comes early. It is the big autumn storm off the northern mountains.
+It breaks the raft on the rapids. The crew wakes up on a riverbank with their carvings in
+the mud. Home is a cabin by a lake, where Moss the cat keeps the kettle warm. The only way
+back is the old path north.
+
+The path has nine levels. You cross plains and a storm-wrecked forest. You help a village
+and climb a waterfall cliff. You walk through a strange mushroom dream and the giants'
+throwing range. You climb a mountain pass in the first snow. On the last ridge you fight the
+storm itself. Then you walk through the sunny woods to your door.
+
+The game had two older names: *Homeward Bough* and *Lumber Journey*. Your saves from those
+names move over by themselves the first time you start Chop Chop Home.
 
 ![Riding a giant's rope-spear across the gorge](docs/itch/gif_1_giants_rope.gif)
 
@@ -24,8 +29,9 @@ name carry over by themselves the first time Chop Chop Home runs.)
 
 ### On Windows: clone and play
 
-1. Install [Git for Windows](https://git-scm.com/download/win) (or run `winget install Git.Git`).
-2. Clone the game, in a terminal (PowerShell or Git Bash):
+1. Install [Git for Windows](https://git-scm.com/download/win). You can also run
+   `winget install Git.Git`.
+2. Open a terminal (PowerShell or Git Bash) and get the game:
 
    ```
    git clone https://github.com/issamarida/lumberjack.git
@@ -33,19 +39,22 @@ name carry over by themselves the first time Chop Chop Home runs.)
 
 3. Open the `lumberjack` folder and double-click **`Play.bat`**.
 
-The first time, `Play.bat` downloads the Godot 4.7.2 engine the game is made with (86 MB,
-straight from Godot's own GitHub releases, checked against the SHA-512 Godot published) into
-`%LOCALAPPDATA%\ChopChopHome`. Then it gets the pictures and sounds ready, which takes a
-minute or two. After that the game starts in a few seconds. Each time, `Play.bat` first
-pulls the newest version of the game, so you and your friends always play the same one
-(a room only lets in players on the same version). Nothing is installed: delete the folder
-and `%LOCALAPPDATA%\ChopChopHome` and it's gone. The steps are spelled out in
+The first start takes a minute or two. `Play.bat` downloads Godot 4.7.2 (86 MB) from
+Godot's own GitHub page and checks the file against the SHA-512 that Godot publishes. It
+keeps Godot in `%LOCALAPPDATA%\ChopChopHome`. Then it gets the pictures and sounds ready.
+
+After that the game starts in a few seconds. Each time, `Play.bat` gets the newest version
+of the game first. This keeps you and your friends on the same version, and a room only
+lets in players with the same version.
+
+`Play.bat` installs nothing. To remove the game, delete the folder and
+`%LOCALAPPDATA%\ChopChopHome`. The steps are in
 [`tools/windows/play.ps1`](tools/windows/play.ps1).
 
 No Git? Download `chop-chop-home-windows.zip` from the
-[Releases](https://github.com/issamarida/lumberjack/releases) page, unzip it and run
-`ChopChopHome.exe`. It doesn't update itself, so grab the newest one before playing
-together.
+[Releases](https://github.com/issamarida/lumberjack/releases) page. Unzip it and run
+`ChopChopHome.exe`. This copy does not update itself, so get the newest one before you play
+with friends.
 
 ### From the Godot editor (any computer)
 
@@ -62,98 +71,84 @@ together.
 | Back to the last checkpoint | R | Select |
 | Pause | Esc / P | Start |
 
-Mouse works in all menus too. Signs in the world show each player their own buttons.
+The mouse works in all menus. Signs in the world show each player their own buttons.
 
-In every cutscene and conversation, **Enter** shows the rest of a line still typing, then
-goes on to the next one, and **holding** it skips the rest. Falling out of the level costs a heart and puts you back at
-the last checkpoint (the last heart is a faint: you wake there with all three). **R** (or
-the pause menu's LAST CHECKPOINT) takes you back there any time, for free.
+In a cutscene or a conversation, press **Enter** to show the full line. Press it again for
+the next line. Hold it to skip the rest.
 
-**Developer tools.** Running from the editor (F5) or any build started with `-- --dev`
-(for example `ChopChopHome.exe -- --dev`), press **V** to fly (`Play.bat` leaves them off): A/D or the arrows move,
-W rises, S sinks, hold **Space** to go three times faster. Flying passes through walls and
-nothing can hurt you. In the Storm Village, fly through the barred north gate to skip the
-four favours. Press V again to land. Release builds started normally ignore V.
+If you fall out of the level, you lose a heart and go back to the last checkpoint. If that
+was your last heart, you faint and wake up there with all three hearts. Press **R** (or
+LAST CHECKPOINT in the pause menu) to go back to the checkpoint at any time. It costs
+nothing.
+
+**Developer tools.** These are on when you run the game from the editor (F5) or start a
+build with `-- --dev` (for example `ChopChopHome.exe -- --dev`). `Play.bat` keeps them
+off. Press **V** to fly. A/D or the arrows move you. W goes up and S goes down. Hold
+**Space** to fly three times faster. You fly through walls and nothing can hurt you. In the
+Storm Village, fly through the locked north gate to skip the four favours. Press V again to
+land.
 
 ## Solo or a crew of four
 
-The title menu offers **Play Solo**, **Create Room**, **Join Room**, **Settings** and **Quit**.
+The title menu has **Play Solo**, **Create Room**, **Join Room**, **Settings** and **Quit**.
 
-- **Play Solo** plays the campaign as one lumberjack: Barnaby, three hearts, and a lantern
-  (or a campfire) to wake at if you tumble. If you've got a save, you can continue from the last level you
-  completed. **Chapters** replays any level you've reached so far (the Old Squall
-  included) and plays on from there without touching your campaign save.
-- **Create Room** asks for your name and opens a lobby. You're Barnaby; up to three friends
-  join from their own computers as his old crewmates, **Hilde** (pom-pom cap, blonde braid),
-  **Pip** (the apprentice, with an axe a size too big) and **Otto** (the lanky carver with a
-  beard down to his belt). The lobby reads out the address for friends on your Wi-Fi
-  (e.g. `192.168.1.20:7777`) and, once your router has answered, the one for friends
-  online: the game asks the router to open the port by itself (UPnP) and gives it back when
-  the room closes. **C** copies an address. The room knocks on its own door as it opens
-  and says ROOM CHECKED (or what's wrong). Everyone says they're ready, then the host
-  starts (alone, if they like).
-- **Join Room** lists rooms found on your network, or takes a typed address: an IP,
-  `IP:PORT`, a computer's name (`myhouse.example.net:7777`) or `[IPv6]:PORT`. Ctrl+V
-  pastes, Up/Down brings back a room you joined before. If it doesn't work you're told
-  why: no such name, no answer, another version, room full. Over the internet the host's
-  router must let UDP 7777 through (7778 is used to find rooms on a LAN), or you meet on
-  Tailscale (see [Playing with a friend far away](#playing-with-a-friend-far-away)).
-  Friends who arrive mid-level wait in the lobby and appear at the start of the next level.
-- **Network check** (on the Join Room screen) opens a real room on your computer, fills it
-  with test players, starts a second copy of the game to join it, and ticks off twenty-two
-  checks, with a hint for anything your network gets in the way of. Browsers can't open
-  rooms, so the web version plays solo.
+- **Play Solo** is the campaign for one lumberjack. You play Barnaby. You have three hearts
+  and wake up at a lantern or a campfire when you fall. With a save, you can go on from the
+  last level you finished. **Chapters** lets you replay any level you reached. It plays on
+  from there and keeps your campaign save as it is.
+- **Create Room** asks for your name and opens a lobby with a five-letter **room code**.
+  Send the code to your friends. Up to three friends join from their own computers. The
+  crew has four lumberjacks. The host plays **Barnaby**, the leader. **Hilde** wears a
+  pom-pom cap and a blonde braid. **Pip** is the apprentice, with an axe too big for him.
+  **Otto** is the tall carver with a long beard. Press **C** to copy the code. When everyone says they are ready, the host starts. The
+  host can also start alone.
+- **Join Room** asks for the room code. Type it and press Enter. Rooms on your own Wi-Fi
+  also show up in a list, so you can pick one there. If the join fails, the game tells you
+  why. For example, no room has that code, or the room is full. Friends who join during a level wait in the lobby. They come in at the start of
+  the next level.
+- **Network check** is on the Join Room screen. It opens a real room and sends test
+  messages through it. It shows what works and gives a hint for anything that does not.
 
-## Playing with a friend far away
+## Playing with friends
 
-Friends in another country can't just type your internet address: most home routers won't
-let a stranger's knock through, and many internet providers share one address between
-whole neighbourhoods. The reliable way is **[Tailscale](https://tailscale.com/download)**, a free
-private network for your own computers and friends'. Once you're both on it, your two
-computers talk straight to each other, as if they were on the same Wi-Fi.
+Rooms go through a small room server on Cloudflare. Your friend can be in the same house or
+in another country. Nobody installs anything else, and nobody changes router settings.
 
-1. **Both of you** install Tailscale and sign in (any Google, Microsoft or GitHub
-   account will do).
-   - Windows: the installer from [tailscale.com/download](https://tailscale.com/download).
-   - Linux: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up`
-     (on Arch and CachyOS: `sudo pacman -S tailscale`,
-     `sudo systemctl enable --now tailscaled`, `sudo tailscale up`).
-2. **Link the two computers.** The host opens the
-   [admin console](https://login.tailscale.com/admin/machines), clicks **⋯** next to their
-   computer, picks **Share…** and sends the friend the link (or invites them as a user
-   under **Users**, so either of you can host). The friend opens the link, signed in to
-   their own Tailscale.
-3. **Let the game through the host's firewall** (once).
-   - Windows: when you first create a room, Windows asks whether Chop Chop Home (or
-     Godot) may use the network. Allow it, with both **Private** and **Public** ticked.
-   - Linux with ufw: `sudo ufw allow in on tailscale0 to any port 7777 proto udp`.
-4. **The host** picks **Create Room**. The lobby reads out
-   `FRIENDS FAR AWAY, ON TAILSCALE: 100.x.y.z:7777`. Press **C** twice to copy it, and
-   send it over.
-5. **The friend** picks **Join Room**, types (or Ctrl+V pastes) that address and presses
-   Enter.
+1. **The host** picks **Create Room** and types a name.
+2. The lobby shows the room code, for example `CODE  KXQPA`. Press **C** to copy it and send
+   it to your friends.
+3. **Each friend** picks **Join Room**, then **TYPE A ROOM CODE**, types the code and
+   presses Enter.
+4. Each friend picks a lumberjack and says ready. The host starts.
 
-Both of you need the same version of the game. `Play.bat` updates by itself. If you play
-from a clone, `git pull` first. Each player's round trip to the host shows in the lobby
-next to their crew name. Across a sea, 100 to 200 ms plays fine. It turns red above
-200 ms.
+Your room keeps the same code each time you host, so your friends can use it again.
 
-**Without Tailscale:** forward UDP port 7777 on the host's router to the host's computer,
-and give the friend the online address the lobby shows (the game asks the router itself
-when the router allows it, and the lobby says PORT OPENED). If the lobby says YOUR ROUTER
-SITS BEHIND ANOTHER ONE, your provider shares your address, and only Tailscale will do.
+Everyone needs the same version of the game. `Play.bat` updates by itself. If you play from
+a clone, run `git pull` first. The lobby shows each friend's round trip to the host in ms.
+Up to 200 ms plays fine. Above that, the number turns red.
+
+**No internet?** The room opens on your computer instead. The lobby then shows a Wi-Fi
+address like `192.168.1.20:7777`. Friends on the same Wi-Fi pick the room from the list on
+their Join Room screen.
+
+The room server is in [`relay/`](relay/). Its README says how it works and how to run your
+own.
 
 ## Playing together
 
-In a room every player has their own screen and camera at the same crisp zoom. Off-screen
-teammates show as small arrows in their flannel colour. You can stand on each other's heads
-to reach high spots. Checkpoints, mangoes and carvings are shared (the end card still knows
-who found what). Fall behind, fall out (a heart) or run out of hearts, and you float to
-your crew as a glowing dandelion seed that pops when a teammate touches it (after a faint
-you land with all three hearts back); if everyone's a seed at once, the crew regroups at
-the last checkpoint. A room never pauses: the pause menu just tucks your lumberjack safely
-aside. Cutscenes and conversations play on every screen: anyone's Enter moves everyone on,
-and anyone's hold skips them for everyone.
+In a room, each player has their own screen and camera. A teammate off the screen shows as
+a small arrow in their flannel colour. You can stand on a teammate's head to reach high
+places. Checkpoints count for the whole crew, and so does everything you pick up. The end
+card still shows who found what.
+
+If you fall far behind or fall out of the level, you become a glowing dandelion seed. The
+same happens when you lose your last heart. The seed floats to your crew and pops when a teammate touches it. After a
+faint, you land with all your hearts back. If the whole crew turns into seeds, everyone goes
+back to the last checkpoint.
+
+A room never pauses. The pause menu only moves your lumberjack to a safe place. Cutscenes
+and conversations play on every screen. When anyone presses Enter, the line moves on for
+everyone. When anyone holds Enter, the scene ends for everyone.
 
 ## Chop-boost
 
@@ -265,10 +260,10 @@ Every setting is one row in the menu and one value in `user://settings.cfg`:
 
 | Setting | What it does |
 | --- | --- |
-| Music | 0–10 |
-| Sounds | 0–10 |
-| Voices | 0–10, everyone in the story speaking in their own voice (0: silent) |
-| Narrator | 0–10, the storyteller reading the narration aloud (0: a soft chiptune purr) |
+| Music | 0 to 10 |
+| Sounds | 0 to 10 |
+| Voices | 0 to 10, everyone in the story speaking in their own voice (0: silent) |
+| Narrator | 0 to 10, the storyteller reading the narration aloud (0: a soft chiptune purr) |
 | Sun rays | God rays and the glinting dust motes inside them |
 | Ambience | Drifting leaves, fireflies, rain and sparkles (landing bursts always play) |
 | Cinematic | The film look: a warm colour grade per place, a soft vignette and a little grain |
@@ -414,6 +409,6 @@ presets, and one script checks the game and builds all four.
    [butler](https://itch.io/docs/butler/) installed and logged in:
    `ITCH_TARGET=your-name/chop-chop-home tools/release.sh --push`.
 
-Rooms need the download builds; the web build plays solo (browsers can't open ENet
-sockets) and says so on the title screen. The macOS build is signed ad hoc, not notarised,
-so players open it with right-click → Open the first time.
+Rooms work in every build, the web build too, because they go through the room server.
+A room on your own computer (no internet) needs a download build. The macOS build has no
+Apple notarisation. Players open it the first time with right-click → Open.

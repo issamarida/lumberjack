@@ -1,0 +1,12 @@
+{
+  "name": "chop-chop-home-relay",
+  "private": true,
+  "description": "Passes game messages between the players in a Chop Chop Home room.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
