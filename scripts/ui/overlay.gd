@@ -714,7 +714,7 @@ func _draw() -> void:
 			var sub := "A LUMBERJACK'S LONG WAY HOME"
 			_panel(Rect2(160 - PixelFont.width(sub) / 2 - 5, 55, PixelFont.width(sub) + 10, 11), 0.6)
 			_panel(Rect2(108, _first_row_y() - 6, 104, _items.size() * ROW_H + 6), 0.6)
-			PixelFont.draw_wavy(self, "LUMBER JOURNEY", 160, 34, TEXT, 3, SHADOW, _t)
+			PixelFont.draw_wavy(self, "CHOP CHOP HOME", 160, 34, TEXT, 3, SHADOW, _t)
 			PixelFont.draw_centered(self, sub, 160, 58, TEXT, 1, SHADOW)
 			_draw_rows()
 			if OS.has_feature("web"):

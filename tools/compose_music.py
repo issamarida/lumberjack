@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Composes the Lumber Journey soundtrack: one lo-fi chiptune loop per level.
+"""Composes the Chop Chop Home soundtrack: one lo-fi chiptune loop per level.
 
 Everything is synthesised from scratch with NES-flavoured voices (pulse waves,
 a 4-bit triangle bass, LFSR-style noise drums), then run through a little

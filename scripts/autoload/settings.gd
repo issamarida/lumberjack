@@ -28,9 +28,9 @@ var pad := false
 
 const KEY_LABELS := {"JUMP": "W", "CHOP": "SPACE", "CONFIRM": "ENTER", "PAUSE": "ESC", "MOVE": "A D", "DOWN": "S", "CHECKPOINT": "R"}
 const PAD_LABELS := {"JUMP": "A", "CHOP": "X", "CONFIRM": "A", "PAUSE": "START", "MOVE": "STICK", "DOWN": "DOWN", "CHECKPOINT": "SELECT"}
-## Where saves lived before the game was called Lumber Journey (Godot keeps
-## each project's files in a folder named after it).
-const OLD_NAME := "Homeward Bough"
+## Where saves lived under the game's earlier names, newest first (Godot
+## keeps each project's files in a folder named after it).
+const OLD_NAMES := ["Lumber Journey", "Homeward Bough"]
 const OLD_FILES := ["settings.cfg", "campaign.cfg", "player.cfg"]
 
 
@@ -42,23 +42,25 @@ func _ready() -> void:
 	apply()
 
 
-## The game was called Homeward Bough, and its saves sit in a folder of that
-## name. The first time Lumber Journey runs, it copies them across (the
-## campaign, the settings, the player's name and rooms), so nobody loses a
-## journey to a new name. The old folder is left as it was.
+## The game was called Homeward Bough, then Lumber Journey, and its saves sit
+## in folders of those names. The first time Chop Chop Home runs, it copies
+## them across (the campaign, the settings, the player's name and rooms),
+## from the newest name that has each file, so nobody loses a journey to a
+## new name. The old folders are left as they were.
 func _carry_over_saves() -> void:
 	if OS.has_feature("web") or ProjectSettings.get_setting("application/config/use_custom_user_dir", false):
 		return  # the browser keeps one store for the page; a custom folder is its own
 	var here := OS.get_user_data_dir()
-	var old := here.get_base_dir().path_join(OLD_NAME)
-	if old == here or not DirAccess.dir_exists_absolute(old):
-		return
-	for file: String in OLD_FILES:
-		var from := old.path_join(file)
-		var to := here.path_join(file)
-		if FileAccess.file_exists(from) and not FileAccess.file_exists(to):
-			DirAccess.make_dir_recursive_absolute(here)
-			DirAccess.copy_absolute(from, to)
+	for old_name: String in OLD_NAMES:
+		var old := here.get_base_dir().path_join(old_name)
+		if old == here or not DirAccess.dir_exists_absolute(old):
+			continue
+		for file: String in OLD_FILES:
+			var from := old.path_join(file)
+			var to := here.path_join(file)
+			if FileAccess.file_exists(from) and not FileAccess.file_exists(to):
+				DirAccess.make_dir_recursive_absolute(here)
+				DirAccess.copy_absolute(from, to)
 
 
 ## The window is checked every frame (a resize, fullscreen on or off).

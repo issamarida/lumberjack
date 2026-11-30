@@ -1,4 +1,4 @@
-# Lumber Journey
+# Chop Chop Home
 
 *A lumberjack's long way home.*
 
@@ -11,8 +11,8 @@ the old path north: nine levels of plains, storm, village, waterfall, dream, gia
 high mountain pass in the first snow of winter, a fight with the storm itself on the last
 ridge, and the sunlit woods of home.
 
-(The game used to be called *Homeward Bough*. Saves from that name carry over by
-themselves the first time Lumber Journey runs.)
+(The game used to be called *Homeward Bough*, then *Lumber Journey*. Saves from either
+name carry over by themselves the first time Chop Chop Home runs.)
 
 ![Title screen](docs/title.png)
 ![The lobby: four stumps, four lumberjacks](docs/lobby.png)
@@ -33,16 +33,16 @@ themselves the first time Lumber Journey runs.)
 
 The first time, `Play.bat` downloads the Godot 4.7.2 engine the game is made with (86 MB,
 straight from Godot's own GitHub releases, checked against the SHA-512 Godot published) into
-`%LOCALAPPDATA%\LumberJourney`. Then it gets the pictures and sounds ready, which takes a
+`%LOCALAPPDATA%\ChopChopHome`. Then it gets the pictures and sounds ready, which takes a
 minute or two. After that the game starts in a few seconds. Each time, `Play.bat` first
 pulls the newest version of the game, so you and your friends always play the same one
 (a room only lets in players on the same version). Nothing is installed: delete the folder
-and `%LOCALAPPDATA%\LumberJourney` and it's gone. The steps are spelled out in
+and `%LOCALAPPDATA%\ChopChopHome` and it's gone. The steps are spelled out in
 [`tools/windows/play.ps1`](tools/windows/play.ps1).
 
-No Git? Download `lumber-journey-windows.zip` from the
+No Git? Download `chop-chop-home-windows.zip` from the
 [Releases](https://github.com/issamarida/lumberjack/releases) page, unzip it and run
-`LumberJourney.exe`. It doesn't update itself, so grab the newest one before playing
+`ChopChopHome.exe`. It doesn't update itself, so grab the newest one before playing
 together.
 
 ### From the Godot editor (any computer)
@@ -68,7 +68,7 @@ the last checkpoint (the last heart is a faint: you wake there with all three). 
 the pause menu's LAST CHECKPOINT) takes you back there any time, for free.
 
 **Developer tools.** Running from the editor (F5) or any build started with `-- --dev`
-(for example `LumberJourney.exe -- --dev`), press **V** to fly (`Play.bat` leaves them off): A/D or the arrows move,
+(for example `ChopChopHome.exe -- --dev`), press **V** to fly (`Play.bat` leaves them off): A/D or the arrows move,
 W rises, S sinks, hold **Space** to go three times faster. Flying passes through walls and
 nothing can hurt you. In the Storm Village, fly through the barred north gate to skip the
 four favours. Press V again to land. Release builds started normally ignore V.
@@ -122,7 +122,7 @@ computers talk straight to each other, as if they were on the same Wi-Fi.
    under **Users**, so either of you can host). The friend opens the link, signed in to
    their own Tailscale.
 3. **Let the game through the host's firewall** (once).
-   - Windows: when you first create a room, Windows asks whether Lumber Journey (or
+   - Windows: when you first create a room, Windows asks whether Chop Chop Home (or
      Godot) may use the network. Allow it, with both **Private** and **Public** ticked.
    - Linux with ufw: `sudo ufw allow in on tailscale0 to any port 7777 proto udp`.
 4. **The host** picks **Create Room**. The lobby reads out
@@ -405,12 +405,12 @@ presets, and one script checks the game and builds all four.
 2. Run `tools/release.sh`. It stops before packaging anything unless every script compiles,
    every level loads and plays with no script errors, and the network self-test passes.
    Then it exports and zips each build into `build/itch/`:
-   `lumber-journey-windows.zip`, `-linux.zip`, `-macos.zip` and `-web.zip`.
+   `chop-chop-home-windows.zip`, `-linux.zip`, `-macos.zip` and `-web.zip`.
 3. On itch.io, create a project (Kind: Downloadable, or HTML for the web zip), upload each
    zip and tick its platform (Windows, Linux, macOS; "This file will be played in the
    browser" for the web zip, viewport 1280x720, with a fullscreen button). Or, with
    [butler](https://itch.io/docs/butler/) installed and logged in:
-   `ITCH_TARGET=your-name/lumber-journey tools/release.sh --push`.
+   `ITCH_TARGET=your-name/chop-chop-home tools/release.sh --push`.
 
 Rooms need the download builds; the web build plays solo (browsers can't open ENet
 sockets) and says so on the title screen. The macOS build is signed ad hoc, not notarised,

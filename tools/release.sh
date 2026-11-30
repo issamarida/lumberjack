@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds Lumber Journey for itch.io, checking everything first.
+# Builds Chop Chop Home for itch.io, checking everything first.
 #
 #   tools/release.sh           checks, then exports Windows, Linux, macOS and
 #                              Web builds and zips each one into build/itch/
 #   tools/release.sh --push    the same, then uploads every zip to itch.io with
-#                              butler (set ITCH_TARGET=your-name/lumber-journey)
+#                              butler (set ITCH_TARGET=your-name/chop-chop-home)
 #
 # Nothing is packaged unless every check passes:
 #   1. every script compiles and every level of the campaign loads and plays
@@ -29,7 +29,7 @@ PUSH=0
 say() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nRELEASE STOPPED: %s\n' "$*" >&2; exit 1; }
 
-say "Lumber Journey $VERSION"
+say "Chop Chop Home $VERSION"
 "$GODOT" --version >/dev/null 2>&1 || fail "godot not found (set GODOT=/path/to/godot)"
 
 say "Importing"
@@ -37,6 +37,7 @@ say "Importing"
 
 say "Checking every script and every level"
 mkdir -p "$OUT"
+touch "$OUT/.gdignore"  # Godot leaves the builds alone
 if ! timeout 600 "$GODOT" --headless --path . res://tools/verify.tscn >"$OUT/verify.log" 2>&1; then
 	grep -E "VERIFY|SCRIPT ERROR|Parse Error" "$OUT/verify.log" || true
 	fail "the game check failed (full log: $OUT/verify.log)"
@@ -65,9 +66,9 @@ export_one() {
 	fi
 	echo "   $preset -> $path"
 }
-export_one "Windows" "$OUT/windows/LumberJourney.exe"
-export_one "Linux" "$OUT/linux/LumberJourney.x86_64"
-export_one "macOS" "$OUT/macos/LumberJourney.zip"
+export_one "Windows" "$OUT/windows/ChopChopHome.exe"
+export_one "Linux" "$OUT/linux/ChopChopHome.x86_64"
+export_one "macOS" "$OUT/macos/ChopChopHome.zip"
 export_one "Web" "$OUT/web/index.html"
 
 say "Packaging for itch.io"
@@ -89,21 +90,21 @@ def pack(src_dir, zip_path, executables=()):
                     z.writestr(info, f.read())
     print("   %s (%.1f MB)" % (zip_path, os.path.getsize(zip_path) / 1e6))
 
-pack(os.path.join(out, "windows"), os.path.join(itch, "lumber-journey-windows.zip"))
-pack(os.path.join(out, "linux"), os.path.join(itch, "lumber-journey-linux.zip"), {"LumberJourney.x86_64"})
-shutil.copy(os.path.join(out, "macos", "LumberJourney.zip"), os.path.join(itch, "lumber-journey-macos.zip"))
-print("   %s" % os.path.join(itch, "lumber-journey-macos.zip"))
-pack(os.path.join(out, "web"), os.path.join(itch, "lumber-journey-web.zip"))
+pack(os.path.join(out, "windows"), os.path.join(itch, "chop-chop-home-windows.zip"))
+pack(os.path.join(out, "linux"), os.path.join(itch, "chop-chop-home-linux.zip"), {"ChopChopHome.x86_64"})
+shutil.copy(os.path.join(out, "macos", "ChopChopHome.zip"), os.path.join(itch, "chop-chop-home-macos.zip"))
+print("   %s" % os.path.join(itch, "chop-chop-home-macos.zip"))
+pack(os.path.join(out, "web"), os.path.join(itch, "chop-chop-home-web.zip"))
 PY
 
 if [[ $PUSH == 1 ]]; then
 	say "Uploading with butler"
 	command -v butler >/dev/null || fail "butler not found (https://itch.io/docs/butler/)"
 	[[ -n ${ITCH_TARGET:-} ]] || fail "set ITCH_TARGET=your-itch-name/your-game-slug"
-	butler push "$ITCH/lumber-journey-windows.zip" "$ITCH_TARGET:windows" --userversion "$VERSION"
-	butler push "$ITCH/lumber-journey-linux.zip" "$ITCH_TARGET:linux" --userversion "$VERSION"
-	butler push "$ITCH/lumber-journey-macos.zip" "$ITCH_TARGET:mac" --userversion "$VERSION"
-	butler push "$ITCH/lumber-journey-web.zip" "$ITCH_TARGET:html5" --userversion "$VERSION"
+	butler push "$ITCH/chop-chop-home-windows.zip" "$ITCH_TARGET:windows" --userversion "$VERSION"
+	butler push "$ITCH/chop-chop-home-linux.zip" "$ITCH_TARGET:linux" --userversion "$VERSION"
+	butler push "$ITCH/chop-chop-home-macos.zip" "$ITCH_TARGET:mac" --userversion "$VERSION"
+	butler push "$ITCH/chop-chop-home-web.zip" "$ITCH_TARGET:html5" --userversion "$VERSION"
 fi
 
 say "Ready: upload the zips in $ITCH (see README, Publishing on itch.io)"

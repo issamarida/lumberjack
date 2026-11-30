@@ -1,11 +1,11 @@
-# Lumber Journey launcher for Windows, run by Play.bat in the repo's root.
+# Chop Chop Home launcher for Windows, run by Play.bat in the repo's root.
 #
 #   1. Fetches the newest version of the game (git pull), if the folder is a
 #      git clone and the update is a plain fast-forward. Friends who all play
 #      the newest version can always join each other's rooms.
 #   2. The first time only: downloads Godot 4.7.2 for Windows from Godot's own
 #      GitHub releases, checks it against the SHA-512 Godot published for it,
-#      and keeps it in %LOCALAPPDATA%\LumberJourney (nothing is installed, and
+#      and keeps it in %LOCALAPPDATA%\ChopChopHome (nothing is installed, and
 #      deleting that folder removes it).
 #   3. Imports the game's pictures and sounds when the game has changed since
 #      the last time (a minute or two the first time, then only when needed).
@@ -28,7 +28,7 @@ $Urls = @(
 )
 
 $Game = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$Engine = Join-Path $env:LOCALAPPDATA "LumberJourney\godot-$Version"
+$Engine = Join-Path $env:LOCALAPPDATA "ChopChopHome\godot-$Version"
 $Exe = Join-Path $Engine "Godot_v$Version-stable_win64.exe"
 $Console = Join-Path $Engine "Godot_v$Version-stable_win64_console.exe"
 $Stamp = Join-Path $Game '.godot\play-imported.txt'
@@ -65,7 +65,7 @@ function Read-Line([string]$file, [string[]]$arguments) {
 
 try {
 	Write-Host ''
-	Write-Host '  LUMBER JOURNEY' -ForegroundColor Yellow
+	Write-Host '  CHOP CHOP HOME' -ForegroundColor Yellow
 	Write-Host ''
 
 	# 1. The newest version.
