@@ -14,6 +14,8 @@ ridge, and the sunlit woods of home.
 (The game used to be called *Homeward Bough*, then *Lumber Journey*. Saves from either
 name carry over by themselves the first time Chop Chop Home runs.)
 
+![Riding a giant's rope-spear across the gorge](docs/itch/gif_1_giants_rope.gif)
+
 ![Title screen](docs/title.png)
 ![The lobby: four stumps, four lumberjacks](docs/lobby.png)
 ![Intro: waking on the riverbank](docs/intro_riverbank.png)
